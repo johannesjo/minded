@@ -303,6 +303,15 @@
       opacity: 0.9;
     }
   }
+
+  // Below the sun and out of the flow, so its arrival moves nothing.
+  &.idle-hint {
+    position: absolute;
+    top: calc(100% + 2vh);
+    left: 0;
+    right: 0;
+    transition: opacity var(--dur-gentle) var(--ease-out);
+  }
 }
 
 .back-button-wrapper {

@@ -1,4 +1,7 @@
-import { shouldShowSunInstructionsOverlay } from "./sunInstructionsVisibility";
+import {
+  isIdleHintEligible,
+  shouldShowSunInstructionsOverlay,
+} from "./sunInstructionsVisibility";
 
 const base = {
   showSunInstructions: true,
@@ -31,5 +34,45 @@ describe("shouldShowSunInstructionsOverlay", () => {
     expect(
       shouldShowSunInstructionsOverlay({ ...base, isCompletionStarted: true }),
     ).toBe(false);
+  });
+});
+
+describe("isIdleHintEligible", () => {
+  const newUser = {
+    sunTaps: {},
+    mode: "QUESTION" as const,
+    isFromDashboard: false,
+  };
+
+  it("teaches the gestures to a new user", () => {
+    expect(isIdleHintEligible(newUser)).toBe(true);
+  });
+
+  it("goes quiet after three completed pauses, counted across days", () => {
+    const sunTaps = { "2026-12-20": 1, "2026-12-21": 1 };
+    expect(isIdleHintEligible({ ...newUser, sunTaps })).toBe(true);
+    expect(
+      isIdleHintEligible({
+        ...newUser,
+        sunTaps: { ...sunTaps, "2026-12-22": 1 },
+      }),
+    ).toBe(false);
+  });
+
+  it("stays away where the gestures mean something else", () => {
+    expect(isIdleHintEligible({ ...newUser, isFromDashboard: true })).toBe(
+      false,
+    );
+    expect(isIdleHintEligible({ ...newUser, mode: "SKIP_CHECK_IN" })).toBe(
+      false,
+    );
+    expect(isIdleHintEligible({ ...newUser, mode: "WIND_DOWN_SETTLE" })).toBe(
+      false,
+    );
+  });
+
+  it("waits until the stored data and the mode are known", () => {
+    expect(isIdleHintEligible({ ...newUser, sunTaps: undefined })).toBe(false);
+    expect(isIdleHintEligible({ ...newUser, mode: undefined })).toBe(false);
   });
 });

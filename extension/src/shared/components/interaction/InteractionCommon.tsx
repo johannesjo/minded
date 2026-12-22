@@ -67,7 +67,10 @@ import {
   setRestingSunAnchor,
   setSunRole,
 } from "@src/shared/components/interaction/sun/sunStore";
-import { shouldShowSunInstructionsOverlay } from "@src/shared/components/interaction/sunInstructionsVisibility";
+import {
+  isIdleHintEligible,
+  shouldShowSunInstructionsOverlay,
+} from "@src/shared/components/interaction/sunInstructionsVisibility";
 import type { SkipCheckInChoice } from "@src/shared/components/interaction/skipCheckIn/skipCheckIn";
 import { createSkipCheckInFlow } from "@src/shared/components/interaction/skipCheckIn/skipCheckInFlow";
 import { PostSunChoice } from "@src/shared/components/interaction/redirect/PostSunChoice";
@@ -91,6 +94,7 @@ import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
 import { IS_TOUCH_PRIMARY } from "@src/util/touch";
 import {
   continueHint,
+  IDLE_HINT_DELAY_MS,
   letGoHint,
   SUN_HINT_STAGGER_MS,
   SUN_TAP_THRESHOLD,
@@ -376,6 +380,43 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   );
   const getShowPostSunOverlay = () =>
     getShowBreathPause() || getShowTimeSelection();
+  // The ways out are only named after an answer; someone who doesn't want to
+  // answer would never learn them. Any input starts the wait over.
+  const [getIsIdle, setIsIdle] = createSignal(false);
+  const canShowIdleHint = () =>
+    isIdleHintEligible({
+      sunTaps: getSyncDataI()?.sunTaps,
+      mode: getMode(),
+      isFromDashboard: !!props.isFromDashboard,
+    });
+  const isIdleHintVisible = () =>
+    getIsIdle() &&
+    getSunPhase() === "interactive" &&
+    !getHasAnswered() &&
+    !getShowSunInstructions() &&
+    !getIsCompletionStarted() &&
+    !getIsExitingInteraction() &&
+    !getShowPostSunOverlay();
+  createEffect(() => {
+    if (!canShowIdleHint()) return;
+    let idleTimeout: number | undefined;
+    const restart = () => {
+      window.clearTimeout(idleTimeout);
+      if (getIsIdle()) return;
+      idleTimeout = window.setTimeout(
+        () => setIsIdle(true),
+        IDLE_HINT_DELAY_MS,
+      );
+    };
+    const root = props.shadowRoot ?? document;
+    const inputEvents = ["pointerdown", "input"];
+    restart();
+    inputEvents.forEach((ev) => root.addEventListener(ev, restart));
+    onCleanup(() => {
+      window.clearTimeout(idleTimeout);
+      inputEvents.forEach((ev) => root.removeEventListener(ev, restart));
+    });
+  });
   // The sun stays in the dashboard flow on every platform now: tapping the
   // companion sun hands off to the interactive sun (it moves like a regular
   // intervention) instead of just vanishing straight into the question.
@@ -1799,6 +1840,21 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
                 </>
               )}
             </div>
+          </div>
+        )}
+
+        {canShowIdleHint() && (
+          <div
+            class="sun-instructions idle-hint txtSmaller"
+            aria-hidden={isIdleHintVisible() ? undefined : "true"}
+            style={{ opacity: isIdleHintVisible() ? 1 : 0 }}
+          >
+            <p class="sun-instructions-line is-visible">
+              {letGoHint(getDragObjectName())}
+            </p>
+            <p class="sun-instructions-line is-visible">
+              {continueHint(getDragObjectName())}
+            </p>
           </div>
         )}
 
