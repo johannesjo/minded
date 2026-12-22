@@ -311,6 +311,25 @@
     left: 0;
     right: 0;
     transition: opacity var(--dur-gentle) var(--ease-out);
+
+    // Low windows: closer to the sun, so both lines still fit.
+    @media (max-height: 700px) {
+      top: calc(100% - var(--space-md));
+
+      // Phones have less padding there, and the text must clear the sun's glow.
+      @media (max-width: 768px) {
+        top: 100%;
+      }
+
+      .sun-instructions-line {
+        margin: 0.2em 0;
+      }
+    }
+
+    // No room left below the sun: better no hint than half of one.
+    @media (max-height: 560px) {
+      display: none;
+    }
   }
 }
 
