@@ -78,6 +78,9 @@ adds no chrome, and the hint is rare, soft, and disappears forever once the
 gesture is learned. Store a small `sunHintShownCount` alongside the existing
 sync data.
 
+✅ Implemented: `isIdleHintEligible` in `sunInstructionsVisibility.ts` (six idle
+seconds, until three pauses have been completed).
+
 **Also:** on real interventions, fling and drag-down produce the same "leave"
 outcome but only drag-down is ever mentioned (acknowledged in
 `InteractionCommon.tsx` near the instructions copy). Either mention both or

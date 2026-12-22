@@ -10,6 +10,9 @@ export const SUN_TAP_THRESHOLD = 3;
 /** The continue hint follows the let-go hint after this beat. */
 export const SUN_HINT_STAGGER_MS = 1200;
 
+/** Without an answer or any input for this long, the pause names its ways out. */
+export const IDLE_HINT_DELAY_MS = 6000;
+
 /** `objectName` is the disc's day/night word: "sun" or "moon". */
 export const letGoHint = (objectName: string): string =>
   `Drag the ${objectName} down or fling it away to let go.`;

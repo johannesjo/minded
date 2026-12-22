@@ -12,6 +12,8 @@ import {
 import { WebsiteList } from "@pages/newtab/components/onboardingWeb/WebsiteList";
 // @ts-ignore
 import { updateUserCfg } from "@src/dataInterface/commonSyncDataInterface";
+// @ts-ignore
+import { updateHostsEntry } from "@dataInterface/localDataInterface";
 import { companionWord } from "@src/shared/addWrapperClasses";
 import { OnboardingSunLayer } from "@src/shared/components/onboarding/OnboardingSunLayer";
 import {
@@ -33,6 +35,7 @@ import {
   PAGE_FADE_MS,
   promiseTimeout,
 } from "@src/util/animation";
+import { getHostFromUrl } from "@src/util/getHostFromUrl";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
 import { InterventionHints } from "./InterventionHints";
 import {
@@ -274,7 +277,19 @@ export const OnboardingWeb: (props: {
       fadeOut(chromeEl, PAGE_FADE_MS);
       await promiseTimeout(PAGE_FADE_MS);
     }
-    window.location.assign(`https://${site}`);
+    const url = `https://${site}`;
+    // The default grace would meet this first visit with the Little Sun only, so
+    // mark the pause as due. Not worth holding the visit back if it can't be saved.
+    const now = Date.now();
+    try {
+      await updateHostsEntry(getHostFromUrl(url), {
+        lastUsedTS: now,
+        pauseDueTS: now,
+      });
+    } catch (error) {
+      console.error("Failed to mark the first pause as due", error);
+    }
+    window.location.assign(url);
   };
 
   // The final beat owns the only exit. Its disc glides onto the dashboard's

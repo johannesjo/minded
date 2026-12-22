@@ -76,15 +76,33 @@ getSyncData().then((syncData) => {
   }
 });
 
+// The browser adds the content script to pages loaded from now on only. Bring it
+// to the ones that were open already, most likely the very reason for installing.
+const injectIntoOpenTabs = async (): Promise<void> => {
+  const files = bro.runtime.getManifest().content_scripts?.[0]?.js ?? [];
+  const tabs = await bro.tabs.query({ url: ["http://*/*", "https://*/*"] });
+  await Promise.allSettled(
+    // Rejects for pages the browser protects, e.g. its extension store.
+    tabs.map(({ id }) =>
+      id === undefined
+        ? undefined
+        : bro.scripting.executeScript({ target: { tabId: id }, files }),
+    ),
+  );
+};
+
 bro.action.onClicked.addListener(function () {
   bro.tabs.create({
     url: bro.runtime.getURL("src/pages/newtab/index.html"),
   });
 });
-bro.runtime.onInstalled.addListener(() => {
+bro.runtime.onInstalled.addListener(({ reason }) => {
+  // Also fires for updates of minded and of the browser: only welcome new users.
+  if (reason !== "install") return;
   bro.tabs.create({
     url: bro.runtime.getURL("src/pages/newtab/index.html"),
   });
+  void injectIntoOpenTabs();
 });
 
 const isCloseTabMessage = (message: unknown): boolean =>

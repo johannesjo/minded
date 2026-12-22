@@ -33,7 +33,7 @@ const manifest = defineManifest(async () => ({
       // ...({world: "main"} as any)
     },
   ],
-  permissions: ["storage"],
+  permissions: ["storage", "scripting"],
   host_permissions: ["<all_urls>"],
   web_accessible_resources: [
     {

@@ -58,7 +58,7 @@ describe("interaction visual polish", () => {
       styles.match(
         /transition:\s*opacity var\(--dur-gentle\) var\(--ease-out\)/g,
       ),
-    ).toHaveLength(5);
+    ).toHaveLength(6);
     expect(styles).not.toContain("--screen-transition-ms");
     expect(styles).not.toMatch(/transition:\s*opacity (?:1s|900ms)/);
     expect(component).not.toContain('"--screen-transition-ms"');

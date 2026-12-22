@@ -1,3 +1,6 @@
+import type { SyncData } from "@src/dataInterface/syncData";
+import type { InteractionMode } from "@src/shared/components/interaction/getInteractionMode";
+
 /**
  * Whether the "fling / drag / tap the sun" instructions overlay should be
  * mounted.
@@ -34,3 +37,25 @@ export const shouldShowSunInstructionsOverlay = (state: {
   state.showSunInstructions &&
   !state.isCompletionStarted &&
   !state.showPostSunOverlay;
+
+/** Completed pauses after which the gestures count as learned. */
+const IDLE_HINT_MAX_COMPLETED = 3;
+
+/**
+ * Whether the pause still teaches its gestures *before* an answer. Every
+ * completed pause has shown the instructions, so after a few of them the pause
+ * goes back to being quiet. The skip check-in and the bedtime settle are left
+ * out: there the same gestures mean something else.
+ */
+export const isIdleHintEligible = (state: {
+  sunTaps: SyncData["sunTaps"] | undefined;
+  mode: InteractionMode | undefined;
+  isFromDashboard: boolean;
+}): boolean =>
+  !!state.sunTaps &&
+  !!state.mode &&
+  !state.isFromDashboard &&
+  state.mode !== "SKIP_CHECK_IN" &&
+  state.mode !== "WIND_DOWN_SETTLE" &&
+  Object.values(state.sunTaps).reduce((sum, n) => sum + n, 0) <
+    IDLE_HINT_MAX_COMPLETED;
