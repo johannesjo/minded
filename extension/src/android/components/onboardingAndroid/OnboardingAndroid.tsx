@@ -13,10 +13,7 @@ import {
   Switch,
 } from "solid-js";
 // @ts-ignore
-import {
-  getSyncData,
-  updateUserCfg,
-} from "@src/dataInterface/commonSyncDataInterface";
+import { updateUserCfg } from "@src/dataInterface/commonSyncDataInterface";
 import { companionWord } from "@src/shared/addWrapperClasses";
 import Btn from "@src/shared/components/ui/Btn";
 import { Stepper } from "@src/shared/components/ui/Stepper";
@@ -39,8 +36,7 @@ import {
   promiseTimeout,
 } from "@src/util/animation";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
-import { getSessionGraceCfg } from "@src/util/sessionGrace";
-import { getReadyCopy } from "./readyCopy";
+import { PauseTimingChoice } from "./PauseTimingChoice";
 // @ts-ignore
 import styles from "./OnboardingAndroid.module.scss";
 
@@ -76,11 +72,6 @@ export const OnboardingAndroid = (props: {
   // stepper for the widget-only run - the permission dots simply don't exist
   // for a user who never asked for the in-app interruption.
   const [getHasApps, setHasApps] = createSignal(false);
-  const [getGraceMinutes, setGraceMinutes] = createSignal(0);
-  onMount(async () => {
-    const syncData = await getSyncData();
-    setGraceMinutes(getSessionGraceCfg(syncData)?.minutes ?? 0);
-  });
 
   // The widget as a place: observed launcher state for the denied-path offer
   // ("Almost there" → the costless yes). The picker row has its own instance.
@@ -403,17 +394,16 @@ export const OnboardingAndroid = (props: {
                   </div>
                 </div>
               ) : (
-                <div class={`${styles.step} pageTransitionIn`}>
+                <div
+                  class={`${styles.step} ${styles.stepReady} pageTransitionIn`}
+                >
+                  <div class={styles.sunSpacer} ref={(el) => (spacerEl = el)} />
                   <div>
-                    <div
-                      class={styles.sunSpacer}
-                      ref={(el) => (spacerEl = el)}
-                    />
                     <div class="h2 h2Mindful">
                       The {companionWord()} is ready
                     </div>
                     {getHasApps() ? (
-                      <p>{getReadyCopy(companionWord(), getGraceMinutes())}</p>
+                      <PauseTimingChoice />
                     ) : (
                       <p>
                         It now waits on your home screen. Tap it there for this

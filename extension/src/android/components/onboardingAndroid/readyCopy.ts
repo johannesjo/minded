@@ -1,3 +1,15 @@
+import { SessionGraceCfg } from "@src/dataInterface/syncData";
+import { DEFAULT_GRACE_MINUTES } from "@src/util/sessionGrace";
+
+/**
+ * The stored grace period as the two choices setup offers. The length survives
+ * "right away", so choosing the wait again brings back the user's own minutes.
+ */
+export const getPauseTiming = (cfg?: SessionGraceCfg): SessionGraceCfg =>
+  cfg && cfg.minutes > 0
+    ? { enabled: cfg.enabled, minutes: cfg.minutes }
+    : { enabled: false, minutes: DEFAULT_GRACE_MINUTES };
+
 /**
  * What setup promises for the chosen apps. A new install starts with a grace
  * period, so the first thing to appear there is the little sun, not the pause.

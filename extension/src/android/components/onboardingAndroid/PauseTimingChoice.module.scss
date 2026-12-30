@@ -1,0 +1,24 @@
+.copy {
+  display: grid;
+
+  > p {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity var(--dur-soft) var(--ease-out);
+  }
+
+  > .isShown {
+    opacity: 1;
+  }
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  // Close enough to stay one row on a 360px phone with large text.
+  > button {
+    margin-inline: 4px;
+  }
+}

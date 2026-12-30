@@ -4,6 +4,9 @@ import {
   LATER_PAUSE_AFTER_S,
 } from "@src/shared/components/interaction/skipCheckIn/skipCheckIn";
 
+/** What turning the grace period on means until the user picks a length. */
+export const DEFAULT_GRACE_MINUTES = 10;
+
 /**
  * The grace in effect right now. A "later" week chosen from the skip check-in
  * is, on the web, exactly a longer grace: the Little Sun rides along from the

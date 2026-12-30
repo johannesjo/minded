@@ -4,6 +4,7 @@ import {
   updateUserCfg,
 } from "@src/dataInterface/commonSyncDataInterface";
 import { SessionGraceCfg } from "@src/dataInterface/syncData";
+import { DEFAULT_GRACE_MINUTES } from "@src/util/sessionGrace";
 import { Toggle } from "@src/shared/components/ui/Toggle";
 import Btn from "@src/shared/components/ui/Btn";
 import styles from "./SessionGraceSettings.module.scss";
@@ -15,8 +16,6 @@ const GRACE_OPTIONS = [
   { label: "15 min", value: 15 },
   { label: "30 min", value: 30 },
 ];
-
-const DEFAULT_GRACE_MINUTES = 10;
 
 export const SessionGraceSettings = (
   props: { initialGrace?: SessionGraceCfg } = {},

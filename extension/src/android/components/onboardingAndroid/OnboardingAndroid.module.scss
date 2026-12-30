@@ -71,6 +71,22 @@ $sky-strip: 88px;
   margin-bottom: 8px;
 }
 
+// "Ready" holds the most below its sun, so there the slot gives way on short
+// phones and with large text, before the button slides under the stepper.
+.stepReady {
+  display: flex;
+  flex-direction: column;
+
+  > * {
+    flex-shrink: 0;
+  }
+
+  > .sunSpacer {
+    flex: 0 1 200px;
+    min-height: 100px;
+  }
+}
+
 // Invisible measurement probes: CSS stays the single source of truth for the
 // two computed rests, JS only reads the resolved px back (the same pattern as
 // RouteCmp's reanchorCompanion).

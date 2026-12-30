@@ -74,8 +74,10 @@ existing surfaces - the launcher gallery, the dashboard's setup invitation.
                     "your home screen" - inline widget pin, no permissions)
 2 required perms   (only if apps were picked)
 3 optional perms   (only if apps were picked)
-4 ready / almost-there    (copy reflects the places chosen; the denied path
-                    now offers the widget as the costless alternative)
+4 ready / almost-there    (copy reflects the places chosen, and with apps
+                    chosen asks whether the pause comes right away or after
+                    a while; the denied path now offers the widget as the
+                    costless alternative)
 ```
 
 Same number of beats as today's flow - the demo and the widget both arrive
