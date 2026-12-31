@@ -112,13 +112,14 @@ describe("widget prompt mirrors stay in sync with the interaction pools", () => 
     );
   });
 
-  it("the length cap agrees everywhere and every line fits it as ASCII", () => {
+  it("the length cap agrees everywhere and every line fits it in bytes", () => {
     // Kotlin's MAX_PROMPT_LENGTH is JVM-tested against the pool; iOS has no
     // Swift test target, and its forwarding cap (AppDelegate.encodedWidgetLine)
     // is a literal that silently drops longer lines (the tap degrades to a
     // random pick). Pin all three here so raising the cap on one platform
-    // can't strand the other. ASCII matters too: the iOS cap counts UTF-8
-    // bytes and the encoder's output-alphabet claim assumes ASCII lines.
+    // can't strand the other. The iOS cap counts UTF-8 bytes, and a ’ is three
+    // of them, so the lines are measured in bytes here too. (The encoder
+    // percent-escapes it: what reaches the hash is still ASCII.)
     const kotlinCap = Number(
       kotlinSource.match(/MAX_PROMPT_LENGTH\s*=\s*(\d+)/)?.[1],
     );
@@ -130,8 +131,8 @@ describe("widget prompt mirrors stay in sync with the interaction pools", () => 
     expect(kotlinCap).toBeGreaterThan(0);
     expect(iosForwardCap).toBe(kotlinCap);
     for (const line of kotlinLines) {
-      expect(line.length).toBeLessThanOrEqual(kotlinCap);
-      expect(line).toMatch(/^[\x20-\x7e]+$/);
+      expect(Buffer.byteLength(line, "utf8")).toBeLessThanOrEqual(kotlinCap);
+      expect(line).toMatch(/^[\x20-\x7e’]+$/);
     }
   });
 });

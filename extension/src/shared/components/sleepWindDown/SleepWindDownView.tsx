@@ -418,7 +418,7 @@ export const SleepWindDownView = (
             <div class={styles.center}>
               <h2 class="h2 h2Mindful">Wind down for sleep?</h2>
               <p class={styles.subtle}>
-                It's getting late - would you like to take a moment before bed?
+                It’s getting late – would you like to take a moment before bed?
               </p>
               <div class={styles.btnRow}>
                 <Btn
@@ -446,7 +446,7 @@ export const SleepWindDownView = (
             <div class={styles.menu}>
               <h2 class="h2 h2Mindful">Choose anything that helps</h2>
               <p class={styles.subtle}>
-                Pick in any order. Skip what you don't need.
+                Pick in any order. Skip what you don’t need.
               </p>
               <div class={styles.activityList}>
                 <For each={ACTIVITIES}>

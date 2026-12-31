@@ -20,6 +20,16 @@ interface EmotionLabelingProps {
 const EMOTION_QUESTION = "What are you feeling?";
 const BODY_LOCATION_QUESTION = "Where do you feel it?";
 
+// The way onward eases in with the first selection (and out with the last), its
+// room held throughout so nothing above it moves.
+const nextStepStyle = (isShown: boolean): JSX.CSSProperties => ({
+  "margin-top": "var(--space-lg)",
+  opacity: isShown ? 1 : 0,
+  visibility: isShown ? "visible" : "hidden",
+  transition:
+    "opacity var(--dur-soft) var(--ease-out), visibility var(--dur-soft)",
+});
+
 export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
   const [getStep, setStep] = createSignal(0);
   const [getSelectedEmotions, setSelectedEmotions] = createSignal<Set<string>>(
@@ -106,16 +116,14 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
               )}
             </For>
           </div>
-          <Btn
-            variant="toggle"
-            style={{
-              "margin-top": "24px",
-              visibility: getSelectedEmotions().size > 0 ? "visible" : "hidden",
-            }}
-            onClick={() => screenFade.toScreen(() => setStep(1))}
-          >
-            continue
-          </Btn>
+          <div style={nextStepStyle(getSelectedEmotions().size > 0)}>
+            <Btn
+              variant="toggle"
+              onClick={() => screenFade.toScreen(() => setStep(1))}
+            >
+              continue
+            </Btn>
+          </div>
         </Match>
 
         {/* Step 1: Body Location */}
@@ -141,16 +149,11 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
               )}
             </For>
           </div>
-          <Btn
-            variant="toggle"
-            style={{
-              "margin-top": "24px",
-              visibility: getBodyLocations().size > 0 ? "visible" : "hidden",
-            }}
-            onClick={handleComplete}
-          >
-            done
-          </Btn>
+          <div style={nextStepStyle(getBodyLocations().size > 0)}>
+            <Btn variant="toggle" onClick={handleComplete}>
+              done
+            </Btn>
+          </div>
         </Match>
       </Switch>
     </div>

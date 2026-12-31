@@ -57,7 +57,7 @@ export type SkipCheckInChoice = "as_now" | InterventionPauseKind | "bell";
  * answer the question directly; each one continues into the app.
  */
 export const SKIP_CHECK_IN_OBSERVATION =
-  "You've been tapping past the sun lately.";
+  "You’ve been tapping past the sun lately.";
 export const SKIP_CHECK_IN_QUESTION = "How should the sun meet you?";
 export const SKIP_CHECK_IN_CHOICES: ReadonlyArray<{
   choice: SkipCheckInChoice;

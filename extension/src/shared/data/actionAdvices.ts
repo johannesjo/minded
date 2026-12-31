@@ -24,10 +24,10 @@ export const ACTION_ADVICES: {
   { txt: "How about making a tea or coffee?" },
   { txt: "How about resting your eyes on something far away?" },
   { txt: "How about tidying one small thing nearby?" },
-  { txt: "Is there someone you've been meaning to reach out to?" },
+  { txt: "Is there someone you’ve been meaning to reach out to?" },
   { txt: "How about washing your face with cold water?" },
   {
-    txt: "Sometimes procrastination is an indicator that you actually should be doing something else than the task you are avoiding...",
+    txt: "Sometimes procrastination is an indicator that you actually should be doing something else than the task you are avoiding…",
     daytimeOnly: true,
   },
   {

@@ -9,7 +9,7 @@ import {
 // full pool minus the `daytimeOnly` (task/productivity) lines.
 describe("action advices", () => {
   const TASK_ADVICE =
-    "Sometimes procrastination is an indicator that you actually should be doing something else than the task you are avoiding...";
+    "Sometimes procrastination is an indicator that you actually should be doing something else than the task you are avoiding…";
 
   it("keeps task/productivity nudges available during the day", () => {
     expect(ACTION_ADVICES.some((a) => a.txt === TASK_ADVICE)).toBe(true);

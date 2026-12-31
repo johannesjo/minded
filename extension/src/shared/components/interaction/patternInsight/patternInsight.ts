@@ -92,7 +92,7 @@ const getInsightCandidates = (
       createInsight(
         context,
         "return-loop",
-        "You've come back a few times in a short while. That's okay - see if you can just notice the pull, without having to act on it.",
+        "You’ve come back a few times in a short while. That’s okay – see if you can just notice the pull, without having to act on it.",
       ),
     );
   }

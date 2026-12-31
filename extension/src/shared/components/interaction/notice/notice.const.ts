@@ -44,7 +44,7 @@ export const NOTICE_CUES: {
   { cue: "Let your hands fall open and rest.", done: "Resting" },
   {
     cue: "Find the farthest thing you can see, and rest your eyes on it.",
-    done: "I'm back",
+    done: "I’m back",
   },
   {
     cue: "Listen for the most distant sound you can hear.",

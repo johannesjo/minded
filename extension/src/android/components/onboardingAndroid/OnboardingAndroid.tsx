@@ -363,12 +363,12 @@ export const OnboardingAndroid = (props: {
                     <Show when={isShowWidgetOffer()}>
                       <p>
                         Or let the {companionWord()} wait on your home screen
-                        instead - that needs no permissions at all.
+                        instead – that needs no permissions at all.
                       </p>
                     </Show>
                     <Show when={getIsShowManualPinHint()}>
                       <p class={styles.manualPinHint}>
-                        Your launcher doesn't support adding it from here:
+                        Your launcher doesn’t support adding it from here:
                         long-press your home screen → Widgets → <em>minded</em>.
                       </p>
                     </Show>

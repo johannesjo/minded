@@ -50,8 +50,8 @@ export const LittleSunGlintSettings = (props: {
         />
       </div>
       <p class={styles.description}>
-        While you stay on a site or app you've chosen, the sun keeping you
-        company glows brighter for a moment now and then - a quiet reminder that
+        While you stay on a site or app you’ve chosen, the sun keeping you
+        company glows brighter for a moment now and then – a quiet reminder that
         a pause is there.
       </p>
       <Show when={enabled()}>

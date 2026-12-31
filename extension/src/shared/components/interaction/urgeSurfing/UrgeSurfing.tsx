@@ -172,7 +172,7 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
   const heading = (): string => {
     switch (getPhase()) {
       case "intro":
-        return "There's an urge to open this.";
+        return "There’s an urge to open this.";
       case "done":
         return URGE_SURFING_CLOSE;
       default:
@@ -201,7 +201,7 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
         <Match when={getPhase() === "intro"}>
           <VoiceReveal class="txtBig interaction-heading" text={heading()} />
           <p class="urge-surfing-sub voice-follow">
-            Instead of feeding it, let's watch it. Urges rise and pass on their
+            Instead of feeding it, let’s watch it. Urges rise and pass on their
             own.
           </p>
           {/* No "skip" here: triple-tapping (or flinging) the persistent sun is

@@ -60,7 +60,7 @@ enum WidgetPrompts {
     // repeats). Must match the Kotlin `DAILY_STRIDE` one-to-one.
     private static let dailyStride = slotsPerDay + 1
 
-    // Every line is ≤70 chars of ASCII so it fits the card - enforced by the
+    // Every line is ≤70 UTF-8 bytes so it fits the card - enforced by the
     // Kotlin twin's MAX_PROMPT_LENGTH (JVM-tested) and pinned across platforms,
     // including AppDelegate's forwarding cap, by widgetPromptsMirror.test.ts.
 
@@ -138,7 +138,7 @@ enum WidgetPrompts {
         "What accomplishments are you most proud of?",
         "What is something you always wanted to do?",
         "What is something new you could try?",
-        "What is something you'd like to learn?",
+        "What is something you’d like to learn?",
         "What do you want in life?",
         "What makes you happy?",
         "What part of your life feels most alive right now?",
@@ -168,8 +168,8 @@ enum WidgetPrompts {
         "What is the light doing around you right now?",
         "What is one thing nearby you could touch slowly?",
         "What is supporting your body right now?",
-        "What is one small thing right here you're glad of?",
-        "What is something ordinary you'd miss if it were gone?",
+        "What is one small thing right here you’re glad of?",
+        "What is something ordinary you’d miss if it were gone?",
         "What would it feel like to do nothing for a moment?",
     ]
 

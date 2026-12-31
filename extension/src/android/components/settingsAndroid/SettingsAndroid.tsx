@@ -156,13 +156,13 @@ export const SettingsAndroid = (props: {
               <span class={styles.appEntrySub}>
                 {widgetPlacement.getIsPlaced()
                   ? `the ${companionWord()} rests there as a widget`
-                  : `the ${companionWord()} as a widget - no permissions needed`}
+                  : `the ${companionWord()} as a widget – no permissions needed`}
               </span>
             </span>
           </div>
           <Show when={getIsShowManualPinHint()}>
             <p class={styles.manualPinHint}>
-              Your launcher doesn't support adding it from here: long-press your
+              Your launcher doesn’t support adding it from here: long-press your
               home screen → Widgets → <em>minded</em>.
             </p>
           </Show>
@@ -179,7 +179,7 @@ export const SettingsAndroid = (props: {
           />
         </Show>
         {getAvailableApps().length === 0 ? (
-          <div class={styles.inset}>Loading apps...</div>
+          <div class={styles.inset}>Loading apps…</div>
         ) : (
           <For
             each={getShownApps()}

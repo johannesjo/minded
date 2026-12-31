@@ -125,7 +125,7 @@ export const InputWithSend = (props: {
         onkeydown={onKeyDown}
         maxlength={props.maxLength}
         rows={3}
-        placeholder={props.placeholder ?? "Type your response..."}
+        placeholder={props.placeholder ?? "Type your response…"}
         onInput={(ev) => {
           setCurrentValue(ev.currentTarget.value);
           resizeToContent();

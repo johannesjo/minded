@@ -246,7 +246,7 @@ export const InteractionModeSwitch: Component<InteractionModeSwitchProps> = (
           return (
             <Show when={reason}>
               <div class="txtBig interaction-static-text">
-                <div class="interaction-caption">Remember why you're here</div>
+                <div class="interaction-caption">Remember why you’re here</div>
                 <div>"{reason.val}"</div>
               </div>
             </Show>

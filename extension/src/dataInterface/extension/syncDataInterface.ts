@@ -81,7 +81,7 @@ export const saveAnswerN = async (answer: Answer): Promise<void> => {
         // Only after the write actually succeeded - stating an outcome
         // before it happens would be a promise, not an observed fact.
         window.alert(
-          "minded: your saved answers reached the browser's storage limit, so the oldest ones were removed to make room. Your new answer is saved.",
+          "minded: your saved answers reached the browser’s storage limit, so the oldest ones were removed to make room. Your new answer is saved.",
         );
       }
       return;
@@ -102,7 +102,7 @@ export const saveAnswerN = async (answer: Answer): Promise<void> => {
           {
             alertUser: true,
             userMessage:
-              "minded couldn't save this answer - it was not stored. Your earlier answers are untouched. You may want to copy your text and try again.",
+              "minded couldn’t save this answer – it was not stored. Your earlier answers are untouched. You may want to copy your text and try again.",
           },
         );
         throw e;

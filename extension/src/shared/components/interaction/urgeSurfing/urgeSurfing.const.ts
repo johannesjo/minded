@@ -27,11 +27,11 @@ export const SURF_CUES: ReadonlyArray<{ untilFraction: number; text: string }> =
     },
     {
       untilFraction: 0.5,
-      text: "You don't have to push it away, just watch.",
+      text: "You don’t have to push it away, just watch.",
     },
     {
       untilFraction: 0.75,
-      text: "It's rising… and already starting to change.",
+      text: "It’s rising… and already starting to change.",
     },
     { untilFraction: 1.01, text: "Let it pass, like a wave." },
   ];

@@ -65,7 +65,7 @@ const SCREENSHOT_PATTERN_INSIGHT: PatternInsight = {
   id: "screenshot-return-loop",
   dateISO: "2026-07-22",
   message:
-    "You've come back a few times in a short while. That's okay - see if you can just notice the pull, without having to act on it.",
+    "You’ve come back a few times in a short while. That’s okay – see if you can just notice the pull, without having to act on it.",
   actions: ["still_on_purpose", "show_alternative", "leave_now"],
 };
 
@@ -185,7 +185,7 @@ const createScreenshotSyncData = (target: ScreenshotTarget): SyncData => {
             "screenshot-gratitude",
             QID.GR1,
             QuestionCategoryId.Gratitude,
-            "I'm grateful for the quiet before everyone else wakes up.",
+            "I’m grateful for the quiet before everyone else wakes up.",
             now,
           ),
           createDashboardAnswer(
@@ -783,7 +783,7 @@ const DraggableSunShot = (props: { theme: ScreenshotTheme }) => {
       <div class={styles.draggableSunContent}>
         <div class="sun-instructions txtSmaller">
           <p class="sun-instructions-line is-visible">
-            Drag the {dragObjectName} down - or fling it away - to let go.
+            Drag the {dragObjectName} down – or fling it away – to let go.
           </p>
           <p class="sun-instructions-line is-visible">
             Tap the {dragObjectName} 3 times to continue.

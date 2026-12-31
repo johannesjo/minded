@@ -174,7 +174,7 @@ export const WebsiteList: (props: {
       return false;
     }
 
-    setSaveState({ type: "saving", message: "Saving..." });
+    setSaveState({ type: "saving", message: "Saving…" });
 
     try {
       await updateUserCfg({ blockedHosts: validation.normalizedItems });

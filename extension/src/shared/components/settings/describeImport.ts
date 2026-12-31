@@ -22,6 +22,6 @@ export const describeImport = (
   // kilobytes of answers, so the older ones in a big copy don't fit. Said
   // plainly, once, as a fact about this browser - the file is still complete.
   return truncated
-    ? `${added} This browser keeps only the most recent answers, so the older ones in that copy didn't fit.`
+    ? `${added} This browser keeps only the most recent answers, so the older ones in that copy didn’t fit.`
     : added;
 };

@@ -148,7 +148,7 @@ object WidgetPrompts {
         "What accomplishments are you most proud of?",
         "What is something you always wanted to do?",
         "What is something new you could try?",
-        "What is something you'd like to learn?",
+        "What is something you’d like to learn?",
         "What do you want in life?",
         "What makes you happy?",
         "What part of your life feels most alive right now?",
@@ -178,8 +178,8 @@ object WidgetPrompts {
         "What is the light doing around you right now?",
         "What is one thing nearby you could touch slowly?",
         "What is supporting your body right now?",
-        "What is one small thing right here you're glad of?",
-        "What is something ordinary you'd miss if it were gone?",
+        "What is one small thing right here you’re glad of?",
+        "What is something ordinary you’d miss if it were gone?",
         "What would it feel like to do nothing for a moment?",
     )
 

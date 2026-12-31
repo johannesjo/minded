@@ -54,7 +54,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             let line = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "line" })?.value,
             !line.isEmpty,
-            // Real widget lines are ≤70 chars of ASCII (see the pool + the jest
+            // Real widget lines are ≤70 UTF-8 bytes (see the pool + the jest
             // mirror test, which pins this 70 to the Kotlin cap); counting bytes
             // keeps the bound honest for multi-scalar graphemes too.
             line.utf8.count <= 70
@@ -64,8 +64,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // Deliberately NOT `CharacterSet.alphanumerics`, which is Unicode-wide
     // (every script's letters, digits, and combining marks would pass through
-    // unencoded). Real pool lines are pure ASCII, so nothing legitimate is lost,
-    // and the encoder's output alphabet is byte-exactly what the comments claim.
+    // unencoded). Anything else in a line, the ’ of a "you’d" included, is
+    // percent-escaped and decoded again on the web side, so nothing is lost and
+    // the encoder's output alphabet is byte-exactly what the comments claim.
     private static let asciiAlphanumerics = CharacterSet(
         charactersIn: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
     )

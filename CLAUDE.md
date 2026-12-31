@@ -225,6 +225,9 @@ Path aliases change based on build mode to load platform-specific code.
   lines ("to let go", "to stay a while") are the voice - render them serif even
   when they sit at hint size - so no sans/serif seam appears next to a serif
   prompt on the app's most central surface.
+- Write copy with real punctuation in source: `’`, `–` for a dash, `…`. The
+  serif shows a typewriter `'` or ` - ` plainly. `copyPunctuation.test.ts` checks
+  every shipped string.
 - Add the voice with `@include displayVoice;`, don't hand-set `font-family`;
   layer it onto the existing size/wrap class (e.g. keep `.txtSmaller` for size,
   add the mixin for voice) rather than swapping the class. `displayVoice()` is

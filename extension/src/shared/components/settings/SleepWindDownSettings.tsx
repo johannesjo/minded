@@ -73,7 +73,7 @@ export const SleepWindDownSettings = (props: {
       <p class={styles.description}>
         {cfg().enabled
           ? enabledDayCount() === 0
-            ? "Wind-down is on, but no days are selected - turn at least one day on below."
+            ? "Wind-down is on, but no days are selected – turn at least one day on below."
             : "When the time arrives, minded will gently prompt you to wind down."
           : "Enable to be gently prompted to wind down at bedtime."}
       </p>

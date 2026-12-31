@@ -15,7 +15,7 @@ const Feedback = () => {
     const encodedBody = encodeURIComponent(`Things I like:
 
 
-Things I don't like:
+Things I don’t like:
 
 
 Ideas for improvement:
@@ -35,7 +35,7 @@ Other comments:
   return (
     <div class={styles.wrapper}>
       <p class="txtBig">
-        <em>minded</em> is very young, so we'd really appreciate your feedback!
+        <em>minded</em> is very young, so we’d really appreciate your feedback!
       </p>
 
       <div>

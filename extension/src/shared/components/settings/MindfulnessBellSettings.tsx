@@ -80,7 +80,7 @@ export const MindfulnessBellSettings = (props: {
         />
       </div>
       <p class={styles.description}>
-        Now and then, the sun rings a bell over whatever you're doing. Pause,
+        Now and then, the sun rings a bell over whatever you’re doing. Pause,
         watch the light fade, carry on.
       </p>
       <Show when={enabled()}>

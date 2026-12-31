@@ -15,7 +15,7 @@ const formatPauseEnd = (untilTS: number): string =>
 export const describeInterventionPause = (pause: InterventionPause): string =>
   pause.kind === "off"
     ? `Paused until ${formatPauseEnd(pause.untilTS)}.`
-    : `Until ${formatPauseEnd(pause.untilTS)}, the pause waits until you've stayed a while.`;
+    : `Until ${formatPauseEnd(pause.untilTS)}, the pause waits until you’ve stayed a while.`;
 
 /**
  * The week chosen from the skip check-in, shown only while it stands: what it

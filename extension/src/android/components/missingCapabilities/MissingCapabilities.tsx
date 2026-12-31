@@ -224,7 +224,7 @@ export const MissingCapabilityView = (props: {
           <PermissionCard capability="Accessibility">
             <p class={styles.permissionText}>
               <em>minded</em> uses accessibility capabilities only to notice
-              which app is in the foreground - the moment you've opened one of
+              which app is in the foreground – the moment you’ve opened one of
               the apps you chose. Nothing else is read.
             </p>
             <Btn onClick={() => onMissingCapabilityClick("Accessibility")}>
@@ -237,12 +237,12 @@ export const MissingCapabilityView = (props: {
                     is long and phones file downloaded apps under different
                     names, so say exactly where to look. */}
                 <p class={styles.smallText}>
-                  Can't find it? In Accessibility, look under{" "}
+                  Can’t find it? In Accessibility, look under{" "}
                   <em>Downloaded apps</em> or <em>Installed apps</em>, open{" "}
                   <em>minded</em> and switch it on.
                 </p>
                 <p class={styles.smallText}>
-                  If it's on but nothing happens, switching it off and on again
+                  If it’s on but nothing happens, switching it off and on again
                   usually helps.
                 </p>
               </>
@@ -252,7 +252,7 @@ export const MissingCapabilityView = (props: {
           <PermissionCard capability="SystemAlertWindow">
             <p class={styles.permissionText}>
               The overlay permission lets the {companionWord()} appear over that
-              app - the pause itself.
+              app – the pause itself.
             </p>
             <Btn onClick={() => onMissingCapabilityClick("SystemAlertWindow")}>
               Enable Overlay Permission

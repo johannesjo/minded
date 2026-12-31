@@ -39,7 +39,7 @@ export const JournalBackupSettings = (): JSX.Element => {
       serializeJournalFile(buildJournalFile(syncData)),
     );
     if (result === "unsupported") {
-      setStatus("Saving a copy isn't available here.");
+      setStatus("Saving a copy isn’t available here.");
     }
   };
 
@@ -53,7 +53,7 @@ export const JournalBackupSettings = (): JSX.Element => {
     }
     const file = parseJournalFile(text);
     if (!file) {
-      setStatus("That doesn't look like a copy of your answers.");
+      setStatus("That doesn’t look like a copy of your answers.");
       return;
     }
     setIsBusy(true);
@@ -62,7 +62,7 @@ export const JournalBackupSettings = (): JSX.Element => {
     setStatus(
       outcome.kind === "added"
         ? describeImport(outcome.answers, outcome.questions, outcome.truncated)
-        : "Couldn't bring it back.",
+        : "Couldn’t bring it back.",
     );
   };
 

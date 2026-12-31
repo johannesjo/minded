@@ -559,7 +559,7 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
                 OverlayName.SUCCESS_SUN_OVERLAY -> {
                     if (overlayMode === OverlayMode.SUCCESS_SUN_OVERLAY__FINAL) {
                         sharedOverlayViewModel.updateSharedData(
-                            successSunTxt = "That's a good decision!",
+                            successSunTxt = "That’s a good decision!",
                         )
                     } else {
                         sharedOverlayViewModel.updateSharedData(

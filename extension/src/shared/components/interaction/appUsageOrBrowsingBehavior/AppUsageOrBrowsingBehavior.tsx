@@ -53,8 +53,8 @@ export const AppUsageOrBrowsingBehavior: (props: {
     const observation = getObservation();
     if (!observation || observation.topTargets.length === 0) {
       return IS_ANDROID
-        ? "the apps you're using less"
-        : "the sites you're using less";
+        ? "the apps you’re using less"
+        : "the sites you’re using less";
     }
     return observation.topTargets
       .slice(0, 2)
@@ -102,7 +102,7 @@ export const AppUsageOrBrowsingBehavior: (props: {
                     now" baseline: a comparison against a personal average
                     reads as a benchmark, the register the app avoids. */}
                 <div class="txtBig" style="padding-bottom:8px;">
-                  You've spent about{" "}
+                  You’ve spent about{" "}
                   {formatUsageDuration(observation().todaySeconds)} on{" "}
                   {targetLabel()} so far today.
                 </div>

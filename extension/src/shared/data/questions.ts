@@ -129,8 +129,8 @@ export const QUESTION_CATEGORIES: {
     questions: [
       {
         id: QID.HBH1,
-        t: "What is one thing you'd like to gently change about your recent browsing",
-        prompt: "I'd like to change",
+        t: "What is one thing you’d like to gently change about your recent browsing",
+        prompt: "I’d like to change",
       },
       {
         id: QID.HBH2,
@@ -185,8 +185,8 @@ export const QUESTION_CATEGORIES: {
     questions: [
       {
         id: QID.HAU1,
-        t: "What is one thing you'd like to gently change about your recent app use",
-        prompt: "I'd like to change",
+        t: "What is one thing you’d like to gently change about your recent app use",
+        prompt: "I’d like to change",
       },
       {
         id: QID.HAU2,
@@ -247,12 +247,12 @@ export const QUESTION_CATEGORIES: {
       {
         id: QID.WRB2,
         t: "What would you rather be doing instead of browsing?",
-        prompt: "Instead, I'd rather",
+        prompt: "Instead, I’d rather",
       },
       {
         id: QID.WRB3,
         t: "What would you like more time for, away from the screen?",
-        prompt: "I'd like more time for",
+        prompt: "I’d like more time for",
       },
       {
         id: QID.WRB4,
@@ -279,12 +279,12 @@ export const QUESTION_CATEGORIES: {
       {
         id: QID.WRA2,
         t: "What would you rather be doing instead?",
-        prompt: "Instead, I'd rather",
+        prompt: "Instead, I’d rather",
       },
       {
         id: QID.WRA3,
         t: "What would you like more time for, away from your phone?",
-        prompt: "I'd like more time for",
+        prompt: "I’d like more time for",
       },
       {
         id: QID.WRA4,
@@ -322,7 +322,7 @@ export const QUESTION_CATEGORIES: {
     dashboardTxt: "Today I Learned",
     frequencyModifier: -1,
     questions: [
-      { id: QID.TIL1, t: "Today I learned...", prompt: "I learned" },
+      { id: QID.TIL1, t: "Today I learned…", prompt: "I learned" },
       {
         id: QID.TIL2,
         t: "What did I learn about myself today",
@@ -360,7 +360,7 @@ export const QUESTION_CATEGORIES: {
       {
         id: QID.RFHT5,
         t: "What would feel meaningful to spend a little time on today",
-        prompt: "I'd like to spend time on",
+        prompt: "I’d like to spend time on",
       },
       {
         id: QID.RFHT6,
@@ -431,12 +431,12 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.GR3,
-        t: "What is one small thing right here you're glad of",
+        t: "What is one small thing right here you’re glad of",
         prompt: "I am glad of",
       },
       {
         id: QID.GR4,
-        t: "What is something ordinary you'd miss if it were gone",
+        t: "What is something ordinary you’d miss if it were gone",
       },
       {
         id: QID.GR5,
@@ -533,7 +533,7 @@ export const QUESTION_CATEGORIES: {
       { id: QID.PT1, t: "What do you like", prompt: "I like" },
       { id: QID.PT2, t: "What do you love about life", prompt: "I love" },
       { id: QID.PT3, t: "What do you love about yourself", prompt: "I love" },
-      { id: QID.PT4, t: "I am happy when...", prompt: "I am happy when" },
+      { id: QID.PT4, t: "I am happy when…", prompt: "I am happy when" },
       {
         id: QID.PT5,
         t: "What accomplishments are you most proud of",
@@ -591,7 +591,7 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.GT10,
-        t: "What is one moment today you'd like to remember",
+        t: "What is one moment today you’d like to remember",
       },
     ],
     dashboardTxt: "Good Today",
@@ -621,7 +621,7 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.GP6,
-        t: "What is something you'd like to learn",
+        t: "What is something you’d like to learn",
         prompt: "I want to learn",
       },
       {
@@ -647,8 +647,8 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.GPT3,
-        t: "What is one small thing you'd like to do today",
-        prompt: "Today I'd like to",
+        t: "What is one small thing you’d like to do today",
+        prompt: "Today I’d like to",
       },
       {
         id: QID.GPT4,
@@ -682,8 +682,8 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.GW2,
-        t: "This week I'd like to...",
-        prompt: "This week I'd like to",
+        t: "This week I’d like to…",
+        prompt: "This week I’d like to",
       },
       { id: QID.GW3, t: "What feels most important to you this week" },
     ],
@@ -751,7 +751,7 @@ export const QUESTION_CATEGORIES: {
       { id: QID.SD2, t: "What do you want in life" },
       {
         id: QID.SD3,
-        t: "You feel most energized when...",
+        t: "You feel most energized when…",
         prompt: "I feel energized when",
       },
       {
@@ -767,18 +767,18 @@ export const QUESTION_CATEGORIES: {
         t: "What things that are out of your control stress you out? What might be a good way to deal with them",
       },
       { id: QID.SD7, t: "Is where you are today making you happy" },
-      { id: QID.SD8, t: "Your favorite way to spend the day is..." },
-      { id: QID.SD9, t: "The words you'd like to live by are..." },
-      { id: QID.SD10, t: "If your body could talk, it would say..." },
+      { id: QID.SD8, t: "Your favorite way to spend the day is…" },
+      { id: QID.SD9, t: "The words you’d like to live by are…" },
+      { id: QID.SD10, t: "If your body could talk, it would say…" },
       {
         id: QID.SD11,
         t: "What actions would make you proud of yourself",
         prompt: "I would be proud if",
       },
-      { id: QID.SD12, t: 'What is the biggest "What if" in your mind' },
+      { id: QID.SD12, t: "What is the biggest “What if” in your mind" },
       {
         id: QID.SD13,
-        t: "If you could talk to your teenage self, the one thing you would say is...",
+        t: "If you could talk to your teenage self, the one thing you would say is…",
       },
       { id: QID.SD14, t: "Do you live a fulfilling life" },
       { id: QID.SD15, t: "What is your purpose" },
@@ -823,7 +823,7 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.SD25,
-        t: "Some quality I value in others is...",
+        t: "Some quality I value in others is…",
       },
       {
         id: QID.SD26,
@@ -890,7 +890,7 @@ export const QUESTION_CATEGORIES: {
       {
         id: QID.REL3,
         t: "Who would you like to reconnect with",
-        prompt: "I'd like to reconnect with",
+        prompt: "I’d like to reconnect with",
       },
       {
         id: QID.REL4,
@@ -988,7 +988,7 @@ export const QUESTION_CATEGORIES: {
       {
         id: QID.NN9,
         t: "What is supporting your body right now",
-        prompt: "Right now I'm held by",
+        prompt: "Right now I’m held by",
       },
     ],
   },

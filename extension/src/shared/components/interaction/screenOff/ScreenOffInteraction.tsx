@@ -40,7 +40,7 @@ type ScreenOffPhase = "intro" | "armed" | "done";
 
 const SCREEN_OFF_HEADINGS: Record<ScreenOffPhase, string> = {
   intro: "Put your phone down for a minute?",
-  armed: "Lock your phone now - come back in a minute.",
+  armed: "Lock your phone now – come back in a minute.",
   // Wordless - see above.
   done: "",
 };

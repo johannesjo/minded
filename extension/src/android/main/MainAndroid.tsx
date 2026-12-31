@@ -290,7 +290,7 @@ const MainAndroid = () => {
               }
               class="missingCapabilitiesMsg"
             >
-              <em>minded</em> can't see your apps right now. Tap to switch its
+              <em>minded</em> can’t see your apps right now. Tap to switch its
               accessibility service off and on again.
             </div>
           ) : getMissingCapabilities().length > 0 &&

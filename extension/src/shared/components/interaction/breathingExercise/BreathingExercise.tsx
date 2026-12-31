@@ -50,7 +50,7 @@ const BreathingExercise = () => {
     clock.isStarted() ? PHASE_LABEL[clock.breath().phase] : "Ready",
   );
   const cue = createMemo(() =>
-    clock.isStarted() ? PHASE_CUE[clock.breath().phase] : "4 - 7 - 8 breathing",
+    clock.isStarted() ? PHASE_CUE[clock.breath().phase] : "4-7-8 breathing",
   );
   const count = createMemo(() =>
     clock.isStarted() ? clock.breath().phaseSecondsLeft : "",

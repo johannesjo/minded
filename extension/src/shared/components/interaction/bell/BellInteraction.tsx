@@ -138,7 +138,7 @@ export const BellInteraction = (props: BellProps): JSX.Element => {
               "pointer-events": getIsConfirmShown() ? "auto" : "none",
             }}
           >
-            <Btn onClick={() => props.onSuccess()}>It's gone</Btn>
+            <Btn onClick={() => props.onSuccess()}>It’s gone</Btn>
           </div>
         </Match>
       </Switch>

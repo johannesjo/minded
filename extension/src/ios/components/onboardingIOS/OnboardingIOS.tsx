@@ -264,7 +264,7 @@ export const OnboardingIOS = (props: {
                     <em>Add Widget</em>, and choose <em>minded</em>.
                   </p>
                   <p>
-                    It stays quiet - no numbers, no nudges. The sun by day, the
+                    It stays quiet – no numbers, no nudges. The sun by day, the
                     moon by night; tapping it opens this pause.
                   </p>
                 </div>
