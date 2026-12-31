@@ -232,11 +232,11 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     createSignal(false);
   const [getHasAnswered, setHasAnswered] = createSignal(false);
   // Dashboard only: dragging the sun *down* opens the "Stay a while?" grounding
-  // offer (meditate / be present), and flinging it *up/away* opens the "What do
-  // you want to let go of?" reflection - instead of just completing. The gesture
+  // offer (meditate / be present), and flinging it *up/away* leaves one quiet
+  // line behind (LetGoOverlay) - instead of just completing. The gesture
   // direction picks the ritual; randomness never enters here.
   const [getShowGroundingOffer, setShowGroundingOffer] = createSignal(false);
-  const [getShowLetGoOffer, setShowLetGoOffer] = createSignal(false);
+  const [getShowLetGo, setShowLetGo] = createSignal(false);
   const [getIsCompletionStarted, setIsCompletionStarted] = createSignal(false);
   const [getShowBreathPause, setShowBreathPause] = createSignal(false);
   const [getShouldFocusPostSunOverlay, setShouldFocusPostSunOverlay] =
@@ -446,7 +446,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   let initFadeOutTimeout: number | undefined;
   let contentReadyTimeout: number | undefined;
   let groundingBgResetTimeout: number | undefined;
-  // Fallback that reveals the let-go question if the flung sun never clears the
+  // Fallback that reveals the let-go line if the flung sun never clears the
   // viewport promptly (a gentle fling / slow drag-up). Cleared once the offer
   // opens (whether by this or the off-screen watcher) and on dispose.
   let letGoRevealTimeout: number | undefined;
@@ -472,25 +472,24 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   let lastCompletionDirection: "up" | "down" | undefined;
   const interactionEventTarget = props.shadowRoot ?? window;
 
-  // Reveal the "what do you want to let go of?" question and tuck the flung disc
-  // away behind it. Deferred from the fling's *start* to the moment the sun has
+  // Bring up the let-go line and tuck the flung disc away behind it. Deferred from the fling's *start* to the moment the sun has
   // actually flown off the screen (onFlungOffscreen), so the gesture reads as a
   // release rather than an instant cut. Idempotent: three triggers race to open
   // it - the off-screen watcher, the LET_GO_REVEAL_MAX_MS cap, and the terminal
   // callback - and whichever wins opens it; the rest no-op.
-  const openLetGoOffer = () => {
+  const openLetGo = () => {
     if (letGoRevealTimeout) {
       window.clearTimeout(letGoRevealTimeout);
       letGoRevealTimeout = undefined;
     }
-    if (getShowLetGoOffer()) return;
+    if (getShowLetGo()) return;
     // Soft-fade the shell-sun layer out rather than snapping it: by now the disc
     // has flown up and off the top (or is high up, still rising), so it only ever
-    // drifts further *away* as it fades - never careening back over the question -
+    // drifts further *away* as it fades - never careening back over the line -
     // which keeps the hand-off soft (never a hard cut). It is sent home / revealed
     // again on close (see finishLetGo).
     if (props.useShellSun) setIsShellSunHidden("soft");
-    setShowLetGoOffer(true);
+    setShowLetGo(true);
   };
 
   // Skip check-in (skipCheckInFlow.ts): its choices, not the tap, are the way in.
@@ -512,7 +511,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
       (props.onSkipCheckInChoice ?? props.onSkip)(choice),
   });
 
-  // Dashboard down-drag opens the grounding offer (and up/away the let-go offer)
+  // Dashboard down-drag opens the grounding offer (and up/away the let-go line)
   // while keeping the interaction mounted, so the sun's terminal close (fade +
   // unmount) must not fire. Every other case closes as before.
   const runTerminalOutcome = (close: () => void) => {
@@ -526,8 +525,8 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     if (props.isFromDashboard && lastCompletionDirection === "up") {
       // The fling has finished carrying the sun off the top (or stalled on-screen
       // without ever clearing it - a gentle fling). Either way, reveal the let-go
-      // question now as the fallback if the off-screen watcher hasn't already.
-      openLetGoOffer();
+      // line now as the fallback if the off-screen watcher hasn't already.
+      openLetGo();
       return;
     }
     skipFlow.leave(close);
@@ -578,7 +577,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     runTerminalOutcome(props.onFlingAway);
   };
 
-  // Close a dashboard offer (grounding / let-go) and fade home. Nothing is
+  // Close a dashboard ending (grounding / let-go) and fade home. Nothing is
   // "submitted" on these paths, and onAfterInteractionFadeout now fades the sky
   // out via handleHideWithFade, which already refreshes the dashboard once the
   // fade lands - so we don't also call onInteractionSubmitted here (that would
@@ -592,7 +591,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   };
 
   const finishLetGo = () => {
-    setShowLetGoOffer(false);
+    setShowLetGo(false);
     // Reveal the shell sun again; the fade-home below settles it onto the bottom
     // bar as the sky fades out, so it returns cleanly instead of staying hidden.
     if (props.useShellSun) setIsShellSunHidden(false);
@@ -1028,16 +1027,16 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
       return;
     }
 
-    // Up/away = let go: the disc is flung off and the "What do you want to let go
-    // of?" question takes over. Let the fling actually play out first - the sun
-    // should visibly fly off the top before the question appears, so the gesture
+    // Up/away = let go: the disc is flung off and one quiet line stands where it
+    // was. Let the fling actually play out first - the sun should visibly fly off
+    // the top before the line appears, so the gesture
     // reads as a release, not an instant swap. So here we only calm the stage for
     // the flight: (a) reset the background to its neutral default rather than
     // completing to the cold "night" extreme the up-drag was heading toward - the
     // transparent let-go overlay shows that standard background through - and
     // ease the interaction sky out to reveal the dashboard the sun flies over.
-    // Hiding the shell sun and revealing the question is deferred to
-    // openLetGoOffer, fired once the disc has cleared the viewport (onFlungOffscreen)
+    // Hiding the shell sun and revealing the line is deferred to
+    // openLetGo, fired once the disc has cleared the viewport (onFlungOffscreen)
     // - or, as a fallback for a gentle fling that never clears, when the terminal
     // animation completes (runTerminalOutcome).
     if (props.isFromDashboard && direction === "up") {
@@ -1054,19 +1053,19 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
       );
       // Prefer the tight reveal the instant the disc clears the top
       // (onFlungOffscreen); this only backs it up for a release that stalls
-      // on-screen or clears too slowly, so the question never lags by more than a
-      // beat. openLetGoOffer clears this if the watcher opens the offer first.
+      // on-screen or clears too slowly, so the line never lags by more than a
+      // beat. openLetGo clears this if the watcher opens the offer first.
       letGoRevealTimeout = window.setTimeout(() => {
         letGoRevealTimeout = undefined;
         if (isDisposed) return;
-        openLetGoOffer();
+        openLetGo();
       }, LET_GO_REVEAL_MAX_MS);
       return;
     }
 
     // Bedtime settle: a deliberate drag or fling in any direction is a goodnight,
     // not a let-go and not an escape - ease the phone into the dark rather than
-    // hand off to the minded app (the daytime fling) or open the let-go question
+    // hand off to the minded app (the daytime fling) or open the let-go line
     // (the dashboard). The way to stay in the current app is the tap, which
     // continues into the time choice like any intervention. Don't fade the
     // content out and don't wait on the ~3s off-screen glide - show the wordless
@@ -1229,11 +1228,11 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
           : runTerminalOutcome(props.onDragComplete),
       onStartBackgroundAnimation: handleStartBackgroundAnimation,
       onFlungOffscreen: () => {
-        // The let-go fling has carried the sun off the top; reveal the question
+        // The let-go fling has carried the sun off the top; reveal the line
         // now (down-drags open grounding with the sun still present, so ignore
         // those).
         if (props.isFromDashboard && lastCompletionDirection === "up") {
-          openLetGoOffer();
+          openLetGo();
         }
       },
       onCompletionStarted: (started) => {
@@ -1556,9 +1555,8 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
         />
       )}
 
-      {getShowLetGoOffer() && (
+      {getShowLetGo() && (
         <LetGoOverlay
-          answers={getAnswers()}
           onClose={finishLetGo}
           focusOnMount={getKeyboardOfferFocus() === "letGo"}
         />
@@ -1631,7 +1629,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
           getIsExitingInteraction() ||
           getShowPostSunOverlay() ||
           getShowGroundingOffer() ||
-          getShowLetGoOffer() ||
+          getShowLetGo() ||
           getIsFinalAnimation() ||
           getIsCompletionStarted()
             ? true
@@ -1892,7 +1890,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
               onStartBackgroundAnimation={handleStartBackgroundAnimation}
               onFlungOffscreen={() => {
                 if (props.isFromDashboard && lastCompletionDirection === "up") {
-                  openLetGoOffer();
+                  openLetGo();
                 }
               }}
               onCompletionStarted={(started) => {
@@ -1914,9 +1912,9 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
         )}
       </div>
 
-      {props.isFromDashboard && !getShowLetGoOffer() && (
+      {props.isFromDashboard && !getShowLetGo() && (
         // Ease the back arrow away the instant a terminal gesture begins, not
-        // only once an offer has opened: the let-go question now waits for the
+        // only once an offer has opened: the let-go line waits for the
         // sun to fly off first, so without this the opaque arrow would hover
         // over the whole flight. (A down-drag's grounding offer covers it
         // anyway.) A fade, not an unmount, so it doesn't cut out at release.

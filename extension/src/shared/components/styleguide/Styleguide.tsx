@@ -38,6 +38,7 @@ import {
 } from "@src/shared/components/interaction/sun/sunSettle";
 import { setBreathStartedAt } from "@src/shared/components/interaction/sun/sunStore";
 import BackgroundTransition from "@src/shared/components/interaction/backgroundTransition/BackgroundTransition";
+import { BellInteraction } from "@src/shared/components/interaction/bell/BellInteraction";
 import { StrongFrictionBreathPause } from "@src/shared/components/interaction/breathPause/StrongFrictionBreathPause";
 import { GroundingOverlay } from "@src/shared/components/interaction/grounding/GroundingOverlay";
 import { LetGoOverlay } from "@src/shared/components/interaction/letGo/LetGoOverlay";
@@ -603,6 +604,15 @@ const Styleguide = (): JSX.Element => {
           </div>
         </Subsection>
 
+        <Subsection label="<BellInteraction> - one strike, heard to its end">
+          <div class={styles.interactionFrame}>
+            <BellInteraction
+              onSuccess={() => console.log("BellInteraction: success")}
+              onCancelCountdown={() => undefined}
+            />
+          </div>
+        </Subsection>
+
         <Subsection label="<SkipCheckIn> - after ten taps past the sun">
           <div class={styles.interactionFrame}>
             <SkipCheckIn
@@ -686,19 +696,15 @@ const Styleguide = (): JSX.Element => {
 
         <Subsection label="<LetGoOverlay> - dashboard fling-away">
           <p class={styles.muted}>
-            The sibling of the grounding offer: flinging the sun up/away ("let
-            go") offers the standard intervention question "What do you want to
-            let go of?". A gentle offer - declining is easy and ignoring it
-            dismisses it. It sits on the standard (transparent) interaction
-            background; in the live app the just-flung shell sun is hidden while
-            it's open and returns home on close.
+            What flinging the sun up/away leaves behind: one line over the empty
+            sky, asking nothing, gone again on its own (or at a touch). In the
+            live app the just-flung shell sun is hidden meanwhile and returns
+            home as the sky clears.
           </p>
           <Btn outline onClick={() => setLetGoOpen(true)}>
-            Open let-go offer
+            Let go
           </Btn>
-          {letGoOpen() && (
-            <LetGoOverlay answers={[]} onClose={() => setLetGoOpen(false)} />
-          )}
+          {letGoOpen() && <LetGoOverlay onClose={() => setLetGoOpen(false)} />}
         </Subsection>
 
         <Subsection label="Persistent sun - post-interaction morph">

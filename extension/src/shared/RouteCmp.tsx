@@ -382,7 +382,7 @@ const MainWrapper = (props: RouteSectionProps) => {
           // then rests until the user moves it.
           [styles.isCompanion]: getSunRole() === "companion",
           // A dashboard offer that owns the screen has taken over (the flung-up
-          // let-go question, or grounding's screen-free / Android-lock sit); hide
+          // let-go line, or grounding's screen-free / Android-lock sit); hide
           // the disc behind it instead of letting it paint over the screen. It
           // returns home when the offer closes.
           [styles.isHidden]: getIsShellSunHidden() === true,

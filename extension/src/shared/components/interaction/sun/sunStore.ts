@@ -84,7 +84,7 @@ const [getIsSunHandoffInFlight, setIsSunHandoffInFlight] = createSignal(false);
 /**
  * Hide the whole shell-sun layer (opacity 0, inert) without changing its role.
  * Set while a dashboard offer that *replaces* the sun flow owns the screen - the
- * let-go question (flung up/away), and the grounding offer's screen-free sit /
+ * let-go line (flung up/away), and the grounding offer's screen-free sit /
  * Android lock send-off (which dim to near-black). That overlay lives inside the
  * interaction layer (z-20), but the shell sun is its own fixed layer (z-30), so
  * the disc would otherwise paint *over* it and visibly career around / pop back

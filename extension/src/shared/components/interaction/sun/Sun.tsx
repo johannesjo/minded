@@ -732,9 +732,9 @@ export const Sun: Component<SunProps> = (props) => {
   // Bring a disc that was flung off-screen home *without* streaking it across the
   // whole screen: place it straight on its rest and gently fade (with a touch of
   // scale) it in there. Used when a disc a terminal gesture flung off-screen
-  // returns to the bottom bar - e.g. the let-go offer (flung all the way up, then
-  // declined): a glide from that off-screen position would zip back unpleasantly
-  // fast. (A still-on-screen disc glides instead - see enterSettle.)
+  // returns to the bottom bar - e.g. after the let-go line (flung all the way
+  // up): a glide from that off-screen position would zip back unpleasantly fast.
+  // (A still-on-screen disc glides instead - see enterSettle.)
   const settleInAtRest = (
     target: SunPosition,
     restScale: number,

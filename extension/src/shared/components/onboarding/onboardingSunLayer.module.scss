@@ -26,9 +26,9 @@
   }
 
   // A pause surface that replaces the sun owns the screen (the let-go
-  // question, a screen-free grounding sit) - same semantics as RouteCmp's
+  // line, a screen-free grounding sit) - same semantics as RouteCmp's
   // shell layer: soft fades on the base transition, hard hide snaps (the
-  // flung disc must not careen over the incoming question) but the reveal
+  // flung disc must not careen over the incoming line) but the reveal
   // still eases back via the base transition once the class drops.
   &.isHiddenSoft {
     opacity: 0;
