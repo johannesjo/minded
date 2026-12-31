@@ -161,6 +161,44 @@
       rgba(var(--sun-light-rgb, 255, 255, 255), 0.006) 88%,
       rgba(var(--sun-light-rgb, 255, 255, 255), 0) 100%
     );
+
+    // The light leaning toward a finger on the resting sun (companionTouch.ts,
+    // which sets the three vars; 0 everywhere else). One soft Gaussian,
+    // 0.5 * exp(-(r / 0.42)^2), so it has no edge of its own. The pool is
+    // SUN_LIGHT_SPREAD = 5 discs wide, so one disc of lean is 20% of it.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      // By day it stays low enough to keep the disc's edge a clean cut.
+      opacity: calc(var(--sun-touch, 0) * 0.55);
+      transform: translate(
+        calc(var(--sun-touch-x, 0) * 20%),
+        calc(var(--sun-touch-y, 0) * 20%)
+      );
+      transition:
+        opacity var(--dur-soft) var(--ease-out),
+        transform var(--dur-quick) var(--ease-out);
+      background: radial-gradient(
+        circle closest-side,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.5) 0%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.472) 10%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.399) 20%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.3) 30%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.202) 40%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.121) 50%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.065) 60%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.031) 70%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.008) 85%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0) 100%
+      );
+    }
+  }
+
+  // (The moon's whole pool already sits at half level, see MOON_LIGHT_LEVEL.)
+  &.moon > .sun-light::after {
+    opacity: var(--sun-touch, 0);
   }
 
   // The sun's resting glow is the box-shadow above (held at the hover intensity),

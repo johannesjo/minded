@@ -21,6 +21,45 @@ export const parseRenderedTranslate = (transform: string): SunPoint | null => {
 };
 
 /**
+ * The offset a finger holds the disc's slot at (companionTouch.ts), read back
+ * from its inline `translate` - which an engine without that property leaves
+ * empty, so this never reports a move that isn't on screen.
+ */
+export const readTouchTranslate = (
+  el: HTMLElement | null | undefined,
+): SunPoint => {
+  const [x, y] = (el?.style.getPropertyValue("translate") ?? "")
+    .split(" ")
+    .map(parseFloat);
+  return { x: x || 0, y: y || 0 };
+};
+
+/**
+ * Where the disc's centre would be at `offset`: its rect, less the translate it
+ * is ACTUALLY rendered with, plus the offset asked about. That translate is
+ * read back from the inline style because the rect and the style attribute are
+ * always mutually consistent DOM state, whereas Sun's dragOffset signal can
+ * briefly run ahead of the DOM (a write in the same update cycle that hasn't
+ * flushed to the style yet - observed between the mount snap and the next
+ * frame). So this never mixes a fresh offset with a stale rect, which would
+ * double-count the offset and place a settle target hundreds of px off.
+ */
+export const discCentreAt = (
+  el: HTMLElement,
+  offset: SunPoint,
+  /** Used until the disc has rendered a translate of its own. */
+  fallback: SunPoint,
+): SunPoint => {
+  const rect = el.getBoundingClientRect();
+  const rendered = parseRenderedTranslate(el.style.transform) ?? fallback;
+  const touch = readTouchTranslate(el.parentElement);
+  return {
+    x: rect.left + rect.width / 2 - rendered.x - touch.x + offset.x,
+    y: rect.top + rect.height / 2 - rendered.y - touch.y + offset.y,
+  };
+};
+
+/**
  * The viewport point a settle's anchor names. The anchor is a fraction of the
  * viewport (x defaults to centred), unless a fixed px anchor is given - px wins
  * so the sun can land exactly on a fixed-px element (the Little Sun corner)

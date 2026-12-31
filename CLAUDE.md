@@ -43,8 +43,10 @@ feature decision - read them before proposing changes to interventions.
   ambient/companion sun and the everyday soft interaction never carry an unguided
   repeating breath; their calm is carried by the sun's quiet presence and its soft
   morph into place, never a separate ambient "take a breath" UI. The sun rests on
-  the dashboard bottom bar as a companion; drag up → intervention, drag down →
-  optional grounding offer.
+  the dashboard bottom bar as a companion: a tap opens the pause, where drag up
+  → let go, drag down → optional grounding offer. Any other touch on the resting
+  sun is only play - it gives, lights the sky under the finger and eases home,
+  and must never lead anywhere (`companionTouch.ts`).
 
 - **The sun always *morphs*, and there is only ever one.** Across screens and
   states the sun is a single continuous object that glides/scales from one

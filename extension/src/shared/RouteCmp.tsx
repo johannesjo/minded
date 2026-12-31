@@ -41,6 +41,7 @@ import {
 } from "@src/shared/components/interaction/sun/sunStore";
 import { parseWidgetSunFrom } from "@src/shared/components/interaction/sun/widgetArrival";
 import { readCompanionBottomPx } from "@src/shared/components/interaction/sun/companionAnchor";
+import { createCompanionTouch } from "@src/shared/components/interaction/sun/companionTouch";
 import { QuestionCategoryView } from "@src/shared/components/questionCategoryView/QuestionCategoryView";
 
 import {
@@ -116,6 +117,25 @@ const MainWrapper = (props: RouteSectionProps) => {
   // (prefer-const can't see the compiler's assignment; don't let it "fix" this.)
   // eslint-disable-next-line prefer-const
   let companionTapTargetEl: HTMLButtonElement = undefined!;
+  // eslint-disable-next-line prefer-const -- same reason as above
+  let shellSunSlotEl: HTMLDivElement = undefined!;
+  const [getIsCompanionTouched, setIsCompanionTouched] =
+    createSignal<boolean>(false);
+  const companionTouch = createCompanionTouch({
+    getSlot: () => shellSunSlotEl,
+    onTouchedChange: setIsCompanionTouched,
+    prefersReducedMotion,
+  });
+  const isCompanionTouchable = () =>
+    getSunRole() === "companion" &&
+    !getIsShowQuestionOverlay() &&
+    // A hidden companion must not keep an invisible tap target armed
+    // (e.g. while the sleep wind-down's moon owns the screen).
+    !getIsShellSunHidden();
+  // The sun was called away under the finger: let it go.
+  createEffect(() => {
+    if (!isCompanionTouchable()) companionTouch.release();
+  });
 
   const location = useLocation();
   const isDashboard = () => location.pathname === "/";
@@ -379,7 +399,7 @@ const MainWrapper = (props: RouteSectionProps) => {
           a stale one.
         */}
         <div class={styles.companionAnchorProbe} aria-hidden="true" />
-        <div class={styles.shellSunSlot}>
+        <div class={styles.shellSunSlot} ref={shellSunSlotEl}>
           <Sun
             variant={getSunVariant()}
             settle={getSunSettleForCurrentRole()}
@@ -412,7 +432,10 @@ const MainWrapper = (props: RouteSectionProps) => {
             isTapEnabled={
               isSunInteractive() && (getSunHandlers()?.isTapEnabled ?? true)
             }
-            isHovered={getSunRole() === "companion" && getIsCompanionHovered()}
+            isHovered={
+              getSunRole() === "companion" &&
+              (getIsCompanionHovered() || getIsCompanionTouched())
+            }
             tapThreshold={getSunHandlers()?.tapThreshold ?? 3}
             onSkip={() => getSunHandlers()?.onSkip()}
             onFlingAway={() => getSunHandlers()?.onFlingAway()}
@@ -426,15 +449,7 @@ const MainWrapper = (props: RouteSectionProps) => {
             }
           />
         </div>
-        <Show
-          when={
-            getSunRole() === "companion" &&
-            !getIsShowQuestionOverlay() &&
-            // A hidden companion must not keep an invisible tap target armed
-            // (e.g. while the sleep wind-down's moon owns the screen).
-            !getIsShellSunHidden()
-          }
-        >
+        <Show when={isCompanionTouchable()}>
           <button
             type="button"
             class={styles.companionTapTarget}
@@ -442,7 +457,9 @@ const MainWrapper = (props: RouteSectionProps) => {
             aria-label="Get asked a question"
             onMouseEnter={() => setIsCompanionHovered(true)}
             onMouseLeave={() => setIsCompanionHovered(false)}
+            {...companionTouch.handlers}
             onClick={(event) => {
+              if (companionTouch.isPlayClick(event)) return;
               // Open the overlay; the interaction measures its sun placeholder
               // and *then* flips the role, so the disc rises from the bottom bar
               // straight onto its slot in one slow glide (no base detour).

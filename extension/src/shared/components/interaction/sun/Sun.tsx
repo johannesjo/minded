@@ -37,7 +37,7 @@ import {
 } from "./sunAnimationUtils";
 import {
   anchorPointForSettle,
-  parseRenderedTranslate,
+  discCentreAt,
   restScaleForSettle as restScaleFor,
 } from "./sunGeometry";
 import {
@@ -467,30 +467,10 @@ export const Sun: Component<SunProps> = (props) => {
     }
   });
 
-  // The translate the disc is ACTUALLY rendered with, read back from its
-  // inline style. The rect and the style attribute are always mutually
-  // consistent DOM state, whereas the dragOffset signal can briefly run ahead
-  // of the DOM (a write in the same update cycle that hasn't flushed to the
-  // style yet - observed between the mount snap and the next frame). Deriving
-  // the disc's base from rect − styleTranslate therefore never mixes a fresh
-  // offset with a stale rect, which would double-count the offset and place a
-  // settle target hundreds of px off.
-  const getRenderedTranslate = (): SunPosition =>
-    parseRenderedTranslate(sunEl?.style.transform ?? "") ?? getDragOffset();
-
   const getSunCenterForOffset = (
     offset = getDragOffset(),
-  ): SunPosition | undefined => {
-    if (!sunEl) return undefined;
-
-    const rect = sunEl.getBoundingClientRect();
-    const rendered = getRenderedTranslate();
-
-    return {
-      x: rect.left + rect.width / 2 - rendered.x + offset.x,
-      y: rect.top + rect.height / 2 - rendered.y + offset.y,
-    };
-  };
+  ): SunPosition | undefined =>
+    sunEl ? discCentreAt(sunEl, offset, getDragOffset()) : undefined;
 
   // Returning home *after a fling* doesn't glide - the disc is off-screen, so a
   // glide would streak it across the whole screen. It fades in at the rest over

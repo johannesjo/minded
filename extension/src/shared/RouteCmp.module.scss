@@ -210,6 +210,11 @@
   border-radius: 50%;
   cursor: pointer;
   pointer-events: auto;
+  // The finger plays with the sun here (companionTouch.ts): the browser must
+  // not take the gesture over for a scroll, a selection or a callout.
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   appearance: none;
 

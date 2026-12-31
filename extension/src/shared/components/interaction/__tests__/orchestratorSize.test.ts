@@ -11,15 +11,15 @@ import { join } from "path";
  * change shrinks a file, lower its number here; never raise one.
  *
  * Follow-up extractions worth doing next: the mode/content selection and the
- * arrive-from-corner launcher in InteractionCommon; getSunCenterForOffset and
- * the progress-crown hold in Sun.
+ * arrive-from-corner launcher in InteractionCommon; the progress-crown hold in
+ * Sun.
  */
 // Each limit carries ~15 lines of headroom over the size at the time it was
 // set, so a why-comment on a bug fix doesn't force an unrelated extraction
 // into the same change; real growth still trips it.
 const LIMITS: Record<string, number> = {
   "InteractionCommon.tsx": 1967,
-  "sun/Sun.tsx": 1827,
+  "sun/Sun.tsx": 1821,
 };
 
 // Counted like `wc -l` (newlines), so the numbers above match the shell.

@@ -2,7 +2,9 @@ import {
   anchorPointForSettle,
   DEFAULT_ANCHOR_Y_RATIO,
   DEFAULT_REST_SCALE,
+  discCentreAt,
   parseRenderedTranslate,
+  readTouchTranslate,
   restScaleForSettle,
 } from "./sunGeometry";
 
@@ -58,6 +60,43 @@ describe("sunGeometry", () => {
     it("falls back to the settle's scale, then the default", () => {
       expect(restScaleForSettle({ scale: 0.5 }, 120)).toBe(0.5);
       expect(restScaleForSettle({}, 120)).toBe(DEFAULT_REST_SCALE);
+    });
+  });
+
+  describe("a finger holding the slot", () => {
+    it("reads back only a move that is really on screen", () => {
+      const el = (translate: string) =>
+        ({
+          style: { getPropertyValue: () => translate },
+        }) as unknown as HTMLElement;
+      expect(readTouchTranslate(el("12.5px -30px"))).toEqual({
+        x: 12.5,
+        y: -30,
+      });
+      // The browser drops a zero y when it serialises.
+      expect(readTouchTranslate(el("12px"))).toEqual({ x: 12, y: 0 });
+      expect(readTouchTranslate(el(""))).toEqual({ x: 0, y: 0 });
+      expect(readTouchTranslate(null)).toEqual({ x: 0, y: 0 });
+    });
+
+    it("never moves where the disc thinks its base is", () => {
+      const disc = (touch: string, x: number, y: number) =>
+        ({
+          style: { transform: "translate(10px, 300px) scale(0.5)" },
+          parentElement: { style: { getPropertyValue: () => touch } },
+          getBoundingClientRect: () => ({
+            left: x - 20,
+            top: y - 20,
+            width: 40,
+            height: 40,
+          }),
+        }) as unknown as HTMLElement;
+      const zero = { x: 0, y: 0 };
+      const base = discCentreAt(disc("", 205, 722), zero, zero);
+      expect(base).toEqual({ x: 195, y: 422 });
+      expect(discCentreAt(disc("8px -30px", 213, 692), zero, zero)).toEqual(
+        base,
+      );
     });
   });
 });

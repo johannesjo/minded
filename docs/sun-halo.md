@@ -75,6 +75,11 @@ broad, faint radial lift (`.sun-light` in Sun.tsx / Sun.scss, logic in
   contrast against 5.4:1 without it). That faint lift is the only highlight
   text gets.
 
+A finger on the resting companion makes this light lean toward it
+(`.sun-light::after`, `companionTouch.ts`): the same white (cool under the
+moon), at most about one disc off-centre, and low enough by day that the disc's
+edge stays a clean cut. It fades when the finger lifts.
+
 Guard tests: `sunLight.test.ts`.
 
 ## Day (light theme → sun)
