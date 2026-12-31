@@ -59,7 +59,11 @@ export const SkipCheckIn: (props: {
           each={getSkipCheckInChoices(props.canOfferBell, props.canOfferLater)}
         >
           {(option) => (
-            <Btn disabled={getIsChosen()} onClick={() => choose(option.choice)}>
+            <Btn
+              plain
+              disabled={getIsChosen()}
+              onClick={() => choose(option.choice)}
+            >
               {option.label}
             </Btn>
           )}

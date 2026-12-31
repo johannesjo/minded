@@ -104,7 +104,7 @@ const release = async (page, ms) => {
 const MOMENTS = [
   { name: "rest", go: () => undefined },
   { name: "rest-touched", go: (page) => drag(page, 30, -80) },
-  { name: "look-back", hash: "#/entries", go: () => undefined },
+  { name: "look-back", hash: "#/lookBack", go: () => undefined },
   { name: "settings", hash: "#/settings", go: () => undefined },
   { name: "pause-feelings", dice: 0.02, go: openPause },
   { name: "pause-question", dice: 0.9, go: openPause },
@@ -141,6 +141,17 @@ const MOMENTS = [
       await untilSunRests(page);
     },
   },
+  {
+    name: "stay-how-long",
+    go: async (page) => {
+      await openPause(page);
+      await drag(page, 0, 260);
+      await release(page, 6000);
+      await page.getByText("Meditate with a timer").click();
+      await pass(page, 1500);
+      await untilSunRests(page);
+    },
+  },
   // These only ever open over another site or app, so the gallery stands in.
   {
     name: "breath",
@@ -159,7 +170,8 @@ const MOMENTS = [
     },
   },
   {
-    name: "bell",
+    // Next to each other in the gallery, so one picture holds both.
+    name: "bell-and-skip-check-in",
     page: "index",
     go: async (page) => {
       await page

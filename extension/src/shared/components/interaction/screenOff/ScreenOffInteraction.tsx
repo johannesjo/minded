@@ -158,7 +158,7 @@ export const ScreenOffInteraction: (props: {
           <Btn class="voice-follow" onClick={arm}>
             Lock my phone for a minute
           </Btn>
-          <Btn class="voice-follow" onClick={() => props.onSkip()}>
+          <Btn plain class="voice-follow" onClick={() => props.onSkip()}>
             Not now
           </Btn>
         </Match>

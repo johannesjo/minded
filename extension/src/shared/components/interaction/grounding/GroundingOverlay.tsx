@@ -1,4 +1,5 @@
 import {
+  For,
   Component,
   createEffect,
   createSignal,
@@ -321,16 +322,15 @@ export const GroundingOverlay: Component<GroundingOverlayProps> = (props) => {
         <Show when={getPhase() === "offer"}>
           <div class={styles.panel}>
             <h2 class={styles.title}>Stay a while?</h2>
-            <p class={styles.subtitle}>Take a moment to ground yourself.</p>
             <div class={styles.choices}>
-              <Btn onClick={() => chooseMode("timer")}>
+              <Btn plain onClick={() => chooseMode("timer")}>
                 Meditate with a timer
               </Btn>
-              <Btn onClick={() => chooseMode("quiet")}>
+              <Btn plain onClick={() => chooseMode("quiet")}>
                 {IS_ANDROID ? "Put your phone down" : "Be present, screen-free"}
               </Btn>
             </div>
-            <Btn outline onClick={close}>
+            <Btn plain onClick={close}>
               Not now
             </Btn>
           </div>
@@ -343,16 +343,23 @@ export const GroundingOverlay: Component<GroundingOverlayProps> = (props) => {
               {getMode() === "timer" ? "How long?" : "Be present for…"}
             </h2>
             <div class={styles.durations}>
-              {(getMode() === "timer"
-                ? TIMER_MINUTE_OPTIONS
-                : QUIET_MINUTE_OPTIONS
-              ).map((min) => (
-                <Btn variant="toggle" onClick={() => startSession(min)}>
-                  {min} min
-                </Btn>
-              ))}
+              <For
+                each={
+                  getMode() === "timer"
+                    ? TIMER_MINUTE_OPTIONS
+                    : QUIET_MINUTE_OPTIONS
+                }
+              >
+                {(min) => (
+                  <Btn plain onClick={() => startSession(min)}>
+                    {min} min
+                  </Btn>
+                )}
+              </For>
             </div>
-            <Btn onClick={close}>Not now</Btn>
+            <Btn plain onClick={close}>
+              Not now
+            </Btn>
           </div>
         </Show>
 
@@ -370,7 +377,9 @@ export const GroundingOverlay: Component<GroundingOverlayProps> = (props) => {
               <BreathSun fill={1} size="large" variant={props.variant} />
             </Show>
             <p class={styles.remaining}>{remainingLabel()}</p>
-            <Btn onClick={finishSession}>End</Btn>
+            <Btn plain onClick={finishSession}>
+              End
+            </Btn>
           </div>
         </Show>
 
@@ -379,7 +388,9 @@ export const GroundingOverlay: Component<GroundingOverlayProps> = (props) => {
           <div class={styles.session}>
             <p class={styles.quietCue}>Rest your eyes.</p>
             <p class={styles.quietSub}>The bell will call you back.</p>
-            <Btn onClick={finishSession}>End</Btn>
+            <Btn plain onClick={finishSession}>
+              End
+            </Btn>
           </div>
         </Show>
 

@@ -69,6 +69,7 @@ export const PatternInsightInteraction: (props: {
         <For each={props.insight.actions}>
           {(action) => (
             <Btn
+              plain
               disabled={getIsActionSubmitted()}
               onClick={() => void handleAction(action)}
             >
