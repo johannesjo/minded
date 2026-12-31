@@ -73,11 +73,16 @@ IOS_APP_ASSETS_DIR = os.path.join(
 )
 IOS_LAUNCH_SKY = "LaunchSky"
 
+def hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))
+
+
 # The widget card's sky steps through the app's ambient time-of-day timeline:
 # one render per keyframe, colours verbatim from AMBIENT_SKY_KEYFRAMES in
 # extension/src/shared/skyTimeline.ts (keep in sync; WidgetSky.kt picks the
 # render for the hour). The 9:00 "morning" keyframe is the classic static sky.
-# Stop positions mirror ambientSkyGradient().
+# Positions and easing mirror ambientSkyStops().
 AMBIENT_KEYFRAME_COLORS = {
     "dawn": ["#c9d3ea", "#dde5e4", "#f3e6cf", "#f5cfc3"],
     "morning": ["#cfe4f5", "#d8ecd6", "#f5efc8", "#f6dcd2"],
@@ -87,10 +92,25 @@ AMBIENT_KEYFRAME_COLORS = {
 }
 
 
+# The anchors' positions and the easing between them, in % of the height -
+# verbatim from skyTimeline.ts (skyTimelineScssSync.test.ts pins all four).
+AMBIENT_ANCHORS = [0, 18, 36, 54, 100]
+EASED_STOPS = [4, 10, 16, 22, 28, 34, 40, 46, 52, 58, 64, 68]
+EASE_WINDOW = 14
+EASE_TAPS = 6
+
+
 def ambient_stops(colors):
-    """skyTimeline.ts ambientSkyGradient(): c0 held to 18%, horizon at 100%."""
+    """skyTimeline.ts ambientSkyStops(): the straight ramps, turns rounded off."""
     c0, c1, c2, c3 = colors
-    return [(0.00, c0), (0.18, c0), (0.36, c1), (0.54, c2), (1.00, c3)]
+    ramp = np.array([hex_rgb(c) for c in (c0, c0, c1, c2, c3)], dtype=float)
+    taps = EASE_WINDOW * np.arange(-EASE_TAPS, EASE_TAPS + 1) / EASE_TAPS
+
+    def eased(y):
+        rgb = [np.interp(y + taps, AMBIENT_ANCHORS, ramp[:, ch]).mean() for ch in range(3)]
+        return "#" + "".join(f"{int(v + 0.5):02x}" for v in rgb)
+
+    return [(0.00, c0)] + [(y / 100, eased(y)) for y in EASED_STOPS] + [(1.00, c3)]
 
 
 # Full-screen loading surfaces use the same five keyframes. Compose blends two
@@ -154,11 +174,6 @@ CARD_FACES = (
         for name, colors in AMBIENT_KEYFRAME_COLORS.items()
     ]
 )
-
-
-def hex_rgb(h):
-    h = h.lstrip("#")
-    return tuple(int(h[i : i + 2], 16) for i in (0, 2, 4))
 
 
 def gradient_columns(stops, height):

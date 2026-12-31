@@ -103,10 +103,6 @@ const COLOR_TOKENS = [
   "--dashboard-card-highlight",
   "--c-graph-fg-full",
   "--c-graph-fg-less",
-  "--c-gradient-1",
-  "--c-gradient-2",
-  "--c-gradient-3",
-  "--c-gradient-4",
 ] as const;
 
 const FONT_TOKENS = [

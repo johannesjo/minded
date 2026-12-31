@@ -4,6 +4,7 @@ import {
   ambientSkyColorsAt,
   ambientSkyGradient,
   ambientSkyLayeredBackground,
+  ambientSkyStops,
   duskTargetColorsAt,
   duskTargetGradientAt,
   hexToRgbChannels,
@@ -11,13 +12,14 @@ import {
   nightAfterglowAt,
   NIGHT_START_HOUR,
   parseSkyHourParam,
+  type SkyColors,
   zenithTargetColorsAt,
 } from "./skyTimeline";
 
 describe("skyTimeline", () => {
   describe("ambientSkyColorsAt", () => {
     it("pins the 9:00 morning keyframe to the classic static sky (brand anchor)", () => {
-      // These are the --c-gradient-1..4 values in _variables.scss. If this
+      // These are the --day-sky-base anchors in _variables.scss. If this
       // fails, either the tokens or the keyframe changed without the other.
       expect(ambientSkyColorsAt(9)).toEqual([
         "#cfe4f5",
@@ -107,15 +109,46 @@ describe("skyTimeline", () => {
   });
 
   describe("gradient builders", () => {
-    it("builds the ambient gradient with the _variables.scss stop positions", () => {
-      const g = ambientSkyGradient([
-        "#111111",
-        "#222222",
-        "#333333",
-        "#444444",
+    const RAMP: SkyColors = ["#111111", "#222222", "#333333", "#444444"];
+
+    it("holds both ends of the ambient sky on their anchor colors", () => {
+      const stops = ambientSkyStops([
+        "#cfe4f5",
+        "#d8ecd6",
+        "#f5efc8",
+        "#f6dcd2",
       ]);
-      expect(g).toBe(
-        "linear-gradient(to bottom var(--sky-interpolation,), #111111 0%, #111111 18%, #222222 36%, #333333 54%, #444444 100%)",
+      expect(stops[0]).toEqual(["#cfe4f5", 0]);
+      expect(stops[1]).toEqual(["#cfe4f5", 4]);
+      expect(stops[stops.length - 1]).toEqual(["#f6dcd2", 100]);
+    });
+
+    it("turns the ambient sky gently - no stop reads as a line", () => {
+      // How sharply the color turns at each stop: the change of slope, per
+      // channel, in code values per 1% of the height. Straight ramps between
+      // the anchors turn by up to 1.4 at one stop, which shows as a ridge.
+      const rgb = (hex: string) =>
+        [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      for (const { colors } of AMBIENT_SKY_KEYFRAMES) {
+        const stops = ambientSkyStops(colors);
+        for (let i = 1; i < stops.length - 1; i++) {
+          const [a, b, c] = [stops[i - 1], stops[i], stops[i + 1]];
+          for (const ch of [0, 1, 2]) {
+            const before = (rgb(b[0])[ch] - rgb(a[0])[ch]) / (b[1] - a[1]);
+            const after = (rgb(c[0])[ch] - rgb(b[0])[ch]) / (c[1] - b[1]);
+            expect(Math.abs(after - before)).toBeLessThan(0.7);
+          }
+        }
+      }
+    });
+
+    it("builds the ambient gradient from the eased stops", () => {
+      expect(ambientSkyGradient(RAMP)).toBe(
+        `linear-gradient(to bottom var(--sky-interpolation,), ${ambientSkyStops(
+          RAMP,
+        )
+          .map(([color, at]) => `${color} ${at}%`)
+          .join(", ")})`,
       );
     });
 
@@ -126,16 +159,16 @@ describe("skyTimeline", () => {
     });
 
     it("layers the day sky as bloom, veil, dome, base (mirrors _variables.scss)", () => {
-      const bg = ambientSkyLayeredBackground(
-        ["#111111", "#222222", "#333333", "#444444"],
-        { zenith: "#b0d0ec", horizonGlow: "#fff0cd" },
-      );
+      const bg = ambientSkyLayeredBackground(RAMP, {
+        zenith: "#b0d0ec",
+        horizonGlow: "#fff0cd",
+      });
       expect(bg).toBe(
         [
           "radial-gradient(ellipse 90% 32% at 50% 108% var(--sky-interpolation,), rgba(255, 240, 205, 0.65) 0%, rgba(255, 240, 205, 0.3) 48%, transparent 78%)",
           "var(--day-veil)",
-          "radial-gradient(ellipse 130% 52% at 50% -14% var(--sky-interpolation,), rgba(176, 208, 236, 0.55) 0%, rgba(176, 208, 236, 0.22) 55%, transparent 80%)",
-          "linear-gradient(to bottom var(--sky-interpolation,), #111111 0%, #111111 18%, #222222 36%, #333333 54%, #444444 100%)",
+          "radial-gradient(ellipse 130% 52% at 50% -14% var(--sky-interpolation,), rgba(176, 208, 236, 0.55) 0%, rgba(176, 208, 236, 0.38) 30%, rgba(176, 208, 236, 0.17) 58%, rgba(176, 208, 236, 0.05) 78%, transparent 96%)",
+          ambientSkyGradient(RAMP),
         ].join(", "),
       );
     });

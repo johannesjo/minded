@@ -3,6 +3,7 @@ import { IS_MOUSE_PRIMARY, IS_TOUCH_PRIMARY } from "@src/util/touch";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
 import { IS_APP, IS_WEB_EXT } from "@src/dataInterface/commonSyncDataInterface";
 import {
+  ambientSkyGradient,
   daySkyAt,
   duskTargetGradient,
   hexToRgbChannels,
@@ -428,8 +429,8 @@ export const setIsDarkModeIfApplies = (
 };
 
 // Everything the living *day* sky overrides inline (see skyTimeline.ts), and
-// so everything cleared again when the theme flips to dark. The ambient stops
-// recompose --background-gradient via _variables.scss; the composed sunset
+// so everything cleared again when the theme flips to dark. The ambient base
+// recomposes --background-gradient via _variables.scss; the composed sunset
 // gradient keeps the drag reveal and the grounding stage pixel-identical (both
 // read the same var); the bluesky pair feeds the up-drag layer at its use
 // site, so route-local overrides (SleepWindDown) still win over this
@@ -437,10 +438,7 @@ export const setIsDarkModeIfApplies = (
 // not in this list: they are set in the dark branch and cleared in the light
 // one, the mirror image of these.
 const SKY_VAR_NAMES = [
-  "--c-gradient-1",
-  "--c-gradient-2",
-  "--c-gradient-3",
-  "--c-gradient-4",
+  "--day-sky-base",
   "--day-zenith-rgb",
   "--day-horizon-glow-rgb",
   "--background-sunset-gradient",
@@ -503,9 +501,7 @@ export const applySkyMoment = (
     el.style.removeProperty(name);
   }
   const sky = daySkyAt(moment.hour, moment.blend);
-  sky.colors.forEach((color, i) => {
-    el.style.setProperty(`--c-gradient-${i + 1}`, color);
-  });
+  el.style.setProperty("--day-sky-base", ambientSkyGradient(sky.colors));
   el.style.setProperty(
     "--day-zenith-rgb",
     hexToRgbChannels(sky.accents.zenith),

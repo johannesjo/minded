@@ -25,7 +25,7 @@
  * addWrapperClasses.ts.
  */
 
-/** Top-to-horizon color stops, matching --c-gradient-1..4 in _variables.scss. */
+/** Top-to-horizon anchor colors of a sky; ambientSkyStops eases between them. */
 export type SkyColors = [string, string, string, string];
 
 /**
@@ -223,6 +223,54 @@ export const zenithTargetColorsAt = (hour: number): [string, string] =>
  */
 export const SKY_INTERPOLATION = "var(--sky-interpolation,)";
 
+// Where the four anchor colors sit (the first is held from the top to 18%).
+const AMBIENT_ANCHORS = [0, 18, 36, 54, 100];
+// Where the eased sky is sampled, and the half-width (in % of the height) of
+// the window each sample averages over. gen_loading_sky.py bakes the native
+// skies with the same three numbers (pinned by skyTimelineScssSync.test.ts).
+const EASED_STOPS = [4, 10, 16, 22, 28, 34, 40, 46, 52, 58, 64, 68];
+const EASE_WINDOW = 14;
+const EASE_TAPS = 6;
+
+/**
+ * The ambient sky's color stops, eased.
+ *
+ * Joining the four anchors with straight ramps turns the color sharply at each
+ * one, and the eye sharpens every such turn into a line (Mach bands): the day
+ * sky read as stacked blue, green and yellow stripes with a ridge at 18% and
+ * another at 54%. So each stop is the average of the straight ramps around it,
+ * which rounds the turns off and leaves everything between them, and both ends,
+ * where they were.
+ */
+export const ambientSkyStops = (c: SkyColors): [string, number][] => {
+  const at = [c[0], c[0], c[1], c[2], c[3]].map((hex) =>
+    [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)),
+  );
+  const straight = (y: number, channel: number): number => {
+    const i = Math.max(
+      1,
+      AMBIENT_ANCHORS.findIndex((anchor) => y <= anchor),
+    );
+    const [from, to] = [AMBIENT_ANCHORS[i - 1], AMBIENT_ANCHORS[i]];
+    const t = clamp((y - from) / (to - from), 0, 1);
+    return at[i - 1][channel] + (at[i][channel] - at[i - 1][channel]) * t;
+  };
+  const eased = EASED_STOPS.map((y): [string, number] => {
+    let hex = "#";
+    for (const channel of [0, 1, 2]) {
+      let sum = 0;
+      for (let k = -EASE_TAPS; k <= EASE_TAPS; k++) {
+        sum += straight(y + (EASE_WINDOW * k) / EASE_TAPS, channel);
+      }
+      hex += Math.round(sum / (2 * EASE_TAPS + 1))
+        .toString(16)
+        .padStart(2, "0");
+    }
+    return [hex, y];
+  });
+  return [[c[0], 0], ...eased, [c[3], 100]];
+};
+
 /**
  * Gradient builders. Stop positions mirror the composed gradients in
  * _variables.scss (--background-gradient / --background-sunset-gradient) and
@@ -230,13 +278,16 @@ export const SKY_INTERPOLATION = "var(--sky-interpolation,)";
  * inline override is pixel-compatible with the stylesheet default.
  */
 export const ambientSkyGradient = (c: SkyColors): string =>
-  `linear-gradient(to bottom ${SKY_INTERPOLATION}, ${c[0]} 0%, ${c[0]} 18%, ${c[1]} 36%, ${c[2]} 54%, ${c[3]} 100%)`;
+  `linear-gradient(to bottom ${SKY_INTERPOLATION}, ${ambientSkyStops(c)
+    .map(([color, at]) => `${color} ${at}%`)
+    .join(", ")})`;
 
 /**
  * The full layered ambient day sky as a CSS background value - horizon bloom
  * over cirrus veil over zenith dome over the pastel base. Mirrors the light
  * theme's composed --background-gradient in _variables.scss (which builds the
- * same layers from the --day-*-rgb vars) - keep geometry and alphas in sync.
+ * same layers from --day-sky-base and the --day-*-rgb vars) - keep geometry and
+ * alphas in sync.
  * The veil is referenced as var(--day-veil) so the SVG in _variables.scss
  * stays the only copy; callers must render inside the app root. Used by the
  * styleguide's sky strips so previews show the sky that actually ships.
@@ -250,7 +301,7 @@ export const ambientSkyLayeredBackground = (
   return [
     `radial-gradient(ellipse 90% 32% at 50% 108% ${SKY_INTERPOLATION}, rgba(${glow}, 0.65) 0%, rgba(${glow}, 0.3) 48%, transparent 78%)`,
     "var(--day-veil)",
-    `radial-gradient(ellipse 130% 52% at 50% -14% ${SKY_INTERPOLATION}, rgba(${zenith}, 0.55) 0%, rgba(${zenith}, 0.22) 55%, transparent 80%)`,
+    `radial-gradient(ellipse 130% 52% at 50% -14% ${SKY_INTERPOLATION}, rgba(${zenith}, 0.55) 0%, rgba(${zenith}, 0.38) 30%, rgba(${zenith}, 0.17) 58%, rgba(${zenith}, 0.05) 78%, transparent 96%)`,
     ambientSkyGradient(colors),
   ].join(", ");
 };

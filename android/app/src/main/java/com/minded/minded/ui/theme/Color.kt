@@ -13,8 +13,8 @@ val PastelGreen = Color(0xFFB7E4C7)
 val PastelRed = Color(0xFFE4B7B7)
 val PastelYellow = Color(0xFFE4E0B7)
 
-// Sky gradient stops mirrored from --c-gradient-1..4 (light) and
-// --c-gradient-1..3 (dark) in extension/src/styles/_variables.scss. The light
+// Sky gradient stops mirrored from extension/src/styles/_variables.scss: the
+// four anchor colours of --day-sky-base (light), --c-gradient-1..3 (dark). The light
 // stops are the classic "morning" sky, which the web's living time-of-day
 // timeline (skyTimeline.ts) keeps as its anchor keyframe; if the living sky
 // ever comes to Android, these become time-aware.

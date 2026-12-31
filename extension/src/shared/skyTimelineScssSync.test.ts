@@ -5,6 +5,7 @@ import { compileString } from "sass";
 import {
   ambientSkyAccentsAt,
   ambientSkyColorsAt,
+  ambientSkyGradient,
   ambientSkyLayeredBackground,
   hexToRgbChannels,
 } from "./skyTimeline";
@@ -86,11 +87,41 @@ describe("the SCSS day sky mirrors skyTimeline (compiled _variables.scss ↔ TS)
         /var\(--day-zenith-rgb\)/g,
         hexToRgbChannels(morningAccents.zenith),
       )
-      .replace(/var\(--c-gradient-(\d)\)/g, (_, n) => morningColors[n - 1]);
+      .replace("var(--day-sky-base)", firstVarValue(css, "--day-sky-base"));
 
     expect(normalize(scssComposite)).toBe(
       normalize(ambientSkyLayeredBackground(morningColors, morningAccents)),
     );
+  });
+
+  it.each([
+    "android/main/index.html",
+    "ios/main/index.html",
+    "pages/newtab/index.html",
+    "pages/options/index.html",
+    "pages/styleguide/dashboard.html",
+    "shared/components/interaction/backgroundTransition/BackgroundTransition.scss",
+  ])("loads %s onto the same eased morning sky", (file) => {
+    const source = readFileSync(resolve(SRC_DIR, file), "utf8");
+    expect(normalize(source)).toContain(ambientSkyGradient(morningColors));
+  });
+
+  it("bakes the native skies with the same anchors and easing", () => {
+    const ts = readFileSync(resolve(SRC_DIR, "shared/skyTimeline.ts"), "utf8");
+    const py = readFileSync(
+      resolve(SRC_DIR, "../../android/tools/gen_loading_sky.py"),
+      "utf8",
+    );
+    for (const name of [
+      "AMBIENT_ANCHORS",
+      "EASED_STOPS",
+      "EASE_WINDOW",
+      "EASE_TAPS",
+    ]) {
+      const value = ts.match(new RegExp(`const ${name} = ([^;]+);`))?.[1];
+      expect(value).toBeDefined();
+      expect(py).toContain(`\n${name} = ${value}\n`);
+    }
   });
 });
 
@@ -123,7 +154,7 @@ describe("the night sky's warmth is a fading layer, not a fixed colour", () => {
     // covers the whole base gradient: re-warming any stop would put the smudge
     // back just as effectively, and past the rgba() check above.
     const stops = [
-      darkVarValue(css, "--c-gradient-3"),
+      firstVarValue(css, "--c-gradient-3"),
       ...(darkVarValue(css, "--background-gradient").match(/#[0-9a-f]{6}/gi) ??
         []),
     ];

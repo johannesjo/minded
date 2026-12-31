@@ -23,6 +23,22 @@ const opacities = (layer: string) =>
   [...layer.matchAll(/opacity='([\d.]+)'/g)].map((m) => Number(m[1]));
 
 describe("nightStarField", () => {
+  it("keeps the reading area quiet, so no star reads as punctuation", () => {
+    const stars = [
+      ...nightStarsLayerAt(1).matchAll(
+        /cx='(\d+)' cy='(\d+)' r='([\d.]+)' opacity='([\d.]+)'/g,
+      ),
+    ].map((m) => m.slice(1).map(Number));
+    const reading = stars.filter(
+      ([x, y]) => x >= 500 && x <= 940 && y >= 230 && y <= 520,
+    );
+    expect(reading.length).toBeGreaterThan(40);
+    for (const [, , r, opacity] of reading) {
+      expect(r).toBeLessThanOrEqual(1);
+      expect(opacity).toBeLessThanOrEqual(0.26);
+    }
+  });
+
   it("rebuilds the stylesheet's hand-placed field exactly at true night", () => {
     expect(nightStarsLayerAt(1)).toBe(scssStars());
     expect(nightStarCount()).toBe(circles(scssStars()));
