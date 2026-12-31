@@ -61,7 +61,8 @@ jobs:
   # What this change does to the screens: before | after | where, for every
   # moment that looks different. Informational - it never turns a build red.
   compare-screens:
-    runs-on: ubuntu-latest
+    # Not -latest: the pinned Playwright has no browser for newer releases yet.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     continue-on-error: true
     steps:
