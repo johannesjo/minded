@@ -151,9 +151,7 @@ export const SleepWindDownView = (
   // the gesture fades in) and is revealed again on the way out.
   createEffect(() => {
     const v = view();
-    setIsShellSunHidden(
-      v === "snoozeGoodnight" || v === "goodnight" ? "soft" : false,
-    );
+    setIsShellSunHidden(v === "snoozeGoodnight" || v === "goodnight");
   });
   onCleanup(() => setIsShellSunHidden(false));
 

@@ -25,24 +25,12 @@
     pointer-events: auto;
   }
 
-  // A pause surface that replaces the sun owns the screen (the let-go
-  // line, a screen-free grounding sit) - same semantics as RouteCmp's
-  // shell layer: soft fades on the base transition, hard hide snaps (the
-  // flung disc must not careen over the incoming line) but the reveal
-  // still eases back via the base transition once the class drops.
-  &.isHiddenSoft {
-    opacity: 0;
-    pointer-events: none;
-
-    :global(.minded-sun) {
-      pointer-events: none;
-    }
-  }
-
+  // A pause surface that replaces the sun owns the screen (the let-go line, a
+  // screen-free grounding sit) - same as RouteCmp's shell layer: it fades out
+  // and back on the base transition.
   &.isHidden {
     opacity: 0;
     pointer-events: none;
-    transition: none;
 
     :global(.minded-sun) {
       pointer-events: none;

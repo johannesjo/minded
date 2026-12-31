@@ -385,8 +385,7 @@ const MainWrapper = (props: RouteSectionProps) => {
           // let-go line, or grounding's screen-free / Android-lock sit); hide
           // the disc behind it instead of letting it paint over the screen. It
           // returns home when the offer closes.
-          [styles.isHidden]: getIsShellSunHidden() === true,
-          [styles.isHiddenSoft]: getIsShellSunHidden() === "soft",
+          [styles.isHidden]: getIsShellSunHidden(),
         }}
       >
         {/*

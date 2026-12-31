@@ -68,8 +68,7 @@ export const OnboardingSunLayer = (props: {
           [styles.isInteractive]: d.isSunInputEnabled(),
           // A pause surface that replaces the sun (the let-go line, a
           // screen-free grounding sit) hides the layer, exactly as on the shell.
-          [styles.isHidden]: getIsShellSunHidden() === true,
-          [styles.isHiddenSoft]: getIsShellSunHidden() === "soft",
+          [styles.isHidden]: getIsShellSunHidden(),
         }}
       >
         <Show when={d.getHasSunMounted()}>

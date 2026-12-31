@@ -84,6 +84,8 @@
     box-sizing: border-box;
     padding: 0 var(--space-xs);
     font-size: var(--fz-s);
-    opacity: 0.6;
+    // As quiet as small text may get: 4.5:1 is the floor on the palest sky,
+    // and 0.6 fell to 3.6:1.
+    opacity: 0.75;
   }
 }

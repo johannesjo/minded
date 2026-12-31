@@ -488,7 +488,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     // drifts further *away* as it fades - never careening back over the line -
     // which keeps the hand-off soft (never a hard cut). It is sent home / revealed
     // again on close (see finishLetGo).
-    if (props.useShellSun) setIsShellSunHidden("soft");
+    if (props.useShellSun) setIsShellSunHidden(true);
     setShowLetGo(true);
   };
 
@@ -1537,12 +1537,12 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
             //    same gentle meditation pulse the urge-surf wave uses, gliding up
             //    from the companion rest - one sun, morphing, never a second disc.
             //  - "hidden": tuck away while a screen-free sit / Android lock owns
-            //    the near-black screen. (Snap-hide, per the shell-sun layer.)
+            //    the near-black screen, fading out with the dim.
             props.useShellSun
               ? (mode) => {
                   if (mode === "hidden") {
                     // Send it home first so it's at its companion rest when the
-                    // close reveals it again, then hide it behind the dim.
+                    // close reveals it again, then let it fade with the dim.
                     setSunPhase("companion");
                     setIsShellSunHidden(true);
                     return;
