@@ -118,6 +118,7 @@ npm run buildIOS   # iOS build
 ```bash
 npm test           # Run Jest tests
 npm run lint       # ESLint with auto-fix
+npm run screens:compare  # Walk the app's moments and picture what looks different from origin/main
 ```
 
 **Running a Single Test:**

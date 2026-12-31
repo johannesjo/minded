@@ -53,3 +53,17 @@ npm run styleguide        # build + serve at http://localhost:5174
 ```
 
 Then open `/` for the gallery or `/dashboard.html` for the dashboard simulation.
+
+## See what a change does to the screens
+
+```bash
+npm run screens:compare              # against origin/main, or: -- <commit>
+```
+
+Walks the simulation through its moments (rest, touch, pause, drags, let go,
+stay, breath, bell, …), day and night, on both versions, and writes before |
+after | where for each one that looks different to `extension/screenshots/compare/`.
+CI does the same on every change (`compare-screens` in `build.yml`): the list is
+in the run's summary, the pictures in its `changed-screens` artifact. It never
+fails a build - it is there so no screen changes unseen. A new screen belongs in
+`MOMENTS` in `extension/scripts/compare-screens.mjs`.

@@ -16,6 +16,7 @@
     "lint": "eslint .. --fix -c .eslintrc --ext js,ts --ignore-pattern='!.*'",
     "screenshots": "node scripts/create-screenshots.mjs",
     "screenshots:install": "playwright install chromium",
+    "screens:compare": "node scripts/compare-screens.mjs",
     "screenshots:publish": "bash scripts/publish-play-screenshots.sh",
     "video": "node scripts/create-video.mjs",
     "video:dark": "VIDEO_THEME=dark node scripts/create-video.mjs",

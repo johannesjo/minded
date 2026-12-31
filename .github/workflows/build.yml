@@ -58,6 +58,34 @@ jobs:
           name: minded-download
           path: extension/minded.zip
 
+  # What this change does to the screens: before | after | where, for every
+  # moment that looks different. Informational - it never turns a build red.
+  compare-screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22
+      - name: Check out Git repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Compare screens
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}
+        run: npm run screens:compare -- "$BASE"
+      - name: Upload the screens that changed
+        uses: actions/upload-artifact@v7
+        with:
+          name: changed-screens
+          path: extension/screenshots/compare
+          if-no-files-found: ignore
+
   android-unit-tests:
     # The Android host has its own JVM test suite (decision engine, detection
     # confidence, widget copy rules, sync-data serialization). It never ran in
