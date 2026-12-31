@@ -35,6 +35,14 @@ const LIMB_MARGIN = 20;
 /** Above this lit fraction the shadow is a hairline: draw a plain full moon. */
 const FULL_MOON_ILLUMINATION = 0.99;
 
+/**
+ * How far the moon leans, in degrees. Its lit side always faces the sun, and
+ * the sun of a night sky is below the horizon - so the light sits low on the
+ * disc, tipped toward the ground on whichever side it falls. Drawn bolt upright,
+ * a half moon stops reading as a moon and becomes a contrast icon.
+ */
+const TILT_DEGREES = 22;
+
 const round = (v: number): number => Math.round(v * 10) / 10;
 
 /** A CSS background value for the moon's night side, or `none` at full. */
@@ -64,9 +72,8 @@ export const moonShadowLayerFor = (
   const svg =
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
     "<filter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'>" +
-    "<feGaussianBlur stdDeviation='3'/></filter>" +
+    "<feGaussianBlur stdDeviation='5'/></filter>" +
     `<path d='${path}' fill-rule='evenodd' fill='${EARTHSHINE_FILL}' opacity='${EARTHSHINE_OPACITY}' filter='url(%23s)'` +
-    (mirror ? " transform='matrix(-1 0 0 1 100 0)'" : "") +
-    "/></svg>";
+    ` transform='${mirror ? "matrix(-1 0 0 1 100 0) " : ""}rotate(${TILT_DEGREES} 50 50)'/></svg>`;
   return `url("data:image/svg+xml;utf8,${svg}")`;
 };

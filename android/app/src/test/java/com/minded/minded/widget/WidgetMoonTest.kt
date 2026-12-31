@@ -1,7 +1,7 @@
 package com.minded.minded.widget
 
 import org.junit.Test
-import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -41,8 +41,11 @@ class WidgetMoonTest {
         val crescent = WidgetMoon.Phase(0.15, (1 - kotlin.math.cos(2 * Math.PI * 0.15)) / 2, true)
         val north = assertNotNull(WidgetMoon.luneOutline(crescent, false))
         val south = assertNotNull(WidgetMoon.luneOutline(crescent, true))
-        assertTrue(north.all { it.first >= 50f - 1e-3f }, "north: lune on the right")
-        assertTrue(south.all { it.first <= 50f + 1e-3f }, "south: lune on the left")
+        assertTrue(north.map { it.first }.average() > 50, "north: lune on the right")
+        assertTrue(south.map { it.first }.average() < 50, "south: lune on the left")
+        // The light leans down toward the sun below the horizon, on both sides.
+        assertTrue(north.map { it.second }.average() > 50, "north: light sits low")
+        assertTrue(south.map { it.second }.average() > 50, "south: light sits low")
         // Mirror images of each other.
         north.zip(south).forEach { (n, s) ->
             assertEquals(100f, n.first + s.first, 1e-3f)
@@ -55,8 +58,12 @@ class WidgetMoonTest {
         val gibbous = WidgetMoon.Phase(0.35, (1 - kotlin.math.cos(2 * Math.PI * 0.35)) / 2, true)
         val points = assertNotNull(WidgetMoon.luneOutline(gibbous, false))
         val (top, bottom) = points.first() to points[points.size / 2 - 1]
-        assertTrue(abs(top.second) < 1e-3f && abs(bottom.second - 100f) < 1e-3f)
+        // The poles are opposite points of the rim, leaning with the disc.
+        assertEquals(50f, hypot(top.first - 50f, top.second - 50f), 1e-3f)
+        assertEquals(100f, top.first + bottom.first, 1e-3f)
+        assertEquals(100f, top.second + bottom.second, 1e-3f)
+        assertTrue(top.first > 50f && top.second < 50f, "the top pole leans toward the light")
         // A gibbous terminator bulges away from the lit side (into the left half).
-        assertTrue(points.drop(points.size / 2).any { it.first < 50f })
+        assertTrue(points[points.size * 3 / 4].first < 50f)
     }
 }

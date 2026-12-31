@@ -30,10 +30,14 @@ enum WidgetMoon {
     static let earthshineOpacity = 0.7
 
     /// The terminator's softness: a gaussian of this σ, in disc units (of 100).
-    static let blurStdDeviation: CGFloat = 3
+    static let blurStdDeviation: CGFloat = 5
 
     /// How far past the lit limb the light may reach before the blur, at most.
     private static let limbMargin = 20.0
+
+    /// How far the moon leans, in degrees (moonShadow.ts TILT_DEGREES): the lit
+    /// side tips down toward the sun below the horizon, on whichever side it is.
+    private static let tiltDegrees = 22.0
 
     /// Above this lit fraction the shadow is a hairline: draw a plain full moon.
     private static let fullMoonIllumination = 0.99
@@ -73,8 +77,14 @@ enum WidgetMoon {
 
         var points: [CGPoint] = []
         points.reserveCapacity(2 * segments + 2)
+        let tiltCos = cos(tiltDegrees * Double.pi / 180)
+        let tiltSin = sin(tiltDegrees * Double.pi / 180)
         func add(_ x: Double, _ y: Double) {
-            points.append(CGPoint(x: mirror ? 100 - x : x, y: y))
+            // Lean about the disc's centre first, then mirror - so the light
+            // tips down on both sides.
+            let leanX = 50 + (x - 50) * tiltCos - (y - 50) * tiltSin
+            let leanY = 50 + (x - 50) * tiltSin + (y - 50) * tiltCos
+            points.append(CGPoint(x: mirror ? 100 - leanX : leanX, y: leanY))
         }
         for i in 0...segments {
             let t = -Double.pi / 2 + Double.pi * Double(i) / Double(segments)

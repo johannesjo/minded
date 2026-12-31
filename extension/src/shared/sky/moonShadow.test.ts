@@ -57,6 +57,16 @@ describe("moonShadowLayerFor", () => {
     expect(isMirrored(moonShadowLayerFor(phase(0.8), true))).toBe(false);
   });
 
+  it("leans the light down toward the sun, on either side", () => {
+    // The lean is applied before the mirror, so it flips with it.
+    expect(moonShadowLayerFor(phase(0.2))).toContain(
+      "transform='rotate(22 50 50)'",
+    );
+    expect(moonShadowLayerFor(phase(0.8))).toContain(
+      "transform='matrix(-1 0 0 1 100 0) rotate(22 50 50)'",
+    );
+  });
+
   it("softens the terminator (blurred, no hard edge)", () => {
     expect(moonShadowLayerFor(phase(0.3))).toContain("feGaussianBlur");
   });

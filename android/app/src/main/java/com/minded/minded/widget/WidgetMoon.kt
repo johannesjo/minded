@@ -35,10 +35,16 @@ object WidgetMoon {
     const val EARTHSHINE_OPACITY = 0.7f
 
     /** The terminator's softness: a gaussian of this σ, in disc units (of 100). */
-    const val BLUR_STD_DEVIATION = 3f
+    const val BLUR_STD_DEVIATION = 5f
 
     /** How far past the lit limb the light may reach before the blur, at most. */
     private const val LIMB_MARGIN = 20.0
+
+    /**
+     * How far the moon leans, in degrees (moonShadow.ts TILT_DEGREES): the lit
+     * side tips down toward the sun below the horizon, on whichever side it is.
+     */
+    private const val TILT_DEGREES = 22.0
 
     /** Above this lit fraction the shadow is a hairline: draw a plain full moon. */
     private const val FULL_MOON_ILLUMINATION = 0.99
@@ -82,9 +88,15 @@ object WidgetMoon {
         val mirror = phase.isWaxing == isSouthernHemisphere
 
         val points = ArrayList<Pair<Float, Float>>(2 * SEGMENTS + 2)
+        val tiltCos = cos(TILT_DEGREES * PI / 180)
+        val tiltSin = sin(TILT_DEGREES * PI / 180)
         fun add(x: Double, y: Double) {
-            val px = if (mirror) 100 - x else x
-            points.add(px.toFloat() to y.toFloat())
+            // Lean about the disc's centre first, then mirror - so the light
+            // tips down on both sides.
+            val leanX = 50 + (x - 50) * tiltCos - (y - 50) * tiltSin
+            val leanY = 50 + (x - 50) * tiltSin + (y - 50) * tiltCos
+            val px = if (mirror) 100 - leanX else leanX
+            points.add(px.toFloat() to leanY.toFloat())
         }
         // The limb: top pole → right → bottom pole.
         for (i in 0..SEGMENTS) {

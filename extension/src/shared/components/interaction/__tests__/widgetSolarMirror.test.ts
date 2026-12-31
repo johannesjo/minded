@@ -183,9 +183,12 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     expect(tsConst("EARTHSHINE_FILL")).toBe('"%23141e3d"');
     expect(kotlin).toContain("EARTHSHINE_RGB = 0x141E3D");
     expect(swift).toContain("(r: 0x14, g: 0x1E, b: 0x3D)");
-    expect(shadowTs).toContain("stdDeviation='3'");
-    expect(nativeNumber(kotlin, "BLUR_STD_DEVIATION")).toBe(3);
-    expect(nativeNumber(swift, "blurStdDeviation: CGFloat")).toBe(3);
+    expect(shadowTs).toContain("stdDeviation='5'");
+    expect(nativeNumber(kotlin, "BLUR_STD_DEVIATION")).toBe(5);
+    expect(nativeNumber(swift, "blurStdDeviation: CGFloat")).toBe(5);
+    const tilt = Number(tsConst("TILT_DEGREES"));
+    expect(nativeNumber(kotlin, "TILT_DEGREES")).toBe(tilt);
+    expect(nativeNumber(swift, "tiltDegrees")).toBe(tilt);
 
     const rows = [
       ...read(`${ANDROID_TEST}/WidgetMoonTest.kt`).matchAll(
