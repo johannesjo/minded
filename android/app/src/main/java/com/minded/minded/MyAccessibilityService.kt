@@ -641,7 +641,7 @@ class MyAccessibilityService : AccessibilityService() {
             val notification = NotificationCompat.Builder(this, HEALTH_NOTIFICATION_CHANNEL_ID)
                 .setContentTitle(getString(R.string.health_notification_title))
                 .setContentText(getString(R.string.health_notification_text))
-                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                .setSmallIcon(R.drawable.ic_notification_sun)
                 .setContentIntent(pendingIntent)
                 .setAutoCancel(true)
                 .build()

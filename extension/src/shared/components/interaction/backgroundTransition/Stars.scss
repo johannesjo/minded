@@ -37,8 +37,8 @@
 }
 
 // A lively shimmer, not a blink: each star eases between its own dim level
-// (`--twinkle-min`, varied per star for depth) and full brightness, with a gentle
-// scale change. It never drops to 0 - that read as a harsh, random flicker - but
+// and its own bright level (`--twinkle-min` / `--twinkle-max`, starField.ts), with
+// a gentle scale change. It never drops to 0 - that read as a harsh, random flicker - but
 // the dip is deep enough to sparkle.
 @keyframes twinkle {
   0%,
@@ -47,7 +47,7 @@
     transform: scale(0.85);
   }
   50% {
-    opacity: 1;
+    opacity: var(--twinkle-max, 1);
     transform: scale(1);
   }
 }
@@ -64,7 +64,7 @@
     transform: translate(0, 0);
   }
   50% {
-    opacity: 1;
+    opacity: var(--twinkle-max, 1);
     transform: translate(var(--drift-x, 0px), var(--drift-y, -8px));
   }
 }

@@ -402,7 +402,7 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setContentTitle(getString(R.string.notification_title))
             .setContentText(getString(R.string.notification_text))
-            .setSmallIcon(android.R.drawable.ic_dialog_info) // You can replace with your own icon
+            .setSmallIcon(R.drawable.ic_notification_sun)
             .setOngoing(true)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)

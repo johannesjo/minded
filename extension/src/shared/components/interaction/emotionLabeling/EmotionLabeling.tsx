@@ -96,13 +96,7 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
         {/* Step 0: Select Emotions */}
         <Match when={getStep() === 0}>
           <VoiceReveal class="txtBig" text={EMOTION_QUESTION} />
-          <div
-            class="txtSmaller voice-follow"
-            style="margin-bottom: 16px; font-style: italic;"
-          >
-            Select all that apply
-          </div>
-          <div class="voice-follow">
+          <div class="voice-follow" style="margin-top: var(--space-md)">
             <For each={[...PRIMARY_EMOTIONS]}>
               {(emotion) => (
                 <Btn
@@ -129,13 +123,7 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
         {/* Step 1: Body Location */}
         <Match when={getStep() === 1}>
           <VoiceReveal class="txtBig" text={BODY_LOCATION_QUESTION} />
-          <div
-            class="txtSmaller voice-follow"
-            style="margin-bottom: 16px; font-style: italic;"
-          >
-            Select body areas
-          </div>
-          <div class="voice-follow">
+          <div class="voice-follow" style="margin-top: var(--space-md)">
             <For each={[...BODY_LOCATIONS]}>
               {(location) => (
                 <Btn
