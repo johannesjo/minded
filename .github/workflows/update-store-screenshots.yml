@@ -29,7 +29,8 @@ env:
 jobs:
   google-play:
     if: inputs.confirm
-    runs-on: ubuntu-latest
+    # Not -latest: the pinned Playwright has no browser for newer releases yet.
+    runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 15
     steps:
