@@ -3,6 +3,7 @@ package com.minded.minded.widget
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.sin
 
 /**
@@ -34,6 +35,14 @@ object WidgetMoon {
     const val EARTHSHINE_RGB = 0x0C1F4D
     const val EARTHSHINE_OPACITY = 0.89f
 
+    /**
+     * The same where the sky behind is a full night's: in the middle of a card it
+     * is darker than where the moon stands in the app, and out on a wallpaper
+     * there is no telling. A dark side much lighter than its sky reads as a coin.
+     */
+    const val EARTHSHINE_DEEP_RGB = 0x081536
+    const val EARTHSHINE_DEEP_OPACITY = 0.94f
+
     /** The terminator's softness: a gaussian of this σ, in disc units (of 100). */
     const val BLUR_STD_DEVIATION = 5f
 
@@ -49,10 +58,49 @@ object WidgetMoon {
     /** Above this lit fraction the shadow is a hairline: draw a plain full moon. */
     private const val FULL_MOON_ILLUMINATION = 0.99
 
+    /** The halo's lean and tuck (moonShadow.ts), px on the app's 80px disc. */
+    private const val HALO_LEAN = 15.0
+    private const val HALO_TUCK = 13.0
+    private const val HALO_SLIVER = 0.05
+    private const val NEW_MOON_TUCK = 0.15
+    private const val APP_DISC_PX = 80.0
+
     /** Points per half-ellipse of the outline - far finer than any widget disc shows. */
     private const val SEGMENTS = 32
 
     data class Phase(val cycle: Double, val illumination: Double, val isWaxing: Boolean)
+
+    /**
+     * Where the moon's glow stands, in disc units: how far its centre leans out
+     * from the disc's, and how far its edge draws in behind the disc's rim.
+     */
+    data class Halo(val dx: Float, val dy: Float, val tuck: Float)
+
+    /** What sets tonight's moon apart from the full one the vector draws. */
+    class Face(val outline: List<Pair<Float, Float>>, val halo: Halo)
+
+    /** Null at (near) full moon: the plain vector is that moon. */
+    fun faceFor(phase: Phase, isSouthernHemisphere: Boolean): Face? =
+        luneOutline(phase, isSouthernHemisphere)?.let { Face(it, haloFor(phase, isSouthernHemisphere)) }
+
+    /**
+     * The glow leans to the lit side and, the thinner the moon, draws in behind
+     * the disc: a crescent shines along its edge, its dark limb casts nothing
+     * (moonShadow.ts moonHaloLeanFor).
+     */
+    fun haloFor(phase: Phase, isSouthernHemisphere: Boolean): Halo {
+        val dark = (1 - phase.illumination).coerceAtLeast(0.0)
+        val sliver = (phase.illumination / HALO_SLIVER).coerceAtMost(1.0)
+        val lean = HALO_LEAN * sliver * dark.pow(0.6)
+        val tuck = HALO_TUCK * (NEW_MOON_TUCK + (1 - NEW_MOON_TUCK) * sliver) * dark
+        val side = if (phase.isWaxing == isSouthernHemisphere) -1 else 1
+        val unit = 100 / APP_DISC_PX
+        return Halo(
+            dx = (side * lean * cos(TILT_DEGREES * PI / 180) * unit).toFloat(),
+            dy = (lean * sin(TILT_DEGREES * PI / 180) * unit).toFloat(),
+            tuck = (tuck * unit).toFloat(),
+        )
+    }
 
     fun phaseAt(epochMillis: Long): Phase {
         val days = (epochMillis - REFERENCE_NEW_MOON_MS) / DAY_MS

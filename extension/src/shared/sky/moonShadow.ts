@@ -65,6 +65,13 @@ const FULL_MOON_ILLUMINATION = 0.99;
  */
 const TILT_DEGREES = 22;
 
+/** The glow's furthest lean and tuck (moonHaloLeanFor), px on an 80px disc. */
+const HALO_LEAN = 15;
+const HALO_TUCK = 13;
+/** The lit sliver over which both come in, and the tuck there is without one. */
+const HALO_SLIVER = 0.05;
+const NEW_MOON_TUCK = 0.15;
+
 const round = (v: number): number => Math.round(v * 10) / 10;
 
 /**
@@ -80,14 +87,18 @@ export const moonHaloLeanFor = (
 ): { x: number; y: number; tuck: number } => {
   const lit = phase.illumination;
   // In over the first sliver, and gone again once the moon is full.
-  const sliver = Math.min(1, lit / 0.05);
-  const lean = 15 * sliver * Math.max(0, 1 - lit) ** 0.6;
+  const sliver = Math.min(1, lit / HALO_SLIVER);
+  const lean = HALO_LEAN * sliver * Math.max(0, 1 - lit) ** 0.6;
   const tilt = (TILT_DEGREES * Math.PI) / 180;
   const side = phase.isWaxing === isSouthernHemisphere ? -1 : 1;
   return {
     x: round(side * lean * Math.cos(tilt)),
     y: round(lean * Math.sin(tilt)),
-    tuck: round(13 * (0.15 + 0.85 * sliver) * Math.max(0, 1 - lit)),
+    tuck: round(
+      HALO_TUCK *
+        (NEW_MOON_TUCK + (1 - NEW_MOON_TUCK) * sliver) *
+        Math.max(0, 1 - lit),
+    ),
   };
 };
 

@@ -46,11 +46,11 @@ struct SunEntry: TimelineEntry {
     let phase: SunWidgetPhase
     let sky: WidgetSky
     let prompt: String?
-    /// The moon's lit lune for this date (`WidgetMoon`), nil at (near) full
+    /// The moon's phase for this date (`WidgetMoon`), nil at (near) full
     /// moon. Kept by day too, though the moon is hidden then: the colour sun
     /// draws both faces so it can turn, and at dawn the leaving moon has to
     /// keep its phase all the way out instead of snapping full.
-    let moonOutline: [CGPoint]?
+    let moon: WidgetMoon.Face?
 }
 
 private func sunEntry(at date: Date) -> SunEntry {
@@ -63,7 +63,7 @@ private func sunEntry(at date: Date) -> SunEntry {
         phase: SunWidgetPhase.forMoment(moment),
         sky: WidgetSky.forMoment(moment),
         prompt: WidgetPrompts.prompt(at: date),
-        moonOutline: WidgetMoon.luneOutline(
+        moon: WidgetMoon.face(
             WidgetMoon.phase(at: date),
             isSouthernHemisphere: moment.isSouthernHemisphere
         )
@@ -145,7 +145,7 @@ private struct SunOnly: View {
     var body: some View {
         // One view across the day↔night change (no `.id` swap): CompanionSun
         // turns its own faces, the way the in-app disc does.
-        CompanionSun(isNight: entry.phase.isNight, moonOutline: entry.moonOutline)
+        CompanionSun(isNight: entry.phase.isNight, moonFace: entry.moon)
             // The sun claims three quarters of the tile, like Android's bare sun
             // (SUN_ONLY_FRACTION) - the bloom fades to nothing at that edge, so
             // nothing clips. With the system content margins disabled (see the
@@ -204,7 +204,8 @@ private struct PromptCard: View {
                     CompanionSun(
                         isNight: entry.phase.isNight,
                         onOwnSky: true,
-                        moonOutline: entry.moonOutline
+                        isNightfall: entry.sky == .nightfall,
+                        moonFace: entry.moon
                     )
                 }
             }

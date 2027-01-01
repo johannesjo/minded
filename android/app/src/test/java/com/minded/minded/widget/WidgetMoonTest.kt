@@ -53,6 +53,34 @@ class WidgetMoonTest {
         }
     }
 
+    private fun phaseOf(cycle: Double) =
+        WidgetMoon.Phase(cycle, (1 - kotlin.math.cos(2 * Math.PI * cycle)) / 2, cycle < 0.5)
+
+    @Test
+    fun `a crescent glows along its lit edge and its dark limb casts nothing`() {
+        for (cycle in listOf(0.08, 0.12, 0.18)) {
+            val halo = WidgetMoon.haloFor(phaseOf(cycle), false)
+            val lean = hypot(halo.dx, halo.dy)
+            assertTrue(halo.dx > 0 && halo.dy > 0, "leans to the light, and down")
+            // The glow's own rim, from the disc's: out on the lit side, far behind on the dark.
+            assertTrue(lean - halo.tuck > 0, "lit edge @ $cycle")
+            assertTrue(-lean - halo.tuck < -22, "dark limb @ $cycle")
+            assertEquals(-halo.dx, WidgetMoon.haloFor(phaseOf(cycle), true).dx, 1e-4f)
+            assertEquals(-halo.dx, WidgetMoon.haloFor(phaseOf(1 - cycle), false).dx, 1e-4f)
+        }
+    }
+
+    @Test
+    fun `full and new moon glow evenly`() {
+        for (cycle in listOf(0.0, 0.5)) {
+            val halo = WidgetMoon.haloFor(phaseOf(cycle), false)
+            assertEquals(0f, hypot(halo.dx, halo.dy), 1e-4f)
+            assertTrue(halo.tuck < 3)
+        }
+        assertNull(WidgetMoon.faceFor(phaseOf(0.5), false))
+        assertNotNull(WidgetMoon.faceFor(phaseOf(0.0), false))
+    }
+
     @Test
     fun `the outline runs pole to pole along the limb, then back up the terminator`() {
         val gibbous = WidgetMoon.Phase(0.35, (1 - kotlin.math.cos(2 * Math.PI * 0.35)) / 2, true)

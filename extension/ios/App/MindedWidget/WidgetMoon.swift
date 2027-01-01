@@ -29,6 +29,12 @@ enum WidgetMoon {
     static let earthshineRGB = (r: 0x0C, g: 0x1F, b: 0x4D)
     static let earthshineOpacity = 0.89
 
+    /// The same where the sky behind is a full night's: in the middle of a card it
+    /// is darker than where the moon stands in the app, and out on a wallpaper
+    /// there is no telling. A dark side much lighter than its sky reads as a coin.
+    static let earthshineDeepRGB = (r: 0x08, g: 0x15, b: 0x36)
+    static let earthshineDeepOpacity = 0.94
+
     /// The terminator's softness: a gaussian of this σ, in disc units (of 100).
     static let blurStdDeviation: CGFloat = 5
 
@@ -42,6 +48,13 @@ enum WidgetMoon {
     /// Above this lit fraction the shadow is a hairline: draw a plain full moon.
     private static let fullMoonIllumination = 0.99
 
+    /// The halo's lean and tuck (moonShadow.ts), px on the app's 80px disc.
+    private static let haloLean = 15.0
+    private static let haloTuck = 13.0
+    private static let haloSliver = 0.05
+    private static let newMoonTuck = 0.15
+    private static let appDiscPx = 80.0
+
     /// Points per half-ellipse of the outline.
     private static let segments = 32
 
@@ -49,6 +62,46 @@ enum WidgetMoon {
         let cycle: Double
         let illumination: Double
         let isWaxing: Bool
+    }
+
+    /// Where the moon's glow stands, in disc units: how far its centre leans out
+    /// from the disc's, and how far its edge draws in behind the disc's rim.
+    struct Halo {
+        var dx: CGFloat = 0
+        var dy: CGFloat = 0
+        var tuck: CGFloat = 0
+    }
+
+    /// What sets tonight's moon apart from a full one.
+    struct Face {
+        let outline: [CGPoint]
+        let halo: Halo
+    }
+
+    /// Nil at (near) full moon.
+    static func face(_ phase: Phase, isSouthernHemisphere: Bool) -> Face? {
+        guard let outline = luneOutline(phase, isSouthernHemisphere: isSouthernHemisphere) else {
+            return nil
+        }
+        return Face(outline: outline, halo: halo(phase, isSouthernHemisphere: isSouthernHemisphere))
+    }
+
+    /// The glow leans to the lit side and, the thinner the moon, draws in behind
+    /// the disc: a crescent shines along its edge, its dark limb casts nothing
+    /// (moonShadow.ts moonHaloLeanFor).
+    static func halo(_ phase: Phase, isSouthernHemisphere: Bool) -> Halo {
+        let dark = max(0, 1 - phase.illumination)
+        let sliver = min(1, phase.illumination / haloSliver)
+        let lean = haloLean * sliver * pow(dark, 0.6)
+        let tuck = haloTuck * (newMoonTuck + (1 - newMoonTuck) * sliver) * dark
+        let side: Double = phase.isWaxing == isSouthernHemisphere ? -1 : 1
+        let unit = 100 / appDiscPx
+        let tilt = tiltDegrees * Double.pi / 180
+        return Halo(
+            dx: CGFloat(side * lean * cos(tilt) * unit),
+            dy: CGFloat(lean * sin(tilt) * unit),
+            tuck: CGFloat(tuck * unit)
+        )
     }
 
     static func phase(at date: Date) -> Phase {

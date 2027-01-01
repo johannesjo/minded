@@ -46,9 +46,13 @@ struct CompanionSun: View {
     /// announce itself. Behind the card is our own sky, so there it glows white,
     /// exactly as it does in app. The moon ignores this: it never warms.
     var onOwnSky: Bool = false
-    /// Tonight's lit lune (`WidgetMoon.luneOutline`, disc units 0..100) - the
-    /// moon's night side is everything else on the disc. Nil: a full moon.
-    var moonOutline: [CGPoint]? = nil
+    /// True on the card while the last of the day is still in its sky: the moon's
+    /// dark side is lighter then, as the sky is.
+    var isNightfall: Bool = false
+    /// Tonight's phase (`WidgetMoon.face`, disc units 0..100): the lit lune, the
+    /// night side being everything else on the disc, and where the glow stands.
+    /// Nil: a full moon.
+    var moonFace: WidgetMoon.Face? = nil
 
     var body: some View {
         GeometryReader { geo in
@@ -101,20 +105,34 @@ struct CompanionSun: View {
 
     // The moon's halo. THE HALO RULE's documented exception: the moon never warms,
     // on any surface, so this stays cool even out here on the wallpaper where the
-    // day sun goes amber. Same stop positions and radius as glow() below.
+    // day sun goes amber. A full moon's has the same rim and radius as glow()
+    // below; any other leans to the lit side and draws in behind the disc
+    // (WidgetMoonBitmap.kt layHalo is the twin).
     private func moonGlow(side: CGFloat) -> some View {
-        Circle()
+        let halo = moonFace?.halo ?? WidgetMoon.Halo()
+        let radius = side / 2
+        let discRadius = side * 0.667 / 2
+        let unit = discRadius / 50
+        let rim = discRadius - halo.tuck * unit
+        // As wide a fade as the full moon's, as far as the tile has room for it.
+        let end = min(
+            rim + radius - discRadius,
+            radius - hypot(halo.dx, halo.dy) * unit
+        )
+        return Circle()
             .fill(
                 RadialGradient(
                     gradient: Gradient(stops: [
-                        .init(color: rgb(216, 229, 255, 0), location: 0.00),
-                        .init(color: rgb(216, 229, 255, 0), location: 0.56),
-                        .init(color: rgb(216, 229, 255, 0.32), location: 0.68),
+                        .init(color: rgb(216, 229, 255, 0.32), location: 0.00),
+                        .init(color: rgb(216, 229, 255, 0.32), location: rim / end),
                         .init(color: rgb(178, 202, 255, 0), location: 1.00),
                     ]),
-                    center: .center,
+                    center: UnitPoint(
+                        x: 0.5 + halo.dx * unit / side,
+                        y: 0.5 + halo.dy * unit / side
+                    ),
                     startRadius: 0,
-                    endRadius: side / 2
+                    endRadius: end
                 )
             )
             .frame(width: side, height: side)
@@ -203,7 +221,8 @@ struct CompanionSun: View {
     // so it never touches the halo.
     @ViewBuilder
     private func moonShadow(diameter: CGFloat) -> some View {
-        if let outline = moonOutline {
+        if let outline = moonFace?.outline {
+            let earthshine = isNightfall ? WidgetMoon.earthshineRGB : WidgetMoon.earthshineDeepRGB
             let unit = diameter / 100
             Path { path in
                 path.addRect(CGRect(x: -20 * unit, y: -20 * unit, width: 140 * unit, height: 140 * unit))
@@ -212,10 +231,10 @@ struct CompanionSun: View {
             }
             .fill(
                 rgb(
-                    Double(WidgetMoon.earthshineRGB.r),
-                    Double(WidgetMoon.earthshineRGB.g),
-                    Double(WidgetMoon.earthshineRGB.b),
-                    WidgetMoon.earthshineOpacity
+                    Double(earthshine.r),
+                    Double(earthshine.g),
+                    Double(earthshine.b),
+                    isNightfall ? WidgetMoon.earthshineOpacity : WidgetMoon.earthshineDeepOpacity
                 ),
                 style: FillStyle(eoFill: true)
             )

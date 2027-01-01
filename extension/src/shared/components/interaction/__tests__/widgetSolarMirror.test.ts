@@ -183,6 +183,23 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     expect(tsConst("EARTHSHINE_RGB")).toBe("[0x0c, 0x1f, 0x4d]");
     expect(kotlin).toContain("EARTHSHINE_RGB = 0x0C1F4D");
     expect(swift).toContain("(r: 0x0C, g: 0x1F, b: 0x4D)");
+    // … and the widgets' own for a full night's sky, alike on both.
+    expect(kotlin).toContain("EARTHSHINE_DEEP_RGB = 0x081536");
+    expect(swift).toContain("(r: 0x08, g: 0x15, b: 0x36)");
+    expect(nativeNumber(swift, "earthshineDeepOpacity")).toBe(
+      nativeNumber(kotlin, "EARTHSHINE_DEEP_OPACITY"),
+    );
+    // Where the glow stands beside a moon that isn't full.
+    for (const [name, swiftName] of [
+      ["HALO_LEAN", "haloLean"],
+      ["HALO_TUCK", "haloTuck"],
+      ["HALO_SLIVER", "haloSliver"],
+      ["NEW_MOON_TUCK", "newMoonTuck"],
+    ]) {
+      const value = Number(tsConst(name));
+      expect(nativeNumber(kotlin, name)).toBe(value);
+      expect(nativeNumber(swift, swiftName)).toBe(value);
+    }
     expect(shadowTs).toContain("stdDeviation='5'");
     expect(nativeNumber(kotlin, "BLUR_STD_DEVIATION")).toBe(5);
     expect(nativeNumber(swift, "blurStdDeviation: CGFloat")).toBe(5);

@@ -84,8 +84,8 @@ class MyAppWidget : GlanceAppWidget() {
             val phase = SunWidgetPhase.forMoment(moment)
             // Tonight's moon, not a generic full one - the same phase as the
             // app's (WidgetMoon). Null by day and at (near) full moon.
-            val moonOutline = if (moment.isNight) {
-                WidgetMoon.luneOutline(WidgetMoon.phaseAt(nowMillis), moment.isSouthernHemisphere)
+            val moon = if (moment.isNight) {
+                WidgetMoon.faceFor(WidgetMoon.phaseAt(nowMillis), moment.isSouthernHemisphere)
             } else {
                 null
             }
@@ -97,9 +97,9 @@ class MyAppWidget : GlanceAppWidget() {
                 val prompt = WidgetPrompts.promptForMoment(
                     now.toLocalDate().toEpochDay(), now.hour, now.minute, moment.isNight,
                 )
-                PromptCard(context, phase, moonOutline, WidgetSky.forMoment(moment), prompt, size)
+                PromptCard(context, phase, moon, WidgetSky.forMoment(moment), prompt, size)
             } else {
-                SunOnly(context, phase, moonOutline, size)
+                SunOnly(context, phase, moon, size)
             }
         }
     }
@@ -108,7 +108,7 @@ class MyAppWidget : GlanceAppWidget() {
     private fun SunOnly(
         context: Context,
         phase: SunWidgetPhase,
-        moonOutline: List<Pair<Float, Float>>?,
+        moon: WidgetMoon.Face?,
         size: DpSize,
     ) {
         // Grow with the tile so a 2×2 companion isn't a small dot in a big box,
@@ -126,7 +126,7 @@ class MyAppWidget : GlanceAppWidget() {
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                provider = sunImage(context, phase, moonOutline, sunSize),
+                provider = sunImage(context, phase, moon, sunSize),
                 contentDescription = context.getString(descriptionFor(phase)),
                 modifier = GlanceModifier.size(sunSize),
             )
@@ -147,7 +147,7 @@ class MyAppWidget : GlanceAppWidget() {
     private fun PromptCard(
         context: Context,
         phase: SunWidgetPhase,
-        moonOutline: List<Pair<Float, Float>>?,
+        moon: WidgetMoon.Face?,
         sky: WidgetSky,
         prompt: String?,
         size: DpSize,
@@ -213,7 +213,11 @@ class MyAppWidget : GlanceAppWidget() {
                 // On the card the sun stands on the app's own sky, so its halo is
                 // white (THE HALO RULE) - the amber twin is for the bare sun on
                 // the wallpaper.
-                provider = sunImage(context, phase, moonOutline, sunSize, onOwnSky = true),
+                provider = sunImage(
+                    context, phase, moon, sunSize,
+                    onOwnSky = true,
+                    isNightfall = sky == WidgetSky.NIGHTFALL,
+                ),
                 contentDescription = context.getString(descriptionFor(phase)),
                 modifier = GlanceModifier.size(sunSize),
             )
@@ -255,13 +259,14 @@ class MyAppWidget : GlanceAppWidget() {
     private fun sunImage(
         context: Context,
         phase: SunWidgetPhase,
-        moonOutline: List<Pair<Float, Float>>?,
+        moon: WidgetMoon.Face?,
         size: Dp,
         onOwnSky: Boolean = false,
+        isNightfall: Boolean = false,
     ): ImageProvider {
-        if (phase == SunWidgetPhase.NIGHT && moonOutline != null) {
+        if (phase == SunWidgetPhase.NIGHT && moon != null) {
             val px = (size.value * context.resources.displayMetrics.density).toInt()
-            WidgetMoonBitmap.render(context, moonOutline, px)?.let { return ImageProvider(it) }
+            WidgetMoonBitmap.render(context, moon, isNightfall, px)?.let { return ImageProvider(it) }
         }
         return ImageProvider(drawableFor(phase, onOwnSky))
     }
