@@ -91,14 +91,16 @@ internal object WidgetMoonBitmap {
         val rgb = if (isNightfall) WidgetMoon.EARTHSHINE_RGB else WidgetMoon.EARTHSHINE_DEEP_RGB
         val opacity =
             if (isNightfall) WidgetMoon.EARTHSHINE_OPACITY else WidgetMoon.EARTHSHINE_DEEP_OPACITY
-        canvas.drawPath(shadow, paint(PorterDuff.Mode.SRC_ATOP).apply {
-            color = rgb or (0xFF shl 24)
-            alpha = (opacity * 255).toInt()
-            // BlurMaskFilter takes a radius; Skia's sigma is ≈ 0.57735·r + 0.5.
-            val sigma = WidgetMoon.BLUR_STD_DEVIATION * unit
-            val radius = ((sigma - 0.5f) / 0.57735f).coerceAtLeast(0.5f)
-            maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
-        })
+        fun lay(opacity: Float, blur: Float) =
+            canvas.drawPath(shadow, paint(PorterDuff.Mode.SRC_ATOP).apply {
+                color = rgb or (0xFF shl 24)
+                alpha = (opacity * 255).toInt()
+                // BlurMaskFilter takes a radius; Skia's sigma is ≈ 0.57735·r + 0.5.
+                val radius = ((blur * unit - 0.5f) / 0.57735f).coerceAtLeast(0.5f)
+                maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
+            })
+        lay(WidgetMoon.GRAZING_OPACITY, WidgetMoon.GRAZING_BLUR)
+        lay(opacity, WidgetMoon.EDGE_BLUR)
     }
 
     /** The glow, behind the disc: full up to its own rim, then out to nothing. */

@@ -23,7 +23,7 @@ describe("moonShadowLayerFor", () => {
 
   it("keeps the new moon a visible, earthshine-lit disc - never a hole", () => {
     const layer = moonShadowLayerFor(phase(0));
-    expect(layer).toContain("opacity='0.89'");
+    expect(layer).toContain("opacity='0.94'");
     // The terminator spans the whole disc: rx 50, bulging into the lit side.
     expect(terminator(layer)).toEqual([50, 0]);
   });
@@ -67,8 +67,19 @@ describe("moonShadowLayerFor", () => {
     );
   });
 
-  it("softens the terminator (blurred, no hard edge)", () => {
-    expect(moonShadowLayerFor(phase(0.3))).toContain("feGaussianBlur");
+  it("has an edge, soft but there, and a wide falloff over the lit side", () => {
+    const blurOf = (opacity: string) => {
+      const layer = moonShadowLayerFor(phase(0.3));
+      const id = layer.match(
+        new RegExp(`opacity='${opacity}' filter='url\\(%23(\\w)\\)'`),
+      )![1];
+      return Number(
+        layer.match(new RegExp(`id='${id}'.*?stdDeviation='([\\d.]+)'`))![1],
+      );
+    };
+    expect(blurOf("0.94")).toBeGreaterThan(0.5);
+    expect(blurOf("0.94")).toBeLessThan(2.5);
+    expect(blurOf("0.55")).toBeGreaterThan(5);
   });
 
   it("is a well-formed CSS url() with every # escaped", () => {
@@ -89,7 +100,7 @@ describe("the moon's night side", () => {
   it("is the night sky's blue, and lighter while the sky still is", () => {
     const night = fill(moonShadowLayerFor(phase(0.3)));
     const blueHour = fill(moonShadowLayerFor(phase(0.3), false, 1));
-    expect(night).toEqual([0x0c, 0x1f, 0x4d]);
+    expect(night).toEqual([0x14, 0x27, 0x4b]);
     blueHour.forEach((v, i) => expect(v).toBeGreaterThan(night[i]));
   });
 });

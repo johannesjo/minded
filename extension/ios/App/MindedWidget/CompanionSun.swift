@@ -151,16 +151,16 @@ struct CompanionSun: View {
     // Top to bottom: Procellarum down the left limb, Imbrium running into it,
     // Serenitatis, Tranquillitatis, the Nubium/Humorum band, Fecunditatis, Crisium.
     private static let maria: [Mare] = [
-        Mare(cx: 0.21, cy: 0.45, rx: 0.25, ry: 0.38, alpha: 0.30, fade: 0.78),
-        Mare(cx: 0.37, cy: 0.27, rx: 0.24, ry: 0.21, alpha: 0.34, fade: 0.76),
-        Mare(cx: 0.59, cy: 0.30, rx: 0.15, ry: 0.14, alpha: 0.30, fade: 0.78),
-        Mare(cx: 0.67, cy: 0.43, rx: 0.17, ry: 0.16, alpha: 0.28, fade: 0.78),
-        Mare(cx: 0.39, cy: 0.65, rx: 0.27, ry: 0.13, alpha: 0.24, fade: 0.80),
-        Mare(cx: 0.75, cy: 0.57, rx: 0.11, ry: 0.13, alpha: 0.22, fade: 0.78),
-        Mare(cx: 0.80, cy: 0.24, rx: 0.07, ry: 0.06, alpha: 0.26, fade: 0.74),
+        Mare(cx: 0.21, cy: 0.45, rx: 0.25, ry: 0.38, alpha: 0.45, fade: 0.78),
+        Mare(cx: 0.37, cy: 0.27, rx: 0.24, ry: 0.21, alpha: 0.51, fade: 0.76),
+        Mare(cx: 0.59, cy: 0.30, rx: 0.15, ry: 0.14, alpha: 0.45, fade: 0.78),
+        Mare(cx: 0.67, cy: 0.43, rx: 0.17, ry: 0.16, alpha: 0.42, fade: 0.78),
+        Mare(cx: 0.39, cy: 0.65, rx: 0.27, ry: 0.13, alpha: 0.36, fade: 0.80),
+        Mare(cx: 0.75, cy: 0.57, rx: 0.11, ry: 0.13, alpha: 0.33, fade: 0.78),
+        Mare(cx: 0.80, cy: 0.24, rx: 0.07, ry: 0.06, alpha: 0.39, fade: 0.74),
     ]
 
-    private static let mareColor = rgb(168, 180, 203)
+    private static let mareColor = rgb(150, 164, 192)
 
     // The moon's disc: the shaded body, then the maria over it. Same 72/108 ≈ 0.667
     // diameter as the day disc.
@@ -217,28 +217,28 @@ struct CompanionSun: View {
 
     // The moon's night side, the app's way (moonShadow.ts): everything but the
     // lit lune, in a dim cool earthshine that leaves the dark limb and maria
-    // faintly readable, with a soft terminator. Inside the disc clip (above),
-    // so it never touches the halo.
+    // faintly readable. Laid down twice: the edge, and the grazing light beside
+    // it. Inside the disc clip (above), so it never touches the halo.
     @ViewBuilder
     private func moonShadow(diameter: CGFloat) -> some View {
         if let outline = moonFace?.outline {
             let earthshine = isNightfall ? WidgetMoon.earthshineRGB : WidgetMoon.earthshineDeepRGB
             let unit = diameter / 100
-            Path { path in
+            let night = Path { path in
                 path.addRect(CGRect(x: -20 * unit, y: -20 * unit, width: 140 * unit, height: 140 * unit))
                 path.addLines(outline.map { CGPoint(x: $0.x * unit, y: $0.y * unit) })
                 path.closeSubpath()
             }
-            .fill(
-                rgb(
-                    Double(earthshine.r),
-                    Double(earthshine.g),
-                    Double(earthshine.b),
-                    isNightfall ? WidgetMoon.earthshineOpacity : WidgetMoon.earthshineDeepOpacity
-                ),
-                style: FillStyle(eoFill: true)
-            )
-            .blur(radius: WidgetMoon.blurStdDeviation * unit)
+            let color = rgb(Double(earthshine.r), Double(earthshine.g), Double(earthshine.b))
+            let opacity = isNightfall ? WidgetMoon.earthshineOpacity : WidgetMoon.earthshineDeepOpacity
+            ZStack {
+                night
+                    .fill(color.opacity(WidgetMoon.grazingOpacity), style: FillStyle(eoFill: true))
+                    .blur(radius: WidgetMoon.grazingBlur * unit)
+                night
+                    .fill(color.opacity(opacity), style: FillStyle(eoFill: true))
+                    .blur(radius: WidgetMoon.edgeBlur * unit)
+            }
         }
     }
 

@@ -180,10 +180,17 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     const full = Number(tsConst("FULL_MOON_ILLUMINATION"));
     expect(nativeNumber(kotlin, "FULL_MOON_ILLUMINATION")).toBe(full);
     expect(nativeNumber(swift, "fullMoonIllumination")).toBe(full);
-    // The earthshine colour (#0c1f4d, a full night's) and the blur σ.
-    expect(tsConst("EARTHSHINE_RGB")).toBe("[0x0c, 0x1f, 0x4d]");
-    expect(kotlin).toContain("EARTHSHINE_RGB = 0x0C1F4D");
-    expect(swift).toContain("(r: 0x0C, g: 0x1F, b: 0x4D)");
+    // The card's earthshine at nightfall: a third of the way to the blue hour.
+    const [night, blueHour] = ["EARTHSHINE_RGB", "EARTHSHINE_TWILIGHT_RGB"].map(
+      (name) => tsConst(name).match(/0x\w+/g)!.map(Number),
+    );
+    const [r, g, b] = night.map((v, i) =>
+      Math.round(v + (blueHour[i] - v) / 3)
+        .toString(16)
+        .toUpperCase(),
+    );
+    expect(kotlin).toContain(`EARTHSHINE_RGB = 0x${r}${g}${b}`);
+    expect(swift).toContain(`(r: 0x${r}, g: 0x${g}, b: 0x${b})`);
     // … and the widgets' own for a full night's sky, alike on both.
     expect(kotlin).toContain("EARTHSHINE_DEEP_RGB = 0x081536");
     expect(swift).toContain("(r: 0x08, g: 0x15, b: 0x36)");
@@ -201,9 +208,16 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
       expect(nativeNumber(kotlin, name)).toBe(value);
       expect(nativeNumber(swift, swiftName)).toBe(value);
     }
-    expect(shadowTs).toContain("stdDeviation='5'");
-    expect(nativeNumber(kotlin, "BLUR_STD_DEVIATION")).toBe(5);
-    expect(nativeNumber(swift, "blurStdDeviation: CGFloat")).toBe(5);
+    // The terminator: its edge, and the grazing light beside it.
+    for (const [name, swiftName] of [
+      ["EDGE_BLUR", "edgeBlur: CGFloat"],
+      ["GRAZING_BLUR", "grazingBlur: CGFloat"],
+      ["GRAZING_OPACITY", "grazingOpacity"],
+    ]) {
+      const value = Number(tsConst(name));
+      expect(nativeNumber(kotlin, name)).toBe(value);
+      expect(nativeNumber(swift, swiftName)).toBe(value);
+    }
     const tilt = Number(tsConst("TILT_DEGREES"));
     expect(nativeNumber(kotlin, "TILT_DEGREES")).toBe(tilt);
     expect(nativeNumber(swift, "tiltDegrees")).toBe(tilt);

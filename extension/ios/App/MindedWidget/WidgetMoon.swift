@@ -10,7 +10,7 @@
 //
 //  `luneOutline` gives the lit lune's outline in disc units (0..100 across the
 //  disc's box, y down); `CompanionSun` fills everything else on the disc with the
-//  earthshine, softly blurred. Pure logic, mirroring the Kotlin one-to-one (the
+//  earthshine, its edge soft and the light beside it grazing. Pure logic, mirroring the Kotlin one-to-one (the
 //  JVM `WidgetMoonTest` covers the shared arithmetic; widgetSolarMirror.test.ts
 //  pins the constants to the TS).
 //
@@ -25,9 +25,10 @@ enum WidgetMoon {
     /// The new moon of 2000-01-06 18:14 UTC - lunarPhase.ts's reference epoch.
     private static let referenceNewMoon = Date(timeIntervalSince1970: 947_182_440)
 
-    /// The earthshine: the dark side's colour (#0c1f4d) and how much it veils.
-    static let earthshineRGB = (r: 0x0C, g: 0x1F, b: 0x4D)
-    static let earthshineOpacity = 0.89
+    /// The earthshine at nightfall: the dark side's colour and how much it veils.
+    /// The app's, a third of the way to its blue hour, as the card's sky is.
+    static let earthshineRGB = (r: 0x21, g: 0x34, b: 0x5D)
+    static let earthshineOpacity = 0.94
 
     /// The same where the sky behind is a full night's: in the middle of a card it
     /// is darker than where the moon stands in the app, and out on a wallpaper
@@ -35,8 +36,12 @@ enum WidgetMoon {
     static let earthshineDeepRGB = (r: 0x08, g: 0x15, b: 0x36)
     static let earthshineDeepOpacity = 0.94
 
-    /// The terminator's softness: a gaussian of this σ, in disc units (of 100).
-    static let blurStdDeviation: CGFloat = 5
+    /// The night side is laid down twice: its edge, and a wide, faint one over the
+    /// lit side, where the sun only grazes the ground. The softness of each is a
+    /// gaussian's σ, in disc units (of 100).
+    static let edgeBlur: CGFloat = 1.5
+    static let grazingBlur: CGFloat = 8
+    static let grazingOpacity = 0.55
 
     /// How far past the lit limb the light may reach before the blur, at most.
     private static let limbMargin = 20.0

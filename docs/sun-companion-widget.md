@@ -57,11 +57,12 @@ The app's night companion is tonight's moon - a crescent or a gibbous, its night
 side veiled by earthshine (`lunarPhase.ts`, `moonShadow.ts`). The widget used to
 draw a full moon every night, which made it a second, different moon. `WidgetMoon`
 (Kotlin and Swift) ports the phase and the terminator - the lit lune's outline,
-everything else on the disc in the same `#0c1f4d @ .89` earthshine under the same
-σ=5 blur, mirrored for the southern sky, the glow on the lit side - so the home
-screen shows the app's moon. (On a full night's card and on the wallpaper the
-earthshine is deeper, `#081536 @ .94`: the sky in the middle of a card is darker
-than where the moon stands in the app.)
+everything else on the disc in the same earthshine, its edge soft (σ=1.5) under a
+wide, faint falloff over the lit side (σ=8), mirrored for the southern sky, the
+glow on the lit side - so the home screen shows the app's moon. (The earthshine
+answers to the sky: `#21345d` on the nightfall card, `#081536` on a full night's
+and on the wallpaper, both `@ .94`. The middle of a card is darker than where the
+moon stands in the app.)
 Android rasterises it over the moon vector at the size it's shown
 (`WidgetMoonBitmap`; at full moon the plain vector stays); iOS overlays it in
 `CompanionSun`. The glyph faces (Lock Screen, tinted) stay a plain hollow disc.

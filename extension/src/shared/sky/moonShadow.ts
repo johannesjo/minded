@@ -8,9 +8,10 @@ import type { MoonPhase } from "./lunarPhase";
  * terminator - a half-ellipse whose width is |cos| of the phase angle - on the
  * other. So the shadow is "everything on the dark side of that half-ellipse",
  * which one SVG path draws for every phase: a crescent's terminator bulges
- * into the lit half, a gibbous one away from it. A gaussian blur softens the
- * terminator the way the real one is soft (sunlight grazing the limb) - never
- * a cut-out edge.
+ * into the lit half, a gibbous one away from it. It is laid down twice, the way
+ * the real terminator looks: an edge that is there, and a wide, faint one over
+ * the lit side, where the sun only grazes the ground. (One wide blur alone is a
+ * moon out of focus, and it bent the edge into an S where it met the poles.)
  *
  * The shadow is not black. It is the earthshine - sunlight bounced off Earth
  * onto the moon's night side - a dim cool wash that leaves the dark limb and
@@ -30,12 +31,17 @@ import type { MoonPhase } from "./lunarPhase";
  * lighter in the blue hour, as the sky is, and where the moon rests in the
  * glow of the horizon (.moon-face::before, Sun.scss).
  */
-const EARTHSHINE_RGB = [0x0c, 0x1f, 0x4d];
+const EARTHSHINE_RGB = [0x14, 0x27, 0x4b];
 const EARTHSHINE_TWILIGHT_RGB = [0x3c, 0x4e, 0x80];
-const EARTHSHINE_OPACITY = 0.89;
+const EARTHSHINE_OPACITY = 0.94;
+/** The edge's softness and the grazing light's, a gaussian's σ in % of the disc. */
+const EDGE_BLUR = 1.5;
+const GRAZING_BLUR = 8;
+/** How much of the light is gone by the time it only grazes the ground. */
+const GRAZING_OPACITY = 0.55;
 /**
- * The maria by earthlight, [cx, cy, rx, ry]: the face's own (Sun.scss), where
- * the same veil lies a little thicker. They are what makes the dark side a moon;
+ * The maria by earthlight, [cx, cy, rx, ry]: the face's own (Sun.scss), with half
+ * the earthshine of the rest. They are what makes the dark side a moon;
  * what the veil lets through of the lit ones is too little to see.
  */
 const DARK_MARIA = [
@@ -47,7 +53,8 @@ const DARK_MARIA = [
   [76, 58, 7, 8],
   [80, 25, 5, 4],
 ];
-const DARK_MARIA_OPACITY = 0.4;
+const DARK_MARIA_OPACITY = 0.45;
+const DARK_MARIA_BLUR = 5;
 /**
  * How far past the lit limb the light may reach before the blur, at most. The
  * lit side's clear area is a lune that hugs the limb and is no wider than the
@@ -73,6 +80,12 @@ const HALO_SLIVER = 0.05;
 const NEW_MOON_TUCK = 0.15;
 
 const round = (v: number): number => Math.round(v * 10) / 10;
+
+const blur = (id: string, deviation: number): string =>
+  `<filter id='${id}' x='-50%25' y='-50%25' width='200%25' height='200%25'` +
+  // In sRGB: blurred in linear light, a blue this dark came out purple.
+  " color-interpolation-filters='sRGB'>" +
+  `<feGaussianBlur stdDeviation='${deviation}'/></filter>`;
 
 /**
  * How far the moon's glow leans toward its lit side, in px on a full-size disc:
@@ -128,20 +141,26 @@ export const moonShadowLayerFor = (
   const path =
     `M-20,-20 H120 V120 H-20 Z ` +
     `M50,0 A${rLimb},50 0 0 1 50,100 A${rx},50 0 0 ${sweep} 50,0 Z`;
-  const fill = EARTHSHINE_RGB.map((night, i) =>
-    Math.round(night + (EARTHSHINE_TWILIGHT_RGB[i] - night) * twilight),
-  ).join(",");
+  const earthshine = EARTHSHINE_RGB.map(
+    (night, i) => night + (EARTHSHINE_TWILIGHT_RGB[i] - night) * twilight,
+  );
+  const fill = earthshine.map(Math.round).join(",");
+  // The sky's light lies over them and the rest alike, so they pale in it.
+  const mare = earthshine
+    .map((v, i) => Math.round(v - EARTHSHINE_RGB[i] / 2))
+    .join(",");
   const transform = `transform='${mirror ? "matrix(-1 0 0 1 100 0) " : ""}rotate(${TILT_DEGREES} 50 50)'`;
-  const night = `d='${path}' fill-rule='evenodd' filter='url(%23s)' ${transform}`;
+  const night = `d='${path}' fill-rule='evenodd' ${transform}`;
   const svg =
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
-    "<filter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'" +
-    // In sRGB: blurred in linear light, a blue this dark came out purple.
-    " color-interpolation-filters='sRGB'>" +
-    "<feGaussianBlur stdDeviation='5'/></filter>" +
-    `<path fill='rgb(${fill})' opacity='${EARTHSHINE_OPACITY}' ${night}/>` +
-    `<mask id='n'><path fill='white' ${night}/></mask>` +
-    `<g mask='url(%23n)'><g fill='rgb(${fill})' opacity='${DARK_MARIA_OPACITY}' filter='url(%23s)'>` +
+    blur("e", EDGE_BLUR) +
+    blur("g", GRAZING_BLUR) +
+    blur("m", DARK_MARIA_BLUR) +
+    `<g fill='rgb(${fill})'>` +
+    `<path opacity='${GRAZING_OPACITY}' filter='url(%23g)' ${night}/>` +
+    `<path opacity='${EARTHSHINE_OPACITY}' filter='url(%23e)' ${night}/></g>` +
+    `<mask id='n'><path fill='white' filter='url(%23e)' ${night}/></mask>` +
+    `<g mask='url(%23n)'><g fill='rgb(${mare})' opacity='${DARK_MARIA_OPACITY}' filter='url(%23m)'>` +
     DARK_MARIA.map(
       ([cx, cy, rx, ry]) =>
         `<ellipse cx='${cx}' cy='${cy}' rx='${rx}' ry='${ry}'/>`,

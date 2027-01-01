@@ -163,9 +163,9 @@ describe("the moon's face is one moon on all three platforms", () => {
 
   it("uses one mare colour everywhere", () => {
     const color = webMareColor(read(WEB));
-    expect(color).toBe("168,180,203");
+    expect(color).toBe("150,164,192");
     for (const a of android) expect(a.color).toBe(color);
-    expect(read(IOS)).toContain("rgb(168, 180, 203)");
+    expect(read(IOS)).toContain("rgb(150, 164, 192)");
   });
 
   it("draws the body from the same centre and radius", () => {

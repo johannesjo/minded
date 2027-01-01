@@ -15,8 +15,8 @@ import kotlin.math.sin
  *
  * The phase is the mean synodic month from a known new moon (the date alone).
  * The night side is drawn the app's way: everything on the dark side of the
- * terminator - a half-ellipse |cos(phase)| wide - in a dim cool earthshine,
- * softly blurred, never a cut-out edge. [luneOutline] gives the lit lune's
+ * terminator - a half-ellipse |cos(phase)| wide - in a dim cool earthshine, its
+ * edge soft and the light beside it grazing. [luneOutline] gives the lit lune's
  * outline (in disc units, 0..100 across the disc's box) for both platforms'
  * renderers to subtract from the disc; the shadow is everything else.
  *
@@ -31,9 +31,12 @@ object WidgetMoon {
     private const val REFERENCE_NEW_MOON_MS = 947_182_440_000L
     private const val DAY_MS = 86_400_000.0
 
-    /** The earthshine: the dark side's colour (#0c1f4d) and how much it veils. */
-    const val EARTHSHINE_RGB = 0x0C1F4D
-    const val EARTHSHINE_OPACITY = 0.89f
+    /**
+     * The earthshine at nightfall: the dark side's colour and how much it veils.
+     * The app's, a third of the way to its blue hour, as the card's sky is.
+     */
+    const val EARTHSHINE_RGB = 0x21345D
+    const val EARTHSHINE_OPACITY = 0.94f
 
     /**
      * The same where the sky behind is a full night's: in the middle of a card it
@@ -43,8 +46,14 @@ object WidgetMoon {
     const val EARTHSHINE_DEEP_RGB = 0x081536
     const val EARTHSHINE_DEEP_OPACITY = 0.94f
 
-    /** The terminator's softness: a gaussian of this σ, in disc units (of 100). */
-    const val BLUR_STD_DEVIATION = 5f
+    /**
+     * The night side is laid down twice: its edge, and a wide, faint one over the
+     * lit side, where the sun only grazes the ground. The softness of each is a
+     * gaussian's σ, in disc units (of 100).
+     */
+    const val EDGE_BLUR = 1.5f
+    const val GRAZING_BLUR = 8f
+    const val GRAZING_OPACITY = 0.55f
 
     /** How far past the lit limb the light may reach before the blur, at most. */
     private const val LIMB_MARGIN = 20.0
