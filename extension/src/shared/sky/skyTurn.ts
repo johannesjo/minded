@@ -50,14 +50,14 @@ const NIGHTFALL_MASK_HEIGHT = 2.5; // in viewport heights
 const NIGHTFALL_FEATHER_FROM = 0.4; // of the mask height
 const NIGHTFALL_FEATHER_TO = 0.6;
 
-// Daybreak's dome: an ellipse centred on the bottom edge, wider than it is
-// tall (DOME_ASPECT) whatever the screen's shape - a broad arc of light, never
-// a tall flame on a portrait phone. It grows from nothing until its opaque
+// Daybreak's dome: an ellipse centred on the bottom edge, far wider than it is
+// tall (DOME_ASPECT) whatever the screen's shape - first light lies along the
+// whole horizon, never a bubble around the sun. It grows from nothing until its opaque
 // core (DOME_CORE of the radius) covers even the far top corners, with a
 // little margin, so the turn ends on the new sky everywhere - no last-frame
 // cut. The feather runs from the core to the rim.
-const DOME_ASPECT = 1.4; // horizontal radius / vertical radius
-const DOME_CORE = 0.6; // of the ellipse's radius
+const DOME_ASPECT = 3.2; // horizontal radius / vertical radius
+const DOME_CORE = 0.36; // of the ellipse's radius
 const DOME_MARGIN = 1.05;
 
 /** The dome's landed radii in px for a `width` × `height` viewport. */
