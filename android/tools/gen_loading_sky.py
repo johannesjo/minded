@@ -84,18 +84,18 @@ def hex_rgb(h):
 # render for the hour). The 9:00 "morning" keyframe is the classic static sky.
 # Positions and easing mirror ambientSkyStops().
 AMBIENT_KEYFRAME_COLORS = {
-    "dawn": ["#c9d3ea", "#dde5e4", "#f3e6cf", "#f5cfc3"],
-    "morning": ["#cfe4f5", "#d8ecd6", "#f5efc8", "#f6dcd2"],
-    "midday": ["#c5e0f7", "#d6eee3", "#eff2d6", "#f6e8d6"],
-    "afternoon": ["#cfdff0", "#dfead8", "#f6ecc8", "#f7d9c9"],
-    "dusk": ["#c0c8e6", "#e0d2d6", "#f6dcb8", "#f1c0ab"],
+    "dawn": ["#8d9fd4", "#b7bfe4", "#ecccd4", "#fcc6ac"],
+    "morning": ["#82b5ec", "#aed0f4", "#dbe2f0", "#fbdccb"],
+    "midday": ["#72b0ec", "#98c8f4", "#bfdcf7", "#d9e7f6"],
+    "afternoon": ["#82ade4", "#b6c8ec", "#eed5da", "#fdcaa2"],
+    "dusk": ["#7a88c8", "#b7a6d6", "#eeb0b2", "#fdb480"],
 }
 
 
 # The anchors' positions and the easing between them, in % of the height -
 # verbatim from skyTimeline.ts (skyTimelineScssSync.test.ts pins all four).
-AMBIENT_ANCHORS = [0, 18, 36, 54, 100]
-EASED_STOPS = [4, 10, 16, 22, 28, 34, 40, 46, 52, 58, 64, 68]
+AMBIENT_ANCHORS = [0, 4, 34, 62, 100]
+EASED_STOPS = [6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 76]
 EASE_WINDOW = 14
 EASE_TAPS = 6
 

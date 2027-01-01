@@ -5,6 +5,7 @@ import { IS_APP, IS_WEB_EXT } from "@src/dataInterface/commonSyncDataInterface";
 import {
   ambientSkyGradient,
   daySkyAt,
+  duskBlendAt,
   duskTargetGradient,
   hexToRgbChannels,
   parseSkyHourParam,
@@ -21,6 +22,7 @@ import {
 import { nightStarsLayerAt } from "@src/shared/sky/nightStarField";
 import { moonShadowLayerFor } from "@src/shared/sky/moonShadow";
 import { writeSkyNightCache } from "@src/shared/sky/skyNightCache";
+import { setLivingSkyDay } from "@src/shared/sky/livingSky/livingSkyEngine";
 import {
   SKY_TURN_CLASS,
   SKY_TURN_FACE_MS,
@@ -485,6 +487,7 @@ export const applySkyMoment = (
     for (const name of SKY_VAR_NAMES) {
       el.style.removeProperty(name);
     }
+    setLivingSkyDay(null);
     setVar(
       el,
       "--night-afterglow",
@@ -501,6 +504,7 @@ export const applySkyMoment = (
     el.style.removeProperty(name);
   }
   const sky = daySkyAt(moment.hour, moment.blend);
+  setLivingSkyDay(sky, duskBlendAt(moment.hour), getSkyDateNow());
   el.style.setProperty("--day-sky-base", ambientSkyGradient(sky.colors));
   el.style.setProperty(
     "--day-zenith-rgb",

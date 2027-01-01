@@ -1,3 +1,4 @@
+import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import RoutesCmp from "@src/shared/RouteCmp";
 import { createSignal, onCleanup, onMount } from "solid-js";
 import { REFRESH_DASHBOARD_EV } from "@src/ev.const";
@@ -149,6 +150,7 @@ const MainIOS = () => {
           while the app is away. */}
       {getIsShowOnboarding() || getIsShowWidgetSetup() ? (
         <div id="minded-6622-coloured-wrapper" class="pageWrapper">
+          <LivingSky />
           <OnboardingIOS
             initialStep={getIsShowWidgetSetup() ? 1 : 0}
             onGoDashboard={() => {

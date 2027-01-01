@@ -7,6 +7,7 @@ import {
   onMount,
   Show,
 } from "solid-js";
+import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import styles from "./GroundingOverlay.module.scss";
 import { BreathSun } from "@src/shared/components/interaction/breathSun/BreathSun";
 import Stars from "@src/shared/components/interaction/backgroundTransition/Stars";
@@ -288,6 +289,8 @@ export const GroundingOverlay: Component<GroundingOverlayProps> = (props) => {
         "--screen-fade-ms": `${SCREEN_FADE_MS}ms`,
       }}
     >
+      <LivingSky isHidden={isQuietPhase()} />
+
       {/* The living sky the down-drag revealed carries through onto the
           grounding stage instead of a flat gradient: at night the same
           twinkling stars, by day their counterpart - warm motes of light

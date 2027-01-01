@@ -1,3 +1,4 @@
+import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import RoutesCmp from "@src/shared/RouteCmp";
 import { createSignal, onCleanup, onMount } from "solid-js";
 import {
@@ -203,6 +204,7 @@ const MainAndroid = () => {
         </div>
       ) : getIsShowOnboarding() || getIsShowSetup() ? (
         <div id="minded-6622-coloured-wrapper" class="pageWrapper">
+          <LivingSky />
           <OnboardingAndroid
             initialStep={getIsShowSetup() ? 1 : 0}
             onGoDashboard={() => {

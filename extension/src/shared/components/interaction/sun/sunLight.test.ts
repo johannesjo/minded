@@ -161,7 +161,7 @@ describe("sunLightStyle", () => {
     ).toEqual({
       inset: `${sunLightInsetPct()}%`,
       "--sun-light-rgb": "255, 255, 255",
-      opacity: "1",
+      opacity: "calc(1 * var(--sun-light-share, 1))",
       transition: "opacity var(--dur-sky) var(--ease-out)",
     });
   });
@@ -172,7 +172,7 @@ describe("sunLightStyle", () => {
       false,
     );
     expect(style["--sun-light-rgb"]).toBe("255, 255, 255");
-    expect(style.opacity).toBe("0");
+    expect(style.opacity).toBe("calc(0 * var(--sun-light-share, 1))");
   });
 
   it("never animates under reduced motion", () => {

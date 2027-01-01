@@ -660,7 +660,10 @@ export const captureVideo = async (
     const baseUrl = server.resolvedUrls?.local?.[0];
     if (!baseUrl) throw new Error("Vite did not expose a local server URL.");
 
-    browser = await chromium.launch();
+    // The day sky is drawn with WebGL, and a CI machine has no GPU.
+    browser = await chromium.launch({
+      args: ["--enable-unsafe-swiftshader"],
+    });
     const warmupPage = await browser.newPage({
       viewport: format.viewport,
       deviceScaleFactor: format.deviceScaleFactor,

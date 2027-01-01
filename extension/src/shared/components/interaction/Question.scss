@@ -105,7 +105,7 @@
 
   // The typed-input escape hatch is secondary to the offered answers.
   .question-chip-other {
-    opacity: 0.7;
+    opacity: var(--quiet-text-opacity);
   }
 }
 

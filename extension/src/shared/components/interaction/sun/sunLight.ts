@@ -111,6 +111,7 @@ export const sunLightStyle = (
 ): Record<string, string> => ({
   inset: `${sunLightInsetPct()}%`,
   "--sun-light-rgb": sunLightRgb(variant),
-  opacity: `${sunLightLevel(variant, settle)}`,
+  // Where the sky itself is lit (sky/livingSky) this pool is only the last of it.
+  opacity: `calc(${sunLightLevel(variant, settle)} * var(--sun-light-share, 1))`,
   transition: sunLightTransition(reducedMotion),
 });

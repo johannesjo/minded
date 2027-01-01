@@ -110,6 +110,9 @@
     "Roboto", "Helvetica Neue", sans-serif;
 
   --c-fg-full-emphasis: rgba(0, 0, 0, 0.85);
+  // Small lines that stand a step behind the words they belong to. Quiet, but
+  // still 4.5:1 on the deepest day sky (dusk).
+  --quiet-text-opacity: 0.82;
   --c-fg: rgba(0, 0, 0, 0.8);
 
   // Slim, low-contrast scrollbar thumb - see the scrollbar rule in _sharedAll.scss.
@@ -224,26 +227,27 @@
   // This is the 9:00 "morning" keyframe of the living time-of-day sky
   // (skyTimeline.ts): addWrapperClasses.ts overrides it inline by local hour
   // across the light window, so what ships here is the no-JS/default baseline.
-  // Four anchor colours - sky blue #cfe4f5, soft green #d8ecd6, yellow #f5efc8,
-  // warm coral #f6dcd2 - eased into one another by ambientSkyStops, so no stop
+  // Four anchor colours - sky blue #82b5ec, pale blue #aed0f4, haze #dbe2f0,
+  // blush horizon #fbdccb - eased into one another by ambientSkyStops, so no stop
   // turns the colour sharply enough to show as a line. The stops are its output:
   // change the anchors there and paste, a test pins them.
   --day-sky-base: linear-gradient(
     to bottom var(--sky-interpolation,),
-    #cfe4f5 0%,
-    #cfe4f5 4%,
-    #cfe4f4 10%,
-    #d0e5f0 16%,
-    #d2e7eb 22%,
-    #d5e8e4 28%,
-    #daeadc 34%,
-    #e1ecd5 40%,
-    #e7edcf 46%,
-    #ededcc 52%,
-    #f2eccb 58%,
-    #f5ebcb 64%,
-    #f5e9cb 68%,
-    #f6dcd2 100%
+    #82b5ec 0%,
+    #89b9ed 6%,
+    #8fbdee 12%,
+    #97c2f0 18%,
+    #9fc7f1 24%,
+    #a8ccf2 30%,
+    #b2d1f3 36%,
+    #bbd5f3 42%,
+    #c5d9f2 48%,
+    #cddcf0 54%,
+    #d6deee 60%,
+    #dde0ea 66%,
+    #e3e0e6 72%,
+    #e7e0e2 76%,
+    #fbdccb 100%
   );
 
   // The day sky is layered like the night sky (which earns its depth from
@@ -256,8 +260,8 @@
   // applied in addWrapperClasses.ts - keep the morning values in sync, a test
   // pins them). The loading/widget skies deliberately stay the plain linear
   // gradient, the same way the dark loading sky omits the stars.
-  --day-zenith-rgb: 176, 208, 236; // #b0d0ec
-  --day-horizon-glow-rgb: 255, 240, 205; // #fff0cd
+  --day-zenith-rgb: 130, 181, 236; // #82b5ec
+  --day-horizon-glow-rgb: 255, 250, 242; // #fffaf2
 
   // The static cirrus of the resting day sky - the day's counterpart to
   // --night-stars below, and like it one full-sky 1440x900 SVG (not a tile;
@@ -446,6 +450,7 @@
 
     --c-fg: rgba(255, 255, 255, 0.8);
     --c-fg-full-emphasis: rgba(255, 255, 255, 0.95);
+    --quiet-text-opacity: 0.7;
     --scrollbar-thumb: rgba(255, 255, 255, 0.28);
     --c-link-color: #8de9ee;
     --c-link-hover-color: #c4fbff;

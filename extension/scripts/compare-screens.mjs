@@ -365,6 +365,8 @@ const main = async () => {
     cleanup.push(() => servers.forEach((server) => server.close()));
     const browser = await chromium.launch({
       executablePath: process.env.CHROMIUM_PATH,
+      // The day sky is drawn with WebGL, and a test machine has no GPU.
+      args: ["--enable-unsafe-swiftshader"],
     });
     cleanup.push(() => browser.close());
 

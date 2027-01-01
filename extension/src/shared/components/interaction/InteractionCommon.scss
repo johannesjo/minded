@@ -367,7 +367,7 @@
 }
 
 .interaction-caption {
-  opacity: 0.7;
+  opacity: var(--quiet-text-opacity);
   font-size: 0.8em;
   margin-bottom: 0.5em;
 }

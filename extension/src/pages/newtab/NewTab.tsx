@@ -1,3 +1,4 @@
+import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import { createSignal, onMount } from "solid-js";
 import { getSyncData } from "@src/dataInterface/commonSyncDataInterface";
 import { OnboardingWeb } from "@pages/newtab/components/onboardingWeb/OnboardingWeb";
@@ -35,6 +36,7 @@ const NewTab = () => {
         <div id="minded-6622-coloured-wrapper" aria-busy="true" />
       ) : getIsShowOnboarding() ? (
         <div id="minded-6622-coloured-wrapper">
+          <LivingSky />
           <OnboardingWeb onComplete={() => setIsShowOnboarding(false)} />
         </div>
       ) : (

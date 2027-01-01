@@ -246,6 +246,21 @@ Path aliases change based on build mode to load platform-specific code.
   `--sun-shadow` edge ring described below stay as they are; this is about not
   adding to the face.)
 
+**The day sky is lit by the sun; the night sky is the stars':**
+- By day the sun rests in a sea of clouds and lights them
+  (`src/shared/sky/livingSky/`). Drag it and the light moves across the clouds;
+  drag down and the evening gathers in, up and the blue clears.
+- **The sky only moves when the sun does.** No drifting clouds, no clock in the
+  shader: a resting sun means a finished picture and no further frames.
+- It takes its colours from `skyTimeline.ts` and lies over the plain gradient of
+  the same palette, which is what stands there without WebGL (and on loading
+  screens and widgets). Each day has its own clouds - judge a change across many
+  days, not one.
+- Nothing in its sky outshines the sun's face, and the words above the clouds
+  stand in open air.
+- At night none of this runs: the night sky stays the plain deep blue with its
+  stars. Settled - don't bring clouds into it.
+
 **The sun's halo - the body may be warm, the light it casts is white:**
 - Amber is **not** a day/night signal and **not** a role badge. On every one of
   minded's own surfaces - companion rest, intervention, breath, urge-surfing,

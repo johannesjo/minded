@@ -293,7 +293,8 @@ const prepareShotWithDiagnostics = async (page, shot, pageErrors) => {
 
 const launchBrowser = async () => {
   try {
-    return await chromium.launch();
+    // The day sky is drawn with WebGL, and a CI machine has no GPU.
+    return await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(

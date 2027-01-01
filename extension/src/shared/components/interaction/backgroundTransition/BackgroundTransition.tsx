@@ -1,4 +1,14 @@
-import { Component, createSignal, onCleanup, onMount } from "solid-js";
+import {
+  Component,
+  createEffect,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
+import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
+import { setLivingSkyLean } from "@src/shared/sky/livingSky/livingSkyEngine";
+import { SKY_SETTLE_MS } from "@src/shared/components/interaction/grounding/grounding.const";
 import Stars from "./Stars";
 
 type DragProgressEventDetail = {
@@ -43,6 +53,15 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     const downward = Math.max(0, getProgress());
     return downward * downward;
   };
+
+  // By day the lit sky leans toward the drag itself (livingSkyEngine.ts), and the flat
+  // washes below only stand in where it can't be drawn. A pinned night sky has
+  // no day to light.
+  const hasLivingSky = () => props.starsVariant !== "night";
+  createEffect(() => {
+    if (hasLivingSky()) setLivingSkyLean(getProgress());
+  });
+  onCleanup(() => setLivingSkyLean(0));
 
   // const dragThreshold = props.dragThreshold || 0.3; // Default 30% threshold
 
@@ -97,7 +116,9 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     // rather than warming to night - otherwise that warmed sky (stars and all)
     // flashes when the offer fades out on close. Background-only: unlike the
     // dragProgress reset, it must not touch the interaction content's opacity.
-    const handleResetBackground = () => animateToDefault();
+    // The evening it gathered in leaves unhurried, on the stay screen's beat.
+    const handleResetBackground = () =>
+      animateToDefault(getProgress() > 0 ? SKY_SETTLE_MS : undefined);
 
     const eventTarget = props.shadowRoot ?? window;
 
@@ -143,14 +164,14 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     setIsAnimating(false);
   };
 
-  const animateToDefault = () => {
+  // 600ms matches the sun's own snap-back.
+  const animateToDefault = (duration = 600) => {
     // Take over any in-flight animation (e.g. a completion still easing toward
     // night) so the two rAF loops don't fight over progress.
     if (animationFrame) cancelAnimationFrame(animationFrame);
     setIsAnimating(true);
     // Stars fade out on their own as progress eases back to 0 (getStarsIntensity).
     const startProgress = getProgress();
-    const duration = 600; // Match sun snap-back duration
     const startTime = Date.now();
 
     const animate = () => {
@@ -218,9 +239,14 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
           animating: getIsAnimating(),
           "sun-gradient-attached": getIsSunGradientAttached(),
         }}
-      />
+      >
+        <Show when={hasLivingSky()}>
+          <LivingSky />
+        </Show>
+      </div>
       <div
         class="background-transition background-overlay background-blue"
+        classList={{ "has-living-sky": hasLivingSky() }}
         style={{
           opacity: Math.max(0, -getProgress() * 0.8),
         }}
@@ -229,6 +255,7 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
         class="background-transition background-overlay background-sunset"
         classList={{
           "sun-gradient-attached": getIsSunGradientAttached(),
+          "has-living-sky": hasLivingSky(),
         }}
         style={{
           opacity: Math.max(0, getProgress() * 0.8),

@@ -113,7 +113,7 @@
       // dim enough not to become something to study.
       margin-top: 0.85em;
       max-width: 30ch;
-      opacity: 0.7;
+      opacity: var(--quiet-text-opacity);
       font-size: 0.8em;
       line-height: 1.4;
     }

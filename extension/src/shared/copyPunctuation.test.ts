@@ -11,6 +11,8 @@ import ts from "typescript";
 
 const SRC_DIR = resolve(__dirname, "..");
 const NOT_SHIPPED = /\.test\.|__tests__|test-utils|styleguide|\.d\.ts$/;
+// GLSL source: its minus signs aren't dashes, and nobody reads it on screen.
+const SHADER = /Shader\.ts$/;
 
 const TYPEWRITER = [
   { what: "straight apostrophe (use ’)", pattern: /[A-Za-z]'[a-z]/ },
@@ -22,7 +24,11 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return sourceFiles(path);
-    return /\.tsx?$/.test(entry.name) && !NOT_SHIPPED.test(path) ? [path] : [];
+    return /\.tsx?$/.test(entry.name) &&
+      !NOT_SHIPPED.test(path) &&
+      !SHADER.test(path)
+      ? [path]
+      : [];
   });
 
 // Log lines, thrown errors, imports and SVG markup are code, not copy.

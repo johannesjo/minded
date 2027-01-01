@@ -57,6 +57,7 @@ import { SettingsAndroidRoute } from "@src/android/components/settingsAndroid/Se
 import { SettingsAppsAndroidRoute } from "@src/android/components/settingsAndroid/SettingsAppsAndroidRoute";
 import { SettingsWebRoute } from "@src/pages/newtab/components/settingsWebRoute/SettingsWebRoute";
 // @ts-ignore
+import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import styles from "./RouteCmp.module.scss";
 import DailyQuestions from "@src/shared/components/dailyQuestions/DailyQuestions";
 import Styleguide from "@src/shared/components/styleguide/Styleguide";
@@ -523,6 +524,7 @@ const MainWrapper = (props: RouteSectionProps) => {
 const RoutesCmp = (props: { children?: JSX.Element }) => {
   return (
     <div id="minded-6622-coloured-wrapper" class={styles.mainWrapper}>
+      <LivingSky />
       {props.children}
 
       <HashRouter root={MainWrapper}>

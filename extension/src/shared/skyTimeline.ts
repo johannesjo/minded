@@ -36,8 +36,15 @@ export type SkyColors = [string, string, string, string];
  * (the day's stars - see --day-veil in _variables.scss), and a gently deeper
  * zenith dome up top. These are the per-hour tints of the two gradient layers;
  * their fixed alphas and ellipse geometry live in _variables.scss.
+ *
+ * `horizonGlow` is also the light on the living sky's clouds, and `cloudShade`
+ * the side of them the sun doesn't reach (sky/livingSky).
  */
-export type SkyAccents = { zenith: string; horizonGlow: string };
+export type SkyAccents = {
+  zenith: string;
+  horizonGlow: string;
+  cloudShade: string;
+};
 
 // The fixed-clock day/night boundary: the fallback when the time zone gives no
 // location (sky/solarSky.ts clockSkyMoment), the `?skyHour=` preview pin, and
@@ -89,32 +96,52 @@ export const AMBIENT_SKY_KEYFRAMES: ReadonlyArray<{
   {
     hour: 6,
     label: "dawn",
-    colors: ["#c9d3ea", "#dde5e4", "#f3e6cf", "#f5cfc3"],
-    accents: { zenith: "#a8b4d8", horizonGlow: "#f7c3a8" },
+    colors: ["#8d9fd4", "#b7bfe4", "#ecccd4", "#fcc6ac"],
+    accents: {
+      zenith: "#8d9fd4",
+      horizonGlow: "#fff0e4",
+      cloudShade: "#b39fcb",
+    },
   },
   {
     hour: 9,
     label: "morning",
-    colors: ["#cfe4f5", "#d8ecd6", "#f5efc8", "#f6dcd2"],
-    accents: { zenith: "#b0d0ec", horizonGlow: "#fff0cd" },
+    colors: ["#82b5ec", "#aed0f4", "#dbe2f0", "#fbdccb"],
+    accents: {
+      zenith: "#82b5ec",
+      horizonGlow: "#fffaf2",
+      cloudShade: "#a3bfe0",
+    },
   },
   {
     hour: 13,
     label: "midday",
-    colors: ["#c5e0f7", "#d6eee3", "#eff2d6", "#f6e8d6"],
-    accents: { zenith: "#a6cbef", horizonGlow: "#fffbee" },
+    colors: ["#72b0ec", "#98c8f4", "#bfdcf7", "#d9e7f6"],
+    accents: {
+      zenith: "#72b0ec",
+      horizonGlow: "#ffffff",
+      cloudShade: "#93bae2",
+    },
   },
   {
     hour: 16.5,
     label: "afternoon",
-    colors: ["#cfdff0", "#dfead8", "#f6ecc8", "#f7d9c9"],
-    accents: { zenith: "#b0c6e2", horizonGlow: "#ffe6b8" },
+    colors: ["#82ade4", "#b6c8ec", "#eed5da", "#fdcaa2"],
+    accents: {
+      zenith: "#82ade4",
+      horizonGlow: "#fff4e2",
+      cloudShade: "#aeb0d2",
+    },
   },
   {
     hour: 19,
     label: "dusk",
-    colors: ["#c0c8e6", "#e0d2d6", "#f6dcb8", "#f1c0ab"],
-    accents: { zenith: "#98a5cd", horizonGlow: "#f6bd96" },
+    colors: ["#7a88c8", "#b7a6d6", "#eeb0b2", "#fdb480"],
+    accents: {
+      zenith: "#7a88c8",
+      horizonGlow: "#ffe2c4",
+      cloudShade: "#927ab0",
+    },
   },
 ];
 
@@ -182,11 +209,12 @@ export const ambientSkyColorsAt = (hour: number): SkyColors =>
 
 /** The layered day sky's accent tints at a fractional local hour. */
 export const ambientSkyAccentsAt = (hour: number): SkyAccents => {
-  const [zenith, horizonGlow] = ambientKeyframeLerp(hour, (kf) => [
+  const [zenith, horizonGlow, cloudShade] = ambientKeyframeLerp(hour, (kf) => [
     kf.accents.zenith,
     kf.accents.horizonGlow,
+    kf.accents.cloudShade,
   ]);
-  return { zenith, horizonGlow };
+  return { zenith, horizonGlow, cloudShade };
 };
 
 /**
@@ -200,7 +228,7 @@ export const hexToRgbChannels = (hex: string): string => {
 };
 
 /** 0 before the dusk blend starts, 1 at the night boundary. */
-const duskBlendT = (hour: number): number =>
+export const duskBlendAt = (hour: number): number =>
   clamp(
     (hour - DUSK_BLEND_START_HOUR) / (NIGHT_START_HOUR - DUSK_BLEND_START_HOUR),
     0,
@@ -209,11 +237,11 @@ const duskBlendT = (hour: number): number =>
 
 /** Drag-down target colors: classic sunset by day, deepening toward night. */
 export const duskTargetColorsAt = (hour: number): SkyColors =>
-  lerpColors(CLASSIC_SUNSET, DEEP_DUSK, duskBlendT(hour));
+  lerpColors(CLASSIC_SUNSET, DEEP_DUSK, duskBlendAt(hour));
 
 /** Drag-up target colors: classic zenith blue by day, dimming toward evening. */
 export const zenithTargetColorsAt = (hour: number): [string, string] =>
-  lerpColors(CLASSIC_ZENITH, EVENING_ZENITH, duskBlendT(hour));
+  lerpColors(CLASSIC_ZENITH, EVENING_ZENITH, duskBlendAt(hour));
 
 /**
  * Every sky gradient's interpolation slot: `in oklab` where the engine supports
@@ -223,12 +251,12 @@ export const zenithTargetColorsAt = (hour: number): [string, string] =>
  */
 export const SKY_INTERPOLATION = "var(--sky-interpolation,)";
 
-// Where the four anchor colors sit (the first is held from the top to 18%).
-const AMBIENT_ANCHORS = [0, 18, 36, 54, 100];
+// Where the four anchor colors sit (the first is held from the top to 4%).
+const AMBIENT_ANCHORS = [0, 4, 34, 62, 100];
 // Where the eased sky is sampled, and the half-width (in % of the height) of
 // the window each sample averages over. gen_loading_sky.py bakes the native
 // skies with the same three numbers (pinned by skyTimelineScssSync.test.ts).
-const EASED_STOPS = [4, 10, 16, 22, 28, 34, 40, 46, 52, 58, 64, 68];
+const EASED_STOPS = [6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 76];
 const EASE_WINDOW = 14;
 const EASE_TAPS = 6;
 
@@ -341,14 +369,14 @@ export const daySkyAt = (
   if (!blend || blend.weight <= 0) return a;
   const b = daySkyAtHour(blend.hour);
   const t = clamp(blend.weight, 0, 1);
-  const [zenith, horizonGlow] = lerpColors(
-    [a.accents.zenith, a.accents.horizonGlow],
-    [b.accents.zenith, b.accents.horizonGlow],
+  const [zenith, horizonGlow, cloudShade] = lerpColors(
+    [a.accents.zenith, a.accents.horizonGlow, a.accents.cloudShade],
+    [b.accents.zenith, b.accents.horizonGlow, b.accents.cloudShade],
     t,
   );
   return {
     colors: lerpColors(a.colors, b.colors, t),
-    accents: { zenith, horizonGlow },
+    accents: { zenith, horizonGlow, cloudShade },
     dusk: lerpColors(a.dusk, b.dusk, t),
     zenith: lerpColors(a.zenith, b.zenith, t),
   };

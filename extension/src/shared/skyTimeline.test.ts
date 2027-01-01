@@ -22,10 +22,10 @@ describe("skyTimeline", () => {
       // These are the --day-sky-base anchors in _variables.scss. If this
       // fails, either the tokens or the keyframe changed without the other.
       expect(ambientSkyColorsAt(9)).toEqual([
-        "#cfe4f5",
-        "#d8ecd6",
-        "#f5efc8",
-        "#f6dcd2",
+        "#82b5ec",
+        "#aed0f4",
+        "#dbe2f0",
+        "#fbdccb",
       ]);
     });
 
@@ -36,8 +36,8 @@ describe("skyTimeline", () => {
     });
 
     it("interpolates halfway between adjacent keyframes", () => {
-      // dawn c1 #c9d3ea → morning c1 #cfe4f5, midpoint at 7:30
-      expect(ambientSkyColorsAt(7.5)[0]).toBe("#ccdcf0");
+      // dawn c1 #8d9fd4 → morning c1 #82b5ec, midpoint at 7:30
+      expect(ambientSkyColorsAt(7.5)[0]).toBe("#88aae0");
     });
 
     it("clamps hours outside the light window to its edges", () => {
@@ -54,8 +54,8 @@ describe("skyTimeline", () => {
       // _variables.scss. If this fails, either the tokens or the keyframe
       // changed without the other.
       const morning = ambientSkyAccentsAt(9);
-      expect(hexToRgbChannels(morning.zenith)).toBe("176, 208, 236");
-      expect(hexToRgbChannels(morning.horizonGlow)).toBe("255, 240, 205");
+      expect(hexToRgbChannels(morning.zenith)).toBe("130, 181, 236");
+      expect(hexToRgbChannels(morning.horizonGlow)).toBe("255, 250, 242");
     });
 
     it("returns exact accents at every keyframe hour and clamps outside", () => {
@@ -69,8 +69,8 @@ describe("skyTimeline", () => {
     });
 
     it("interpolates between keyframes like the base colors do", () => {
-      // dawn zenith #a8b4d8 → morning zenith #b0d0ec, midpoint at 7:30
-      expect(ambientSkyAccentsAt(7.5).zenith).toBe("#acc2e2");
+      // dawn zenith #8d9fd4 → morning zenith #82b5ec, midpoint at 7:30
+      expect(ambientSkyAccentsAt(7.5).zenith).toBe("#88aae0");
     });
   });
 
@@ -113,14 +113,13 @@ describe("skyTimeline", () => {
 
     it("holds both ends of the ambient sky on their anchor colors", () => {
       const stops = ambientSkyStops([
-        "#cfe4f5",
-        "#d8ecd6",
-        "#f5efc8",
-        "#f6dcd2",
+        "#82b5ec",
+        "#aed0f4",
+        "#dbe2f0",
+        "#fbdccb",
       ]);
-      expect(stops[0]).toEqual(["#cfe4f5", 0]);
-      expect(stops[1]).toEqual(["#cfe4f5", 4]);
-      expect(stops[stops.length - 1]).toEqual(["#f6dcd2", 100]);
+      expect(stops[0]).toEqual(["#82b5ec", 0]);
+      expect(stops[stops.length - 1]).toEqual(["#fbdccb", 100]);
     });
 
     it("turns the ambient sky gently - no stop reads as a line", () => {
@@ -162,6 +161,7 @@ describe("skyTimeline", () => {
       const bg = ambientSkyLayeredBackground(RAMP, {
         zenith: "#b0d0ec",
         horizonGlow: "#fff0cd",
+        cloudShade: "#a3bfe0",
       });
       expect(bg).toBe(
         [
