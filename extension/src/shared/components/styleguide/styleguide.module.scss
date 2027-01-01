@@ -334,6 +334,8 @@
   border-radius: var(--border-radius);
   background: var(--dashboard-card-bg);
   position: relative;
+  // Keeps a screen's corner arrow in its own frame.
+  contain: layout;
 }
 
 // Full-screen stage for the persistent-sun morph harness. The real

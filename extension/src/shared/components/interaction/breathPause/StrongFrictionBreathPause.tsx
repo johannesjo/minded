@@ -7,7 +7,7 @@ import {
 import { useBreathClock } from "@src/shared/components/interaction/useBreathClock";
 import { getBreathStartedAt } from "@src/shared/components/interaction/sun/sunStore";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
-import Btn from "@src/shared/components/ui/Btn";
+import { BackArrow } from "@src/shared/components/interaction/BackArrow";
 
 interface StrongFrictionBreathPauseProps {
   seconds: number;
@@ -73,9 +73,7 @@ export const StrongFrictionBreathPause: Component<
         <div class="txtSmaller">{getCount()}</div>
       </div>
 
-      <Btn plain onClick={() => props.onCancel()}>
-        cancel
-      </Btn>
+      <BackArrow onClick={props.onCancel} />
     </div>
   );
 };

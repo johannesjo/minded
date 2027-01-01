@@ -222,6 +222,8 @@ Path aliases change based on build mode to load platform-specific code.
   open air above the sun; a mode brings its words and no heights or gaps of its
   own. Build from `txtBig interaction-heading` (the prompt), `interaction-sub`
   (one quieter line beneath it) and `interaction-choices` (several answers).
+- What follows a pause (the time choice, `PostSunChoice`) keeps the same air, so
+  the sun just tapped stays put. The way back is always `<BackArrow>`, bottom left.
 
 **Typography - serif is the voice we speak in, sans is chrome:**
 - Two typefaces, one rule: **Inter (sans)** is the app's chrome - buttons,

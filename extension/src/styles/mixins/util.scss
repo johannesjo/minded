@@ -27,6 +27,22 @@
   }
 }
 
+// Every pause gives its words the same open air, so the sun below waits in the
+// same place each time - whatever the pause asks, and while its own screens
+// change. Only words that need more room than this push it down. Where the
+// window is low (a keyboard is up) it is the air that gives.
+@mixin pauseAir() {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(320px, 38vh);
+  padding-bottom: min(var(--space-2xl), 5vh);
+
+  @media (max-height: $bpLow) {
+    padding-bottom: var(--space-xs);
+  }
+}
+
 // The rating's "level" mark: a small round dot. Unfilled it is a hairline
 // ring, filled a solid dot, so the level reads by *form* and not only by two
 // neighbouring greys - on the pastel day sky a faint filled disc sat as a grey

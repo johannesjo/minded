@@ -51,6 +51,16 @@ export const getAlternativeOpenTarget = (
 };
 
 /**
+ * A name is something to try ("Try Kindle instead?"). An activity or a line of
+ * the user's own may already be a sentence ("Step outside for a minute"), so it
+ * is asked as it stands.
+ */
+export const getAlternativeQuestion = ({ kind, label }: Alternative): string =>
+  kind === "website" || kind === "app"
+    ? `Try ${label} instead?`
+    : `${label.charAt(0).toUpperCase()}${label.slice(1)} instead?`;
+
+/**
  * The primary button answers the heading's question: "Open X" for something
  * we'll try to open, a plain "Yes" for something only the user can go do.
  */

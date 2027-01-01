@@ -125,10 +125,8 @@ export const sunSurfSettle = (): SunSettle => ({
 });
 
 /**
- * Time choices: the question + options ride at the top of the screen and
- * the sun settles into the open space beneath them (see the `.has-resting-sun`
- * layout). A smaller, calmer disc that reads as a steady companion below the
- * choices rather than a banner above them.
+ * Time choices: the sun stays where the pause had it, beneath the words, and
+ * only steps back a little - the choice is the user's now.
  *
  * This static target is only the fallback used until the choices block is
  * measured; the live flow replaces it with `sunRestingSettle` anchored just
@@ -137,7 +135,7 @@ export const sunSurfSettle = (): SunSettle => ({
  */
 export const SUN_REST_SETTLE: SunSettle = {
   anchorYRatio: 0.74, // sits below the question + options
-  scale: 0.5,
+  scale: 0.75,
   breathe: false,
 };
 

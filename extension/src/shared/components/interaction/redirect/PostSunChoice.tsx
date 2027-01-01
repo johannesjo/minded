@@ -18,6 +18,7 @@ import {
   ALTERNATIVE_ACCEPT_BEAT_MS,
   ALTERNATIVE_SCREEN_FADE_MS,
   getAlternativeAcceptLabel,
+  getAlternativeQuestion,
 } from "@src/shared/components/interaction/alternatives/alternativeRedirect";
 import { getAlternativeCandidate } from "@src/shared/components/interaction/alternatives/getAlternativeCandidate";
 import { getAlternativesForTarget } from "@src/shared/components/interaction/alternatives/getAlternatives";
@@ -40,6 +41,7 @@ import {
   VOICE_REVEAL,
   voiceFollowStyle,
 } from "@src/shared/components/interaction/voiceReveal/voiceRevealTiming";
+import { BackArrow } from "@src/shared/components/interaction/BackArrow";
 import Btn from "@src/shared/components/ui/Btn";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
 import { createScreenFade } from "@src/util/screenFade";
@@ -184,7 +186,7 @@ export const PostSunChoice: Component<{
 
   const leadQuestion =
     redirect.lead === "alternative"
-      ? `Try ${redirect.alternative.label} instead?`
+      ? getAlternativeQuestion(redirect.alternative)
       : LEAVE_QUESTION;
 
   return (
@@ -222,42 +224,48 @@ export const PostSunChoice: Component<{
               class="time-selection-container"
               classList={{ "is-arming": !props.isArmed }}
             >
-              <VoiceReveal
-                class="txtBig"
-                text={leadQuestion}
-                lead={VOICE_REVEAL.SUN_GLIDE_LEAD_MS}
-              />
-              <div class="post-sun-choice-actions voice-follow">
-                <Btn
-                  disabled={!props.isArmed}
-                  onClick={
-                    redirect.lead === "alternative" ? acceptAlternative : leave
-                  }
-                >
-                  {redirect.lead === "alternative"
-                    ? getAlternativeAcceptLabel(
-                        redirect.alternative,
-                        redirect.target,
-                      )
-                    : LEAVE_LABEL}
-                </Btn>
-                <Btn plain disabled={!props.isArmed} onClick={stay}>
-                  {STAY_LABEL}
-                </Btn>
+              <div class="time-selection-words">
+                <VoiceReveal
+                  class="txtBig interaction-heading"
+                  text={leadQuestion}
+                  lead={VOICE_REVEAL.SUN_GLIDE_LEAD_MS}
+                />
+                <div class="interaction-choices voice-follow">
+                  <Btn
+                    plain
+                    disabled={!props.isArmed}
+                    onClick={
+                      redirect.lead === "alternative"
+                        ? acceptAlternative
+                        : leave
+                    }
+                  >
+                    {redirect.lead === "alternative"
+                      ? getAlternativeAcceptLabel(
+                          redirect.alternative,
+                          redirect.target,
+                        )
+                      : LEAVE_LABEL}
+                  </Btn>
+                  <Btn plain disabled={!props.isArmed} onClick={stay}>
+                    {STAY_LABEL}
+                  </Btn>
+                </div>
               </div>
               <div class="resting-sun-spacer" aria-hidden="true" />
             </div>
-            <div class="time-selection-cancel voice-follow">
-              <Btn soft onClick={props.onCancel}>
-                cancel
-              </Btn>
-            </div>
+            <BackArrow class="voice-follow" onClick={props.onCancel} />
           </div>
         </Match>
         <Match when={getScreen() === "beat"}>
           <div class="time-selection-wrapper">
             <div class="time-selection-container">
-              <VoiceReveal class="txtBig" text={getBeat()} />
+              <div class="time-selection-words">
+                <VoiceReveal
+                  class="txtBig interaction-heading"
+                  text={getBeat()}
+                />
+              </div>
               <div class="resting-sun-spacer" aria-hidden="true" />
             </div>
           </div>

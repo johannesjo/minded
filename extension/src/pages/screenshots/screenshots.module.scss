@@ -18,6 +18,12 @@
   width: 100%;
 }
 
+.restingSun {
+  left: 50%;
+  position: fixed;
+  translate: -50% -50%;
+}
+
 .draggableSunShot {
   align-items: center;
   display: flex;

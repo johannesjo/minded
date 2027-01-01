@@ -1,6 +1,10 @@
 $bpMobile: 650px;
 $bpMobileMax: $bpMobile - 1px;
 
+// Below this height a phone has its keyboard up (or a window is as low as that):
+// what air there is goes to the words.
+$bpLow: 450px;
+
 $bpDashboardMoreThan1Col: 375px;
 // Below this phones keep a single roomy dashboard column; two cramped columns
 // read busier (and less calm) than one with breathing room.

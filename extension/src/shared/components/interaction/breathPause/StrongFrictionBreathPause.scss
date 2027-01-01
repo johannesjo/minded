@@ -6,6 +6,9 @@
   align-items: center;
   justify-content: center;
   gap: 28px;
+  // The sun breathes a little above the middle (sunBreatheSettle); this keeps
+  // the words close beneath it.
+  padding-bottom: 72px;
   text-align: center;
   color: var(--c-fg-full-emphasis);
   pointer-events: auto;

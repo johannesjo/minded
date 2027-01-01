@@ -16,15 +16,21 @@ describe("interaction visual polish", () => {
   // Each pause once had its own gaps, and the sun stood somewhere else in every
   // one of them.
   it("keeps the sun in one place by giving every pause the same air", () => {
-    const shared = readSource(
-      "src/shared/components/interaction/InteractionCommon.scss",
-    );
-    expect(
-      ruleBody(shared, "\n.interaction-content:not(.sun-instructions-overlay)"),
-    ).toMatch(/min-height:\s*min\(320px, 38vh\)/);
-
     const mode = (path: string): string =>
       readSource(`src/shared/components/interaction/${path}`);
+    expect(
+      ruleBody(readSource("src/styles/mixins/util.scss"), "@mixin pauseAir()"),
+    ).toMatch(/min-height:\s*min\(320px, 38vh\)/);
+    // The pause itself, and the choice that follows it.
+    for (const [sheet, words] of [
+      [
+        "InteractionCommon.scss",
+        "\n.interaction-content:not(.sun-instructions-overlay)",
+      ],
+      ["timeSelection/TimeSelection.scss", "\n.time-selection-words"],
+    ]) {
+      expect(ruleBody(mode(sheet), words)).toContain("@include pauseAir;");
+    }
     for (const own of [
       "urgeSurfing/UrgeSurfing.scss",
       "bell/Bell.scss",
@@ -44,6 +50,8 @@ describe("interaction visual polish", () => {
       "skipCheckIn/SkipCheckInInteraction.tsx",
       "alternatives/ShowAlternative.tsx",
       "alternatives/SetAlternative.tsx",
+      "timeSelection/TimeSelection.tsx",
+      "redirect/PostSunChoice.tsx",
       "appUsageOrBrowsingBehavior/AppUsageOrBrowsingBehavior.tsx",
     ]) {
       expect(mode(prompt)).toContain("txtBig interaction-heading");

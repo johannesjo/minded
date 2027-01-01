@@ -1,6 +1,7 @@
 import { Component, For, Show } from "solid-js";
 import { LEAVE_LABEL } from "@src/shared/components/interaction/redirect/postSunRedirect";
 import { getTimeOptions } from "@src/shared/components/interaction/timeSelection/timeSelectionOptions";
+import { BackArrow } from "@src/shared/components/interaction/BackArrow";
 import Btn from "@src/shared/components/ui/Btn";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
 import {
@@ -41,59 +42,56 @@ export const TimeSelection: Component<TimeSelectionProps> = (props) => {
       class="time-selection-wrapper voice-follow-scope"
       // The choices always mount as the sun glides down to rest beneath them,
       // so let it land before the question is spoken. The scope is the wrapper
-      // so the cancel follows the sentence too.
+      // so the way back follows the sentence too.
       style={voiceFollowStyle(TIME_QUESTION, VOICE_REVEAL.SUN_GLIDE_LEAD_MS)}
     >
       <div
         class="time-selection-container"
         classList={{ "is-arming": !props.isArmed }}
       >
-        <VoiceReveal
-          class="txtBig"
-          text={TIME_QUESTION}
-          lead={VOICE_REVEAL.SUN_GLIDE_LEAD_MS}
-        />
+        <div class="time-selection-words">
+          <VoiceReveal
+            class="txtBig interaction-heading"
+            text={TIME_QUESTION}
+            lead={VOICE_REVEAL.SUN_GLIDE_LEAD_MS}
+          />
 
-        <div class="time-options-grid voice-follow">
-          <For each={options}>
-            {(option) => (
-              <Btn
-                plain
-                class="time-option"
-                disabled={!props.isArmed}
-                onClick={() => handleSelect(option.value)}
-              >
-                {option.label}
-              </Btn>
+          <div class="time-options-grid voice-follow">
+            <For each={options}>
+              {(option) => (
+                <Btn
+                  plain
+                  class="time-option"
+                  disabled={!props.isArmed}
+                  onClick={() => handleSelect(option.value)}
+                >
+                  {option.label}
+                </Btn>
+              )}
+            </For>
+          </div>
+
+          <Show when={props.onLeave}>
+            {(onLeave) => (
+              <div class="time-selection-leave voice-follow">
+                <Btn
+                  plain
+                  disabled={!props.isArmed}
+                  onClick={() => props.isArmed && onLeave()()}
+                >
+                  {LEAVE_LABEL}
+                </Btn>
+              </div>
             )}
-          </For>
+          </Show>
         </div>
 
-        <Show when={props.onLeave}>
-          {(onLeave) => (
-            <div class="time-selection-leave voice-follow">
-              <Btn
-                plain
-                disabled={!props.isArmed}
-                onClick={() => props.isArmed && onLeave()()}
-              >
-                {LEAVE_LABEL}
-              </Btn>
-            </div>
-          )}
-        </Show>
-
-        {/* Reserves the resting sun's footprint beneath the options so the disc
-            sits inside the centred choices group (see measureRestingSunAnchor).
-            Collapsed to 0 height outside the intervention overlay. */}
+        {/* The sun's own place on a pause, held free so it can stay there
+            (see measureRestingSunAnchor). */}
         <div class="resting-sun-spacer" aria-hidden="true" />
       </div>
 
-      <div class="time-selection-cancel voice-follow">
-        <Btn soft onClick={props.onCancel}>
-          cancel
-        </Btn>
-      </div>
+      <BackArrow class="voice-follow" onClick={props.onCancel} />
     </div>
   );
 };

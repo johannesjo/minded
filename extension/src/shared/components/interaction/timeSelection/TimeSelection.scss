@@ -2,41 +2,44 @@
 
 .time-selection-wrapper {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   height: 100%;
   width: 100%;
-  padding: 48px 0;
 }
 
 .time-selection-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   width: 100%;
-  max-width: 420px;
-  padding: 32px;
+  padding: var(--space-xl) var(--space-md);
   text-align: center;
-  flex: 1;
 
   // Block option clicks if a caller deliberately renders the selector before
-  // it is armed. Cancel stays outside this container so it remains tappable.
+  // it is armed. The way back stays outside this container, so it remains
+  // tappable.
   &.is-arming {
     pointer-events: none;
   }
+}
 
-  .txtBig {
-    margin-bottom: 24px;
+.time-selection-words {
+  @include pauseAir;
+
+  .interaction-heading {
+    padding-bottom: var(--space-lg);
   }
 
   .time-options-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-md);
+    gap: var(--space-sm);
     width: 100%;
     max-width: 320px;
+    margin-inline: auto;
+
+    // Low windows are wide ones: two short rows instead of three.
+    @media (max-height: $bpLow) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .time-option {
@@ -47,18 +50,6 @@
   // Leaving sits just under the durations: one more choice in the same quiet
   // style, set slightly apart so it never reads as another length of time.
   .time-selection-leave {
-    margin-top: var(--space-md);
+    margin-top: var(--space-sm);
   }
-
-  @include onSmallScreens() {
-    padding-inline: 0;
-
-    .time-options-grid {
-      gap: var(--space-sm);
-    }
-  }
-}
-
-.time-selection-cancel {
-  pointer-events: all;
 }

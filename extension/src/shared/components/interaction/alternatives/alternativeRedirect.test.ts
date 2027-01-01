@@ -3,6 +3,7 @@ import {
   type AlternativeOpenCapabilities,
   getAlternativeAcceptLabel,
   getAlternativeOpenTarget,
+  getAlternativeQuestion,
 } from "@src/shared/components/interaction/alternatives/alternativeRedirect";
 import { getAlternativesForTarget } from "@src/shared/components/interaction/alternatives/getAlternatives";
 import { DEFAULT_SYNC_DATA } from "@src/dataInterface/syncData.const";
@@ -111,5 +112,22 @@ describe("getAlternativeAcceptLabel", () => {
       ),
     ).toBe("Open wikipedia.org");
     expect(getAlternativeAcceptLabel(alt({}), undefined)).toBe("Yes");
+  });
+});
+
+describe("getAlternativeQuestion", () => {
+  it("offers a name as something to try", () => {
+    expect(getAlternativeQuestion(alt({ kind: "app", label: "Kindle" }))).toBe(
+      "Try Kindle instead?",
+    );
+  });
+
+  it("asks an activity or the user's own line as it stands", () => {
+    expect(
+      getAlternativeQuestion(alt({ kind: "activity", label: "a short walk" })),
+    ).toBe("A short walk instead?");
+    expect(
+      getAlternativeQuestion(alt({ kind: "custom", label: "Call Mum" })),
+    ).toBe("Call Mum instead?");
   });
 });

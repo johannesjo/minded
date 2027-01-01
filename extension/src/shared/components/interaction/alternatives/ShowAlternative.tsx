@@ -21,6 +21,7 @@ import {
   ALTERNATIVE_SCREEN_FADE_MS,
   getAlternativeAcceptLabel,
   getAlternativeOpenTarget,
+  getAlternativeQuestion,
 } from "@src/shared/components/interaction/alternatives/alternativeRedirect";
 import {
   getAlternativeOpenCapabilities,
@@ -168,7 +169,7 @@ export const ShowAlternativeInteraction: (props: {
               }
             >
               <div class="txtBig interaction-heading">
-                Try <strong>{alternative().label}</strong> instead?
+                {getAlternativeQuestion(alternative())}
               </div>
               <div class="interaction-choices">
                 <Btn plain onClick={onAccept}>

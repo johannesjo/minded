@@ -32,12 +32,20 @@
 // line will stand, and the two simply cross-fade; so do the choices, where a
 // question offers some.
 .question-body {
+  --field-gap: var(--space-xl);
+
   position: relative;
   display: grid;
   align-items: start;
   box-sizing: border-box;
-  min-height: calc(var(--space-xl) + 4.5 * var(--fz-l) + var(--space-lg));
-  padding-top: var(--space-xl);
+  min-height: calc(var(--field-gap) + 4.5 * var(--fz-l) + var(--space-lg));
+  padding-top: var(--field-gap);
+
+  // A keyboard is up: no room to hold free, all of it is for the words.
+  @media (max-height: $bpLow) {
+    --field-gap: var(--space-md);
+    min-height: 0;
+  }
 
   > * {
     grid-area: 1 / 1;
@@ -59,7 +67,7 @@
   justify-content: center;
   align-items: flex-start;
   // drop the pen where the first line of typed text would be
-  padding-top: calc(var(--space-xl) + var(--space-sm));
+  padding-top: calc(var(--field-gap) + var(--space-sm));
   cursor: pointer;
   opacity: 0;
   // Fade softly in once, after the prompt's last word (--voice-follow-delay on

@@ -79,7 +79,7 @@ import {
   calculateOpacity,
 } from "@src/shared/components/interaction/useFadeAnimation";
 import Btn from "@src/shared/components/ui/Btn";
-import { Ico } from "@src/shared/components/ui/Ico";
+import { BackArrow } from "@src/shared/components/interaction/BackArrow";
 import { ACTION_ADVICES } from "@src/shared/data/actionAdvices";
 import { customQuestionsToPrompts } from "@src/shared/data/customQuestions";
 import { QuestionForPrompt } from "@src/shared/data/questions";
@@ -1902,20 +1902,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
         // sun to fly off first, so without this the opaque arrow would hover
         // over the whole flight. (A down-drag's grounding offer covers it
         // anyway.) A fade, not an unmount, so it doesn't cut out at release.
-        <div
-          class="back-button-wrapper"
-          classList={{ "is-leaving": getIsFinalAnimation() }}
-          inert={getIsFinalAnimation() ? true : undefined}
-        >
-          <Btn
-            variant="icon"
-            plain
-            onClick={() => props.onSkip()}
-            aria-label="Go back"
-          >
-            <Ico name="arrowBack" />
-          </Btn>
-        </div>
+        <BackArrow isLeaving={getIsFinalAnimation()} onClick={props.onSkip} />
       )}
     </>
   );

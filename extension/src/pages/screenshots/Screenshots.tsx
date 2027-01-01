@@ -1,4 +1,4 @@
-import { createSignal, JSX, onMount } from "solid-js";
+import { createSignal, JSX, onMount, Show } from "solid-js";
 
 import RoutesCmp from "@src/shared/RouteCmp";
 import type { SyncData, Answer } from "@src/dataInterface/syncData";
@@ -13,6 +13,10 @@ import { Question } from "@src/shared/components/interaction/Question";
 import { TimeSelection } from "@src/shared/components/interaction/timeSelection/TimeSelection";
 import InteractionCommon from "@src/shared/components/interaction/InteractionCommon";
 import Sun from "@src/shared/components/interaction/sun/Sun";
+import {
+  restingSunAnchorFromRect,
+  SUN_REST_SETTLE,
+} from "@src/shared/components/interaction/sun/sunSettle";
 import BackgroundTransition from "@src/shared/components/interaction/backgroundTransition/BackgroundTransition";
 import { PatternInsightInteraction } from "@src/shared/components/interaction/patternInsight/PatternInsightInteraction";
 import type { PatternInsight } from "@src/shared/components/interaction/patternInsight/patternInsight";
@@ -292,10 +296,6 @@ const ScreenshotQuestion = (props: { question: QuestionForPrompt }) => (
     onUpdateQuestion={() => undefined}
     onCancelCountdown={() => undefined}
   />
-);
-
-const PostSunFlowFrame = (props: { children: JSX.Element }) => (
-  <div class={styles.postSunFlowFrame}>{props.children}</div>
 );
 
 const getDragObjectName = (theme: ScreenshotTheme): "sun" | "moon" =>
@@ -801,6 +801,43 @@ const DraggableSunShot = (props: { theme: ScreenshotTheme }) => {
   );
 };
 
+// The choice with the sun in the slot it holds free for it.
+const TimeSelectionShot = (props: { theme: ScreenshotTheme }) => {
+  const [getSunY, setSunY] = createSignal<number>();
+  let frameEl: HTMLDivElement | undefined;
+  onMount(() => {
+    const slot = frameEl!.querySelector(".resting-sun-spacer")!;
+    setSunY(restingSunAnchorFromRect(slot.getBoundingClientRect()).y);
+  });
+
+  return (
+    <div ref={frameEl} class={styles.postSunFlowFrame}>
+      <TimeSelection
+        isArmed={true}
+        onCancel={() => undefined}
+        onSelectTime={() => undefined}
+      />
+      <Show when={getSunY()}>
+        <div
+          class={styles.restingSun}
+          style={{
+            top: `${getSunY()}px`,
+            scale: SUN_REST_SETTLE.scale,
+          }}
+        >
+          <Sun
+            variant={getDragObjectName(props.theme)}
+            onDragComplete={() => undefined}
+            onFlingAway={() => undefined}
+            onSkip={() => undefined}
+            tapThreshold={3}
+          />
+        </div>
+      </Show>
+    </div>
+  );
+};
+
 const Screenshots = (): JSX.Element => {
   const initialTarget = getScreenshotTarget();
   const [target, setTarget] = createSignal(initialTarget);
@@ -876,13 +913,7 @@ const Screenshots = (): JSX.Element => {
           {target() === "draggable-sun" && <DraggableSunShot theme={theme} />}
 
           {target() === "duration-selection" && (
-            <PostSunFlowFrame>
-              <TimeSelection
-                isArmed={true}
-                onCancel={() => undefined}
-                onSelectTime={() => undefined}
-              />
-            </PostSunFlowFrame>
+            <TimeSelectionShot theme={theme} />
           )}
 
           {target() === "pattern-insight" && (

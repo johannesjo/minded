@@ -1,3 +1,5 @@
+@import "./../../../styles/mixins/mixins";
+
 // NOTE: styles for initialQuestion work differently since we're using them for the content-script
 
 #minded-6622-coloured-wrapper > * {
@@ -41,16 +43,8 @@
   }
 }
 
-// Every pause gives its words the same open air, so the sun below waits in the
-// same place each time - whatever the pause asks, and while its own screens
-// change. Only words that need more room than this push it down. Where the
-// window is low (a keyboard is up) it is the air that gives.
 .interaction-content:not(.sun-instructions-overlay) {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: min(320px, 38vh);
-  padding-bottom: min(var(--space-2xl), 5vh);
+  @include pauseAir;
 }
 
 // Give every intervention type the same soft entrance the question has: the
@@ -130,6 +124,10 @@
   justify-content: center;
   pointer-events: all;
   margin-top: 40px;
+
+  @media (max-height: $bpLow) {
+    margin-top: var(--space-md);
+  }
 }
 
 // Reserves the shell sun's footprint in the content flow. The disc itself is a
@@ -147,6 +145,10 @@
   }
   @media (max-width: 599px) {
     height: 124px;
+  }
+  @media (max-height: $bpLow) {
+    height: 100px;
+    margin-top: 0;
   }
 }
 
@@ -198,74 +200,24 @@
   animation: fadeIn var(--dur-gentle) var(--ease-out);
 }
 
-// During the time choices the resting sun rests in a reserved spacer
-// beneath the options, so the whole group - question, options, and sun - centres
-// on the page as one unit (the sun is a fixed overlay measured to the spacer's
-// centre; see measureRestingSunAnchor). The spacer is gated on the overlay, not
-// the resting phase, so its height is already in place the moment the choices
-// mount - letting the sun be measured and glided straight to its slot.
-.time-selection-overlay {
-  .resting-sun-spacer {
-    height: 132px;
-    // Extra breathing room between the options and the sun resting beneath them.
-    margin-top: var(--space-lg);
-    pointer-events: none;
-  }
-
-  // Keep the cancel in the flow at the bottom of the choices column rather than
-  // pinning it as a full-width absolute band. A bottom-pinned `inset` band spans
-  // the whole width and, with its own pointer events, floats over - and silently
-  // steals taps from - the lower options whenever vertical space is tight
-  // (landscape, short browser windows, Android nav-bar insets / keyboard). In the
-  // flow the click-through resting-sun spacer always sits between the options and
-  // the cancel, so every choice stays tappable; the choices still read as centred
-  // (the flex:1 container above absorbs the slack).
-  .time-selection-cancel {
-    margin-top: auto;
-    text-align: center;
-  }
-}
-
-// On short viewports, keep the quiet one-column hierarchy and fixed tap targets;
-// only the measured sun spacer may shrink. A scrolling column would let the
-// fixed sun drift away from the slot that anchors it.
-@media (max-height: 760px) {
-  .time-selection-overlay {
-    .time-selection-wrapper {
-      // Width switches to the larger desktop tokens at 650px; pin only these
-      // compact choice screens to the mobile sizes so that boundary cannot clip.
-      --btn-height: 44px;
-      --btn-fz: 18px;
-      --fz-xl: 22px;
-      padding: max(var(--space-sm), var(--safe-area-inset-top)) 0
-        max(var(--space-sm), var(--safe-area-inset-bottom));
-    }
-
-    .time-selection-container {
-      min-height: 0;
-      padding: var(--space-md) var(--space-xl);
-
-      .txtBig {
-        margin-bottom: var(--space-sm);
-      }
-    }
-
-    .time-selection-container .time-options-grid {
-      gap: var(--space-sm);
-    }
-
-    .resting-sun-spacer {
-      flex: 0 1 132px;
-      min-height: 0;
-      margin-top: var(--space-sm);
-    }
-  }
-}
-
-// Outside the intervention overlay (e.g. the marketing screenshots) the spacer
-// adds no height - the sun only appears in the real flow.
+// What follows the pause is laid out as the pause was, so the sun the user just
+// tapped stays where it is: this holds its own place free (see
+// measureRestingSunAnchor), the size and gap of `.sun-container` above.
 .resting-sun-spacer {
-  height: 0;
+  flex: none;
+  height: 120px;
+  margin-top: 40px;
+  pointer-events: none;
+
+  @media (max-width: 1023px) {
+    height: 100px;
+  }
+  @media (max-width: 599px) {
+    height: 80px;
+  }
+  @media (max-height: $bpLow) {
+    margin-top: var(--space-md);
+  }
 }
 
 .post-sun-screen {
@@ -361,8 +313,8 @@
   // prompt (a pattern insight) ran out to ~90 characters a line - a sentence
   // you scan rather than one spoken to you. ~18em keeps it at a calm 40-odd
   // characters, balanced (displayVoice) over a few short lines; em-relative,
-  // so it tracks the size and never binds on a phone.
-  max-width: 18em;
+  // so it tracks the size. On a phone it keeps clear of the edges instead.
+  max-width: min(18em, calc(100% - var(--space-md)));
   margin-inline: auto;
 
   // A name within the sentence: set apart, never shouted.
