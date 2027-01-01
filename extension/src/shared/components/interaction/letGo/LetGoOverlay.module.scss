@@ -28,6 +28,15 @@
   }
 }
 
+// Slower than the words: eyes getting used to the dark.
+.stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  animation: letGoIn 1800ms var(--ease-out);
+}
+
 @keyframes letGoIn {
   from {
     opacity: 0;

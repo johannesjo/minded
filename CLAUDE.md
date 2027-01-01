@@ -272,7 +272,7 @@ Path aliases change based on build mode to load platform-specific code.
   faint stars gathering along its band are enough).
 - The stars stand still, and there is one field of them
   (`src/shared/sky/nightStarField.ts`): every surface shows the same stars in the
-  same places, a pulled-down moon only brings out fainter ones between them. No
+  same places, a moon pulled down or let go of only brings out fainter ones between them. No
   twinkle, no drift, no shooting stars - on a dot a pixel wide, motion reads as
   jitter. By day only the first few come out, high in the pulled-down evening,
   and they leave with it.

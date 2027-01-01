@@ -8,6 +8,8 @@ import {
 import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import { setLivingSkyLean } from "@src/shared/sky/livingSky/livingSkyEngine";
 import { SKY_SETTLE_MS } from "@src/shared/components/interaction/grounding/grounding.const";
+import { exitMsFor } from "@src/shared/components/interaction/sun/sunAnimationUtils";
+import { getSkyMomentNow } from "@src/shared/addWrapperClasses";
 import Stars from "./Stars";
 
 type DragProgressEventDetail = {
@@ -39,8 +41,11 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
   // recede the same way as the sun is pulled back up or springs home.
   const getStarsIntensity = () => {
     const downward = Math.max(0, getProgress());
-    return downward * downward;
+    return Math.max(downward * downward, getMoonGone());
   };
+  // Let go of upward, the moon takes its light along: the same stars come out.
+  // None in a blue hour that has hardly any yet, and none by day.
+  const [getMoonGone, setMoonGone] = createSignal(0);
 
   // By day the lit sky leans toward the drag itself (livingSkyEngine.ts), and the flat
   // washes below only stand in where it can't be drawn.
@@ -158,6 +163,7 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     setIsAnimating(true);
     // Stars fade out on their own as progress eases back to 0 (getStarsIntensity).
     const startProgress = getProgress();
+    const startMoonGone = getMoonGone();
     const startTime = Date.now();
 
     const animate = () => {
@@ -169,6 +175,7 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
 
       const currentProgress = startProgress * (1 - easeOut);
       setProgress(currentProgress);
+      setMoonGone(startMoonGone * (1 - easeOut));
 
       if (animProgress < 1) {
         animationFrame = requestAnimationFrame(animate);
@@ -186,12 +193,13 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     setIsAnimating(true);
     const startProgress = getProgress();
     const targetProgress = direction === "up" ? -1 : 1;
-    const duration = 3000; // Match sun completion duration
+    const duration = exitMsFor(direction);
     const startTime = Date.now();
 
-    // Stars need no explicit trigger here: a downward completion eases progress
-    // toward 1, so getStarsIntensity() fades them in (an upward one keeps them at
-    // 0). The gradual reveal already began during the drag itself.
+    // Going down, the stars need no trigger here: progress eases toward 1, and
+    // getStarsIntensity() with it. The reveal already began during the drag.
+    const { isNight, starDepth } = getSkyMomentNow();
+    const starsWithoutMoon = direction === "up" && isNight ? starDepth : 0;
 
     const animate = () => {
       const elapsed = Date.now() - startTime;
@@ -206,6 +214,7 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
       const currentProgress =
         startProgress + (targetProgress - startProgress) * easeInOut;
       setProgress(currentProgress);
+      setMoonGone(starsWithoutMoon * easeInOut);
 
       if (animProgress < 1) {
         animationFrame = requestAnimationFrame(animate);

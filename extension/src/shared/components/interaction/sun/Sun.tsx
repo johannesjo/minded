@@ -12,7 +12,9 @@ import {
   DRAG_THRESHOLD_PX,
   VELOCITY_SAMPLE_SIZE,
   HAPTIC_PROGRESS_POINTS,
+  exitMsFor,
   FLING_ANIMATION_CONFIG,
+  GENTLE_FLING_PX_S,
   COMPLETION_ANIMATION_CONFIG,
   calculateVelocity,
   updatePhysics,
@@ -49,6 +51,7 @@ import {
   sunGlowTemp,
 } from "./sunGlow";
 import { playCompletionSound } from "./sunAudio";
+import { clampMagnitude } from "./sunSpring";
 import { sunLightStyle } from "./sunLight";
 import { SunOrbitCrown } from "./SunOrbitCrown";
 import {
@@ -565,7 +568,7 @@ export const Sun: Component<SunProps> = (props) => {
 
   // Stop an in-flight terminal animation (fling / drag-complete / snap-back),
   // which drive the disc on `animationFrame`. The fling in particular runs for a
-  // full 3s (FLING_ANIMATION_CONFIG.duration), so it's almost always still going
+  // good while after the disc is gone (exitMsFor), so it's almost always still going
   // when a dashboard offer it opened is dismissed - its per-frame writes would
   // otherwise keep shoving the disc off-screen on top of the return-home fade.
   const cancelCompletionFrame = () => {
@@ -1351,11 +1354,19 @@ export const Sun: Component<SunProps> = (props) => {
         // taken over, skip the fling and let the glide bring the disc home.
         if (!hasSettleTakenOver()) {
           // The moon's "let the day go" exit must stay calm - a velocity-driven
-          // fling launches it off-screen far too fast for a wind-down. Regardless
-          // of release speed, let the moon sink on the eased completion glide
-          // (dimming as it goes) instead of flinging.
-          if (props.variant === "moon")
-            animateToCompletion(releaseAction.direction);
+          // fling launches it off-screen far too fast for a wind-down. Let it
+          // go on the eased completion glide (dimming as it goes), which takes
+          // over no more than a gentle fling's speed. So does a fling that
+          // gentle itself: it would stall short of the top on its own.
+          if (
+            props.variant === "moon" ||
+            (releaseAction.direction === "up" &&
+              discVelocity.y > -GENTLE_FLING_PX_S)
+          )
+            animateToCompletion(
+              releaseAction.direction,
+              clampMagnitude(discVelocity.y, GENTLE_FLING_PX_S),
+            );
           // Fly on at the disc's own release speed (the finger estimate
           // under-reads a flick); never slower than before.
           else
@@ -1386,7 +1397,7 @@ export const Sun: Component<SunProps> = (props) => {
 
     // Watch the live disc rect during a terminal animation and fire
     // onFlungOffscreen the frame it fully clears the viewport. The fling /
-    // completion run for a fixed 3s, but the disc leaves the screen long before
+    // completion run for a fixed time (exitMsFor), but the disc leaves the screen long before
     // that - this lets a consumer (the dashboard let-go) act on "the sun has
     // flown off" without waiting out the whole animation. Reset per gesture.
     let hasFlungOffscreen = false;
@@ -1476,7 +1487,7 @@ export const Sun: Component<SunProps> = (props) => {
 
       const animate = () => {
         const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / config.duration, 1);
+        const progress = Math.min(elapsed / easing.travelMs, 1);
         const easedProgress = easeInOut(progress);
 
         const currentY = completionYAt(
@@ -1484,7 +1495,7 @@ export const Sun: Component<SunProps> = (props) => {
           startOffset.y,
           targetY,
           handoffY,
-          config.duration,
+          easing.travelMs,
           easeInOut,
         );
         const currentOffset = { x: startOffset.x, y: currentY };
@@ -1505,7 +1516,7 @@ export const Sun: Component<SunProps> = (props) => {
 
         notifyIfFlungOffscreen();
 
-        if (progress < 1) {
+        if (elapsed < exitMsFor(direction)) {
           animationFrame = requestAnimationFrame(animate);
         } else {
           setIsAnimating(false);
@@ -1534,6 +1545,7 @@ export const Sun: Component<SunProps> = (props) => {
       }
 
       const config = FLING_ANIMATION_CONFIG;
+      const exitMs = exitMsFor(velocity.y < 0 ? "up" : "down");
       const screenDimensions = {
         width: window.innerWidth,
         height: window.innerHeight,
@@ -1577,7 +1589,7 @@ export const Sun: Component<SunProps> = (props) => {
         notifyIfFlungOffscreen();
 
         // Animation runs for fixed duration
-        const animationComplete = elapsedTime >= config.duration;
+        const animationComplete = elapsedTime >= exitMs;
 
         // Complete after fixed duration
         if (animationComplete) {

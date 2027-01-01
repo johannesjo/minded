@@ -20,7 +20,6 @@ export interface AnimationConfig {
   friction: number;
   gravity: number;
   rotationFactor: number;
-  duration: number;
 }
 
 export type SunCompletionDirection = "up" | "down";
@@ -53,21 +52,34 @@ export const HAPTIC_PROGRESS_POINTS = [1.0]; // Trigger only at 100%
 export const RUBBER_BAND_RANGE = 20;
 export const RUBBER_BAND_FACTOR = 0.7;
 
+/**
+ * An upward fling slower than this would run out of air before the top edge: it
+ * rises on the completion glide instead, which always gets there.
+ */
+export const GENTLE_FLING_PX_S = 900;
+
 export const FLING_ANIMATION_CONFIG: AnimationConfig = {
   friction: 0.98,
   gravity: 0,
   rotationFactor: 0.0005,
-  duration: 3000,
 };
 
+/**
+ * From letting go to the end of it. Down is a slow sunset; up, the disc has left
+ * the sky within about a second, and the empty sky stands for another.
+ */
+export const exitMsFor = (direction: "up" | "down"): number =>
+  direction === "up" ? 2100 : 3000;
+
 export const COMPLETION_ANIMATION_CONFIG = {
-  duration: 3000,
   easing: {
     upward: {
+      travelMs: 1700,
       targetScale: 0.3,
       targetOpacity: 1, // Keep full opacity when moving upward
     },
     downward: {
+      travelMs: exitMsFor("down"),
       targetScale: 1.15,
       targetOpacity: 0.92,
     },

@@ -18,14 +18,13 @@ export const LET_GO_FADE_MS = 600;
 /**
  * The line waits for the flung sun to fly off the top of the screen before it
  * appears - the flight *is* the release, so cutting to words mid-flight betrays
- * the gesture. But not every release clears the viewport promptly: a gentle
- * fling can stall on-screen and a slow drag-up only clears near the end of its
- * long completion. So the reveal is capped - once this long the line comes up
- * regardless, and the sun (by now high and rising) is soft-faded out rather than
- * snapped, so the hand-off stays soft. A brisk fling clears well before this and
- * reveals the moment it does (see Sun's onFlungOffscreen).
+ * the gesture. Even the slowest release clears the top within about a second
+ * (COMPLETION_ANIMATION_CONFIG), and a brisk fling well before (see Sun's
+ * onFlungOffscreen). The cap is for what neither foresees - a dropped frame rate,
+ * a very tall window: once this long the line comes up regardless, and a sun
+ * still in view is soft-faded out rather than snapped.
  */
-export const LET_GO_REVEAL_MAX_MS = 800;
+export const LET_GO_REVEAL_MAX_MS = 1400;
 
 /**
  * From the moment opening to it starting to fade: the words are spoken in for

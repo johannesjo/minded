@@ -5,6 +5,8 @@ import {
   LET_GO_LINE,
   LET_GO_REST_MS,
 } from "@src/shared/components/interaction/letGo/letGo.const";
+import Stars from "@src/shared/components/interaction/backgroundTransition/Stars";
+import { getSkyMomentNow } from "@src/shared/addWrapperClasses";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
 
 interface LetGoOverlayProps {
@@ -19,10 +21,12 @@ interface LetGoOverlayProps {
  * makes an offer (GroundingOverlay); this one asks nothing: a line, then it
  * leaves on its own. A touch lets it go sooner. It sits on the standard
  * (transparent) interaction background; the just-flung shell sun is hidden
- * (sunStore) while it stands and returns home on close.
+ * (sunStore) while it stands and returns home on close. At night the sky has lost
+ * its moon for that moment, and the fainter stars come out.
  */
 export const LetGoOverlay: Component<LetGoOverlayProps> = (props) => {
   const [getIsClosing, setIsClosing] = createSignal(false);
+  const { isNight, starDepth } = getSkyMomentNow();
 
   let closeTimeout: number | undefined;
   let focusFrame: number | undefined;
@@ -60,6 +64,11 @@ export const LetGoOverlay: Component<LetGoOverlayProps> = (props) => {
       }}
       style={{ "--let-go-fade-ms": `${LET_GO_FADE_MS}ms` }}
     >
+      {isNight && (
+        <div class={styles.stars}>
+          <Stars intensity={starDepth} variant="night" />
+        </div>
+      )}
       <div class="txtBig interaction-static-text">
         <VoiceReveal text={LET_GO_LINE} />
       </div>

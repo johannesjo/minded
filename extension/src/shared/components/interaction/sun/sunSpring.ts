@@ -69,7 +69,7 @@ export function isSpringAtRest(state: SpringAxis): boolean {
   );
 }
 
-const clampMagnitude = (v: number, max: number): number =>
+export const clampMagnitude = (v: number, max: number): number =>
   Math.max(-max, Math.min(max, v));
 
 /** Speed with which `v` heads toward the rest from displacement `x` (≤0 = away). */
