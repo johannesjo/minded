@@ -97,6 +97,10 @@
     --minded-sun-face-edge: #fff5dc;
   }
 
+  &.isCompanion :global(.minded-sun.moon) {
+    --moon-horizon-light: 1;
+  }
+
   // Horizon reflection under the resting moon (GitHub #125): a faint, wide,
   // static cool glow hugging the bottom edge and brightest under the disc, so the
   // night companion reads as moonlight pooling on the horizon rather than

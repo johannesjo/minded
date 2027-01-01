@@ -30,8 +30,8 @@ object WidgetMoon {
     private const val REFERENCE_NEW_MOON_MS = 947_182_440_000L
     private const val DAY_MS = 86_400_000.0
 
-    /** The earthshine: the dark side's colour (#1b2e55) and how much it veils. */
-    const val EARTHSHINE_RGB = 0x1B2E55
+    /** The earthshine: the dark side's colour (#0c1f4d) and how much it veils. */
+    const val EARTHSHINE_RGB = 0x0C1F4D
     const val EARTHSHINE_OPACITY = 0.89f
 
     /** The terminator's softness: a gaussian of this σ, in disc units (of 100). */

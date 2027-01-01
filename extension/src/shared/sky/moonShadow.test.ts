@@ -89,7 +89,7 @@ describe("the moon's night side", () => {
   it("is the night sky's blue, and lighter while the sky still is", () => {
     const night = fill(moonShadowLayerFor(phase(0.3)));
     const blueHour = fill(moonShadowLayerFor(phase(0.3), false, 1));
-    expect(night).toEqual([0x1b, 0x2e, 0x55]);
+    expect(night).toEqual([0x0c, 0x1f, 0x4d]);
     blueHour.forEach((v, i) => expect(v).toBeGreaterThan(night[i]));
   });
 });
@@ -100,8 +100,23 @@ describe("moonHaloLeanFor", () => {
     const waning = moonHaloLeanFor(phase(0.75));
     expect(waxing.x).toBeGreaterThan(4);
     expect(waxing.y).toBeGreaterThan(0);
-    expect(waning).toEqual({ x: -waxing.x, y: waxing.y });
+    expect(waning).toEqual({ ...waxing, x: -waxing.x });
     expect(moonHaloLeanFor(phase(0.25), true)).toEqual(waning);
+  });
+
+  it("keeps the dark limb of a crescent dark, and every lit one bright", () => {
+    // Where the glow's own edge stands beyond the disc's, before its blur.
+    const reach = (cycle: number, side: 1 | -1) => {
+      const { x, y, tuck } = moonHaloLeanFor(phase(cycle));
+      return side * Math.hypot(x, y) - tuck;
+    };
+    for (const cycle of [0.08, 0.12, 0.18]) {
+      expect(reach(cycle, -1)).toBeLessThan(-18);
+      expect(reach(cycle, 1)).toBeGreaterThan(0);
+    }
+    // All but the whole halo stands at new moon: there is nothing else to find.
+    expect(reach(0, 1)).toBeGreaterThan(-3);
+    expect(reach(0.5, 1)).toBeCloseTo(0);
   });
 
   it("rings the disc evenly when it is all lit, or not lit at all", () => {

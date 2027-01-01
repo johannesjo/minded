@@ -512,6 +512,7 @@ export const applySkyMoment = (
   const halo = moonHaloLeanFor(moment.moon, moment.isSouthernHemisphere);
   setVar(el, "--moon-halo-x", `${halo.x}px`);
   setVar(el, "--moon-halo-y", `${halo.y}px`);
+  setVar(el, "--moon-halo-tuck", `${-halo.tuck}px`);
   if (el.classList.contains("minded-6622-dark")) {
     for (const name of SKY_VAR_NAMES) {
       el.style.removeProperty(name);

@@ -351,8 +351,7 @@
   // --moon-shadow, so every moon disc - companion, breath, intervention -
   // shows the same phase. Absent (full moon, no JS) it draws nothing. It lives
   // on the face, over the maria and inside the face's opacity, so the sun↔moon
-  // crossfade carries it; the halo is never touched - the moon is as findable
-  // at new moon as at full.
+  // crossfade carries it.
   .moon-face::after {
     content: "";
     position: absolute;
@@ -360,6 +359,28 @@
     border-radius: inherit;
     background: var(--moon-shadow, none) center / 100% 100% no-repeat;
     pointer-events: none;
+  }
+
+  // The sky's own light lies in front of the moon, and there is more of it down
+  // where the companion rests: without it the dark side was darker than the sky
+  // around it, a hole. It turns to the afterglow's rose with the horizon, and a
+  // little of that reaches up to a pause. `screen` leaves the lit side as it is.
+  .moon-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    --ember: var(--night-afterglow, 0);
+    background: rgb(
+      calc(28 + 60 * var(--ember)),
+      calc(40 + 12 * var(--ember)),
+      calc(43 - 17 * var(--ember))
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: var(--moon-horizon-light, calc(0.2 * var(--ember)));
+    transition: opacity var(--dur-gentle) var(--ease-out);
   }
 
   // The crossfade fades only the TOP layer (.moon-face, the later child) while
@@ -414,14 +435,18 @@
     // dark limb ringed with light reads as a button, not a moon.
     --halo-x: var(--moon-halo-x, 0px);
     --halo-y: var(--moon-halo-y, 0px);
+    // … and draws in behind the disc (a negative spread) the thinner it gets.
+    --halo-tuck: var(--moon-halo-tuck, 0px);
     box-shadow:
-      calc(var(--halo-x) / 12) calc(var(--halo-y) / 12) 1px 0
-        rgba(255, 255, 255, 0.5),
-      var(--halo-x) var(--halo-y) 18px 0 rgba(255, 255, 255, 0.14),
+      calc(var(--halo-x) / 12) calc(var(--halo-y) / 12) 1px
+        calc(var(--halo-tuck) / 12) rgba(255, 255, 255, 0.5),
+      var(--halo-x) var(--halo-y) 18px var(--halo-tuck)
+        rgba(255, 255, 255, 0.14),
       var(--halo-x) var(--halo-y) calc(13px * var(--glow-intensity))
+        var(--halo-tuck)
         rgba(var(--glow-color), calc(0.5 * var(--glow-intensity))),
       var(--halo-x) var(--halo-y)
-        calc(32px * var(--glow-reach) * var(--glow-intensity))
+        calc(32px * var(--glow-reach) * var(--glow-intensity)) var(--halo-tuck)
         rgba(
           190,
           210,
@@ -441,11 +466,12 @@
     // a fast, heavy arrival.
     &::after {
       box-shadow:
-        var(--halo-x) var(--halo-y) 12px 1px rgba(216, 229, 255, 0.26),
-        var(--halo-x) var(--halo-y) calc(30px * var(--glow-reach)) 5px
-          rgba(178, 202, 255, 0.13),
-        var(--halo-x) var(--halo-y) calc(52px * var(--glow-reach)) 9px
-          rgba(150, 182, 246, 0.07);
+        var(--halo-x) var(--halo-y) 12px calc(1px + var(--halo-tuck))
+          rgba(216, 229, 255, 0.26),
+        var(--halo-x) var(--halo-y) calc(30px * var(--glow-reach))
+          calc(5px + var(--halo-tuck)) rgba(178, 202, 255, 0.13),
+        var(--halo-x) var(--halo-y) calc(52px * var(--glow-reach))
+          calc(9px + var(--halo-tuck)) rgba(150, 182, 246, 0.07);
     }
   }
 

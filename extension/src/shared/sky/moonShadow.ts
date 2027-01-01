@@ -16,8 +16,8 @@ import type { MoonPhase } from "./lunarPhase";
  * onto the moon's night side - a dim cool wash that leaves the dark limb and
  * its maria faintly readable. That keeps the companion a recognisable,
  * tappable moon even at new moon, where a true-to-life sky would show nothing
- * at all. Only the disc's face changes; the halo is untouched (the moon still
- * never warms - docs/sun-halo.md).
+ * at all. The halo follows the phase too (moonHaloLeanFor), in place only: the
+ * moon still never warms - docs/sun-halo.md.
  *
  * Seen from the southern hemisphere the moon is flipped left-right: it waxes
  * from the left there.
@@ -25,13 +25,29 @@ import type { MoonPhase } from "./lunarPhase";
 
 /**
  * The earthshine: the dark side's colour and how much of the face it veils.
- * Nearly the night sky's own blue - the sky lies in front of the moon too. A
- * grey dark side reads as a coin, one darker than the sky as a hole. So it is
- * lighter in the blue hour, as the sky is.
+ * Just above the night sky's own blue - the sky lies in front of the moon too.
+ * Lighter than that it reads as a coin, darker than the sky as a hole. So it is
+ * lighter in the blue hour, as the sky is, and where the moon rests in the
+ * glow of the horizon (.moon-face::before, Sun.scss).
  */
-const EARTHSHINE_RGB = [0x1b, 0x2e, 0x55];
-const EARTHSHINE_TWILIGHT_RGB = [0x50, 0x60, 0x90];
+const EARTHSHINE_RGB = [0x0c, 0x1f, 0x4d];
+const EARTHSHINE_TWILIGHT_RGB = [0x3c, 0x4e, 0x80];
 const EARTHSHINE_OPACITY = 0.89;
+/**
+ * The maria by earthlight, [cx, cy, rx, ry]: the face's own (Sun.scss), where
+ * the same veil lies a little thicker. They are what makes the dark side a moon;
+ * what the veil lets through of the lit ones is too little to see.
+ */
+const DARK_MARIA = [
+  [21, 46, 13, 21],
+  [37, 28, 15, 12],
+  [59, 31, 10, 9],
+  [68, 44, 11, 10],
+  [40, 66, 17, 8],
+  [76, 58, 7, 8],
+  [80, 25, 5, 4],
+];
+const DARK_MARIA_OPACITY = 0.4;
 /**
  * How far past the lit limb the light may reach before the blur, at most. The
  * lit side's clear area is a lune that hugs the limb and is no wider than the
@@ -53,20 +69,25 @@ const round = (v: number): number => Math.round(v * 10) / 10;
 
 /**
  * How far the moon's glow leans toward its lit side, in px on a full-size disc:
- * the light comes from there, and the dark limb casts none. Nothing at full
- * moon, and nothing at new moon either, where the halo is all there is to find.
+ * the light comes from there, and the dark limb casts none. The less of it is
+ * lit, the further the glow also draws in behind the disc (`tuck`), so a crescent
+ * shines along its edge instead of wearing a ring. Nothing at full moon. At new
+ * moon it doesn't lean at all: the even glow is what there is to find.
  */
 export const moonHaloLeanFor = (
   phase: MoonPhase,
   isSouthernHemisphere = false,
-): { x: number; y: number } => {
+): { x: number; y: number; tuck: number } => {
   const lit = phase.illumination;
-  const lean = 11 * Math.max(0, lit * (1 - lit)) ** 0.35;
+  // In over the first sliver, and gone again once the moon is full.
+  const sliver = Math.min(1, lit / 0.05);
+  const lean = 15 * sliver * Math.max(0, 1 - lit) ** 0.6;
   const tilt = (TILT_DEGREES * Math.PI) / 180;
   const side = phase.isWaxing === isSouthernHemisphere ? -1 : 1;
   return {
     x: round(side * lean * Math.cos(tilt)),
     y: round(lean * Math.sin(tilt)),
+    tuck: round(13 * (0.15 + 0.85 * sliver) * Math.max(0, 1 - lit)),
   };
 };
 
@@ -99,11 +120,21 @@ export const moonShadowLayerFor = (
   const fill = EARTHSHINE_RGB.map((night, i) =>
     Math.round(night + (EARTHSHINE_TWILIGHT_RGB[i] - night) * twilight),
   ).join(",");
+  const transform = `transform='${mirror ? "matrix(-1 0 0 1 100 0) " : ""}rotate(${TILT_DEGREES} 50 50)'`;
+  const night = `d='${path}' fill-rule='evenodd' filter='url(%23s)' ${transform}`;
   const svg =
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
-    "<filter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'>" +
+    "<filter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'" +
+    // In sRGB: blurred in linear light, a blue this dark came out purple.
+    " color-interpolation-filters='sRGB'>" +
     "<feGaussianBlur stdDeviation='5'/></filter>" +
-    `<path d='${path}' fill-rule='evenodd' fill='rgb(${fill})' opacity='${EARTHSHINE_OPACITY}' filter='url(%23s)'` +
-    ` transform='${mirror ? "matrix(-1 0 0 1 100 0) " : ""}rotate(${TILT_DEGREES} 50 50)'/></svg>`;
+    `<path fill='rgb(${fill})' opacity='${EARTHSHINE_OPACITY}' ${night}/>` +
+    `<mask id='n'><path fill='white' ${night}/></mask>` +
+    `<g mask='url(%23n)'><g fill='rgb(${fill})' opacity='${DARK_MARIA_OPACITY}' filter='url(%23s)'>` +
+    DARK_MARIA.map(
+      ([cx, cy, rx, ry]) =>
+        `<ellipse cx='${cx}' cy='${cy}' rx='${rx}' ry='${ry}'/>`,
+    ).join("") +
+    "</g></g></svg>";
   return `url("data:image/svg+xml;utf8,${svg}")`;
 };
