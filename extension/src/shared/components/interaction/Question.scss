@@ -29,12 +29,20 @@
 
 // Holds the room three written lines need, before and while they are written, so
 // nothing around it moves. The tap hint lies at the top of it, where the first
-// line will stand, and the two simply cross-fade.
+// line will stand, and the two simply cross-fade; so do the choices, where a
+// question offers some.
 .question-body {
   position: relative;
+  display: grid;
+  align-items: start;
   box-sizing: border-box;
   min-height: calc(var(--space-xl) + 4.5 * var(--fz-l) + var(--space-lg));
   padding-top: var(--space-xl);
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
 }
 
 // A faint pen icon hinting the question can be tapped to answer. The hint
@@ -45,6 +53,7 @@
 .question-tap-hint {
   position: absolute;
   // cover the full reserved area → large, forgiving tap target
+  grid-area: auto;
   inset: 0;
   display: flex;
   justify-content: center;
@@ -84,7 +93,7 @@
   // Capped percentage width, not a fixed width - see #minded-6622-inp below.
   width: 100%;
   max-width: 540px;
-  margin: var(--space-xl) auto 0;
+  margin: 0 auto;
   text-align: center;
   text-wrap: balance;
   // Soft entrance after the prompt's last word has arrived (--voice-follow-delay
@@ -93,13 +102,16 @@
   // quicker, taller rise here read as a second beat stepping on the sentence.
   animation: voiceFollowIn 0.8s var(--ease-voice)
     var(--voice-follow-delay, 0.8s) both;
-  transition: opacity 0.25s var(--ease-out);
+  transition:
+    opacity 0.25s var(--ease-out),
+    visibility 0.25s;
 
   // Soft exit when "Something else…" swaps in the text input - never a snap-out.
   // Dropping the entrance animation lets the opacity transition take over.
   &.is-exiting {
     animation: none;
     opacity: 0;
+    visibility: hidden;
   }
 
   // The typed-input escape hatch is secondary to the offered answers.

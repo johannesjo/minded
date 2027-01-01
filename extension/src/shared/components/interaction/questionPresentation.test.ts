@@ -63,6 +63,11 @@ describe("free-text question composition", () => {
 
   it("holds the field's room, so nothing moves when it opens", () => {
     expect(styles).toMatch(/\.question-body\s*\{[^{}]*min-height:/);
+    // Choices trade places with the field instead of standing above its room.
+    expect(component).toMatch(
+      /class="question-body">\s*<Show when=\{hasChips\}>\s*<div\s*class="question-chips"/,
+    );
+    expect(styles).toMatch(/&\.is-exiting\s*\{[^{}]*visibility:\s*hidden;/);
   });
 
   it("keeps the question's measure a cap, never a fixed width", () => {

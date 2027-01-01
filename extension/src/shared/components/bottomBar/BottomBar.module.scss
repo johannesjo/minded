@@ -24,8 +24,8 @@
   // reveal on keyboard close snapped the first ~44px (the icons' content
   // height) back in one frame and eased only the remainder.
   height: calc(var(--companion-bar-height) + var(--safe-area-inset-bottom));
-  padding-left: max(clamp(16px, 6vw, 56px), var(--safe-area-inset-left));
-  padding-right: max(clamp(16px, 6vw, 56px), var(--safe-area-inset-right));
+  padding-left: max(var(--companion-bar-side), var(--safe-area-inset-left));
+  padding-right: max(var(--companion-bar-side), var(--safe-area-inset-right));
   // Transparent on every platform now (mobile included): the bottom fade on the
   // scroll content carries the legibility the solid bar used to, so the sun and
   // icons float free over the background.
@@ -104,4 +104,3 @@
     }
   }
 }
-

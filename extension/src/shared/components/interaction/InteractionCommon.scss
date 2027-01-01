@@ -337,11 +337,12 @@
   }
 }
 
+// Where "back" stands on every other page (BottomBar). Never in the middle: the
+// sun was just tapped there, and a second tap would end the pause it opened.
 .back-button-wrapper {
   position: fixed;
-  bottom: var(--space-xl);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: calc(var(--companion-bar-center-y) - var(--btn-height) / 2);
+  left: max(var(--companion-bar-side), var(--safe-area-inset-left));
   z-index: 10;
   pointer-events: all;
   transition: opacity var(--dur-quick) var(--ease-out);

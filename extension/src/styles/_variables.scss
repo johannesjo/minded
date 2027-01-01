@@ -335,6 +335,8 @@
   // renders *instead of* the route shell yet must land its closing glide on
   // the exact anchor the shell sun will rest on.
   --companion-bar-height: clamp(64px, 10vh, 88px);
+  // How far its icons keep from the screen's edge.
+  --companion-bar-side: clamp(16px, 6vw, 56px);
   --companion-bar-center-y: calc(
     var(--safe-area-inset-bottom) + var(--companion-bar-height) / 2
   );

@@ -333,11 +333,10 @@
     margin: 0.35em 0;
   }
 
-  // Quick answers submit directly, so their hidden text input does not need to
-  // reserve space in this video-only surface. Collapsing it keeps the prompt,
-  // choices, and sun centred as one calm group.
-  :global(#minded-6622-question-wrapper:has(.question-chips) .question-body) {
-    display: none;
+  // Quick answers submit directly, so this video-only surface keeps no room for
+  // writing: prompt, choices, and sun stay centred as one calm group.
+  :global(.question-body) {
+    min-height: 0;
   }
 }
 

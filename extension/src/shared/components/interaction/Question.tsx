@@ -98,9 +98,10 @@ export const Question: (props: {
   const hasChips = (question.chips?.length ?? 0) > 0;
   const [getChipsExiting, setChipsExiting] = createSignal(false);
 
-  // "Something else…" swaps the chips for the text input. Fade the chips out
-  // first rather than snapping them away - calmness is the product, so even
-  // this small swap softens (matches the input's own fade-in).
+  // "Something else…" swaps the chips for the text input in the same place. Fade
+  // the chips out first rather than snapping them away - calmness is the
+  // product, so even this small swap softens (matches the input's own fade-in).
+  // They stay mounted, unseen and out of reach, so nothing around them moves.
   const revealInputFromChips = () => {
     props.onCancelCountdown();
     setChipsExiting(true);
@@ -151,41 +152,41 @@ export const Question: (props: {
         <VoiceReveal as="span" text={formatQuestionText(displayText)} />
       </div>
 
-      <Show when={hasChips && !getShowInput()}>
-        <div
-          class="question-chips"
-          classList={{ "is-exiting": getChipsExiting() }}
-          role="group"
-          aria-label={formatQuestionText(displayText)}
-          onMouseEnter={props.onCancelCountdown}
-        >
-          <For each={question.chips}>
-            {(chip) => (
-              // `toggle` is borrowed only for its compact pill shape - these
-              // chips submit-and-dismiss and never show a selected state.
-              <Btn
-                variant="toggle"
-                small
-                plain
-                onClick={() => submitChip(chip)}
-              >
-                {chip}
-              </Btn>
-            )}
-          </For>
-          <Btn
-            variant="toggle"
-            small
-            plain
-            class="question-chip-other"
-            onClick={revealInputFromChips}
-          >
-            Something else…
-          </Btn>
-        </div>
-      </Show>
-
       <div class="question-body">
+        <Show when={hasChips}>
+          <div
+            class="question-chips"
+            classList={{ "is-exiting": getChipsExiting() }}
+            role="group"
+            aria-label={formatQuestionText(displayText)}
+            onMouseEnter={props.onCancelCountdown}
+          >
+            <For each={question.chips}>
+              {(chip) => (
+                // `toggle` is borrowed only for its compact pill shape - these
+                // chips submit-and-dismiss and never show a selected state.
+                <Btn
+                  variant="toggle"
+                  small
+                  plain
+                  onClick={() => submitChip(chip)}
+                >
+                  {chip}
+                </Btn>
+              )}
+            </For>
+            <Btn
+              variant="toggle"
+              small
+              plain
+              class="question-chip-other"
+              onClick={revealInputFromChips}
+            >
+              Something else…
+            </Btn>
+          </div>
+        </Show>
+
         {/* Free-text questions (no chips) get a faint pen icon where the
             textarea's first line lands: it shows you can tap to write, and
             where, then fades out as the field fades in. Chips carry their own
