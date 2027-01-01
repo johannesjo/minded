@@ -69,6 +69,46 @@ describe("getDashboardEntriesFromQuestions", () => {
     });
   });
 
+  describe("kept moments", () => {
+    const now = new Date("2024-01-15T12:00:00");
+    const moment = (id: string, ts: number) => ({
+      id,
+      qid: null,
+      questionCategoryId: QuestionCategoryId.KeptMoments,
+      val: `moment ${id}`,
+      ts,
+    });
+    const DAY = 86_400_000;
+
+    it("brings back a single one, however many were kept", () => {
+      const syncData = createMockSyncData({
+        answers: [1, 2, 3, 4, 5, 6].map((i) =>
+          moment(`m${i}`, now.getTime() - i * 10 * DAY),
+        ),
+      });
+      const cards = getDashboardEntriesFromQuestions(syncData, now).filter(
+        (g) => g.id === QuestionCategoryId.KeptMoments,
+      ) as DashboardGroupTxtQuestion[];
+
+      expect(cards).toHaveLength(1);
+      expect(cards[0].answers).toHaveLength(1);
+      expect(isGreetingEligible(cards[0], now)).toBe(true);
+    });
+
+    it("waits in look-back on its first day and greets from the next", () => {
+      const syncData = createMockSyncData({
+        answers: [moment("fresh", now.getTime() - 60_000)],
+      });
+      const [card] = getDashboardEntriesFromQuestions(syncData, now);
+
+      expect((card as DashboardGroupTxtQuestion).answers[0].id).toBe("fresh");
+      expect(isGreetingEligible(card, now)).toBe(false);
+      expect(isGreetingEligible(card, new Date(now.getTime() + DAY))).toBe(
+        true,
+      );
+    });
+  });
+
   describe("user-written questions (MyQuestions)", () => {
     it("shows answers to the user's own questions as their own dashboard category", () => {
       const syncData = createMockSyncData({

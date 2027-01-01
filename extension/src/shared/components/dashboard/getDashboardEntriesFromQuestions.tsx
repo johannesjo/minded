@@ -3,6 +3,7 @@ import {
   DashboardGroup,
   DashboardGroupEmotionLabeling,
   DashboardGroupEnergyLvl,
+  DashboardGroupTxtQuestion,
   DashboardGroupType,
 } from "@src/shared/components/dashboard/dashboard.model";
 import {
@@ -15,6 +16,7 @@ import { getRndEntries } from "@src/util/getRndEntries";
 import { isCategoryWithinTimeConstraints } from "@src/util/getQuestionSmart";
 import { isThisWeek, isToday } from "@src/util/isToday";
 import { getRndInt } from "@src/util/getRndInt";
+import { canMomentGreet, getMomentToShow } from "@src/shared/data/keptMoments";
 
 const MAX_ANSWERS = 4;
 // The slot the centre pick is moved to - also the card the dashboard greets you
@@ -46,10 +48,18 @@ const isOutOfWindowRecap = (entry: DashboardGroup, now: Date): boolean =>
   entry.type === DashboardGroupType.TxtQuestion &&
   !isCategoryWithinTimeConstraints(QUESTION_CATEGORIES[entry.id], now);
 
+const isMomentKeptJustNow = (entry: DashboardGroup, now: Date): boolean =>
+  entry.id === QuestionCategoryId.KeptMoments &&
+  !(entry as DashboardGroupTxtQuestion).answers.every((moment) =>
+    canMomentGreet(moment, now),
+  );
+
 // Whether a card may *greet* you right now: a reflective/self-report card that
-// isn't an out-of-window recap.
+// isn't an out-of-window recap or a moment kept only today.
 export const isGreetingEligible = (entry: DashboardGroup, now: Date): boolean =>
-  GREETING_ELIGIBLE_TYPES.has(entry.type) && !isOutOfWindowRecap(entry, now);
+  GREETING_ELIGIBLE_TYPES.has(entry.type) &&
+  !isOutOfWindowRecap(entry, now) &&
+  !isMomentKeptJustNow(entry, now);
 
 // Guard the card that actually greets you (the hero slot the view reads - see
 // DashboardGroups.heroOf). If it holds an out-of-window recap, swap in a card
@@ -133,12 +143,15 @@ export const getDashboardEntriesFromQuestions = (
 
   groupsToCheck.forEach((catId) => {
     const category = QUESTION_CATEGORIES[catId];
-    const answersForCat = syncData.answers.filter(
-      (answer) =>
-        answer.questionCategoryId === catId &&
-        (!category.isTodayOnlyCategory || isToday(answer.ts)) &&
-        (!category.isThisWeekOnlyCategory || isThisWeek(answer.ts)),
-    );
+    const answersForCat =
+      catId === QuestionCategoryId.KeptMoments
+        ? getMomentToShow(syncData.answers, now)
+        : syncData.answers.filter(
+            (answer) =>
+              answer.questionCategoryId === catId &&
+              (!category.isTodayOnlyCategory || isToday(answer.ts)) &&
+              (!category.isThisWeekOnlyCategory || isThisWeek(answer.ts)),
+          );
     if (answersForCat?.length) {
       dashboardGroups.push({
         id: catId,

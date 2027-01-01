@@ -13,6 +13,7 @@ import {
 } from "@src/dataInterface/commonSyncDataInterface";
 import { Answer, CustomQuestion } from "@src/dataInterface/syncData";
 import { Navigate } from "@solidjs/router";
+import { getMomentToShow } from "@src/shared/data/keptMoments";
 import { Location, Params } from "@solidjs/router/dist/types";
 import { QUESTION_CATEGORY_ADDITIONAL_INFO } from "@src/shared/data/questionCategoryAdditional.const";
 
@@ -55,18 +56,24 @@ export const QuestionCategoryView: (props: {
   const isAnswerListCategory = () =>
     !!QUESTION_CATEGORY.questions?.length ||
     questionCategoryId === QuestionCategoryId.SleepWindDown ||
-    questionCategoryId === QuestionCategoryId.MyQuestions;
+    questionCategoryId === QuestionCategoryId.MyQuestions ||
+    questionCategoryId === QuestionCategoryId.KeptMoments;
 
   onMount(() => {
     getSyncData()
       .then((syncData) => {
         if (syncData.answers?.length) {
           setAnswersForCategory(
-            syncData.answers
-              .filter(
-                (answer) => answer.questionCategoryId === questionCategoryId,
-              )
-              .sort((a, b) => b.ts - a.ts),
+            // The one the card showed, never the whole collection. Deleting it
+            // brings up no replacement here; another day picks another.
+            questionCategoryId === QuestionCategoryId.KeptMoments
+              ? getMomentToShow(syncData.answers)
+              : syncData.answers
+                  .filter(
+                    (answer) =>
+                      answer.questionCategoryId === questionCategoryId,
+                  )
+                  .sort((a, b) => b.ts - a.ts),
           );
         }
         setCustomQuestions(syncData.customQuestions ?? []);
@@ -168,7 +175,7 @@ export const QuestionCategoryView: (props: {
 
           <Show when={getRemovedAnswer()}>
             <div class={styles.removedStatus} aria-live="polite">
-              <span>Answer removed.</span>
+              <span>Removed.</span>
               <button
                 type="button"
                 class={styles.undoButton}

@@ -2,6 +2,7 @@ import {
   getQuickPause,
   QUICK_PAUSES,
 } from "@src/shared/components/dailyQuestions/getQuickPause";
+import type { SkyCue } from "@src/shared/sky/skyCues";
 import { NOTICE_CUES } from "@src/shared/components/interaction/notice/notice.const";
 
 describe("the daily-questions card's quick pause", () => {
@@ -80,7 +81,11 @@ describe("the daily-questions card's quick pause", () => {
   });
 
   it("lets the real sky speak now and then, never twice a day or two days running", () => {
-    const fromSky = { cue: "Look at the light right now.", done: "I see it" };
+    const fromSky: SkyCue = {
+      cue: "Look at the light right now.",
+      done: "I see it",
+      isOutward: true,
+    };
     const isFromSky = (day: number, mode: "Morning" | "Evening") =>
       getQuickPause(new Date(2027, 0, 1 + day, 8), mode, () => fromSky).cue ===
       fromSky.cue;

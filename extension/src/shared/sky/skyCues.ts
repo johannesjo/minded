@@ -17,28 +17,35 @@ export type SkyCue = {
   cue: string;
   /** The confirming tap's label in the NOTICE interaction. */
   done: string;
+  /** There is something out there to keep (see NoticeCue). */
+  isOutward: true;
 };
 
 // "Real", because a drawn moon and drawn stars stand right there on the screen.
 const MOON: SkyCue = {
   cue: "The real moon is up. See if you can find it.",
   done: "I looked",
+  isOutward: true,
 };
 const STAR: SkyCue = {
   cue: "See if you can find one real star.",
   done: "I looked",
+  isOutward: true,
 };
 const LOW_LIGHT: SkyCue = {
   cue: "Look at the light right now.",
   done: "I see it",
+  isOutward: true,
 };
 const LIGHT_COMING: SkyCue = {
   cue: "Notice the light coming into the sky.",
   done: "Noticed",
+  isOutward: true,
 };
 const LIGHT_LEAVING: SkyCue = {
   cue: "Notice the light leaving the sky.",
   done: "Noticed",
+  isOutward: true,
 };
 export const SKY_CUES: ReadonlyArray<SkyCue> = [
   MOON,

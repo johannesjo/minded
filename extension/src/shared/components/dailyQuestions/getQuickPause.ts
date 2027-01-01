@@ -20,6 +20,8 @@ import { DailyQuestionsMode } from "@src/shared/components/dailyQuestions/getDai
 export type QuickPause = {
   /** The line the card speaks, in the serif voice. */
   cue: string;
+  /** It points at something out there, so there may be something to keep. */
+  isOutward?: boolean;
 };
 
 /**
@@ -48,7 +50,7 @@ const interleaved = <T>(items: ReadonlyArray<T>): T[] => {
  * belong to the NOTICE intervention screen; the card takes only the lines.)
  */
 export const QUICK_PAUSES: ReadonlyArray<QuickPause> = interleaved(
-  NOTICE_CUES.map((c): QuickPause => ({ cue: c.cue })),
+  NOTICE_CUES.map((c): QuickPause => ({ cue: c.cue, isOutward: c.isOutward })),
 );
 
 /**
@@ -118,7 +120,7 @@ export const getQuickPause = (
   const dayIndex =
     Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000;
   const skyCue = isSkyCueSlot(dayIndex, mode) ? getSkyCue() : null;
-  if (skyCue) return { cue: skyCue.cue };
+  if (skyCue) return { cue: skyCue.cue, isOutward: true };
 
   const size = QUICK_PAUSES.length;
   // Evening sits half a pool away from that morning, so the two ends of a day

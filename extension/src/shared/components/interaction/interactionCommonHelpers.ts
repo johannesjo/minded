@@ -1,4 +1,7 @@
-import { NOTICE_CUES } from "@src/shared/components/interaction/notice/notice.const";
+import {
+  NOTICE_CUES,
+  type NoticeCue,
+} from "@src/shared/components/interaction/notice/notice.const";
 import { ACTION_ADVICES } from "@src/shared/data/actionAdvices";
 import { QuestionForPrompt, QUESTIONS } from "@src/shared/data/questions";
 import { formatQuestionText } from "@src/util/formatQuestionText";
@@ -37,7 +40,7 @@ export const getInteractionRoot = (shadowRoot?: ShadowRoot) =>
   document.getElementById("minded-6622");
 
 export type ForcedWidgetContent =
-  | { mode: "NOTICE"; cue: (typeof NOTICE_CUES)[number] }
+  | { mode: "NOTICE"; cue: NoticeCue }
   | { mode: "ACTION_ADVICE"; advice: (typeof ACTION_ADVICES)[number] }
   | { mode: "QUESTION"; question: QuestionForPrompt };
 

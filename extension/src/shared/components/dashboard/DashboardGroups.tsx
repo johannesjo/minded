@@ -45,6 +45,8 @@ import {
   isShowDailyQuestionsBanner,
 } from "@src/shared/components/dailyQuestions/getDailyQuestionsMode";
 import { getQuickPause } from "@src/shared/components/dailyQuestions/getQuickPause";
+import { KeepMoment } from "@src/shared/components/interaction/keepMoment/KeepMoment";
+import { hasKeptMomentToday } from "@src/shared/data/keptMoments";
 import { createDashboardCardInteractivity } from "@src/shared/components/dashboard/dashboardCardInteractivity";
 import {
   createCompanionWord,
@@ -110,6 +112,9 @@ export const DashboardGroups: (props: {
     getQuickPause(new Date(), "Morning"),
   );
   let quickPausePickedTs = 0;
+  // One a day is plenty: once something was kept, the card stops offering.
+  const [getCanKeepMoment, setCanKeepMoment] = createSignal(false);
+  let isWritingMoment = false;
 
   const [
     getIsDailyQuestionsBannerBeingRemoved,
@@ -226,6 +231,7 @@ export const DashboardGroups: (props: {
         if (!isBeingRead) {
           quickPausePickedTs = now.getTime();
           setQuickPauseOffer(getQuickPause(now, mode, getSkyCueNow));
+          setCanKeepMoment(!hasKeptMomentToday(syncData.answers, now));
         }
         setDailyQuestionsBannerMode(mode);
         scheduleDailyQuestionsBannerExpiry();
@@ -425,6 +431,8 @@ export const DashboardGroups: (props: {
   // finishes. The card has no dismissal of its own any more, so this is driven
   // by the automatic window-boundary expiry below.
   const fadeOutDailyQuestionsBanner = () => {
+    // Never out from under a line being written; closing it refreshes.
+    if (isWritingMoment) return;
     setIsDailyQuestionsBannerBeingRemoved(true);
     window.clearTimeout(t0);
     // Matches the --dur-soft fade-out on .isBeingRemoved so the node stays
@@ -460,6 +468,11 @@ export const DashboardGroups: (props: {
       return;
     }
     bannerExpiry = setTimeout(fadeOutDailyQuestionsBanner, msUntilWindowEnd);
+  };
+
+  const onMomentDone = () => {
+    isWritingMoment = false;
+    refresh();
   };
 
   const renderDailyQuestionsBanner = () => (
@@ -502,9 +515,19 @@ export const DashboardGroups: (props: {
         {/* `plain` (unboxed) and a size smaller: the card carries no boxed
             button at all, so the spoken practice above stays the loudest thing
             on it - the longer path is a quiet footnote beneath. */}
-        <Btn plain onClick={() => navigate("/dailyQuestions")}>
-          a few questions
-        </Btn>
+        <KeepMoment
+          cue={getQuickPauseOffer().cue}
+          isOffered={!!getQuickPauseOffer().isOutward && getCanKeepMoment()}
+          onOpen={() => {
+            isWritingMoment = true;
+          }}
+          onClose={onMomentDone}
+          onKept={onMomentDone}
+        >
+          <Btn plain onClick={() => navigate("/dailyQuestions")}>
+            a few questions
+          </Btn>
+        </KeepMoment>
       </div>
     </div>
   );

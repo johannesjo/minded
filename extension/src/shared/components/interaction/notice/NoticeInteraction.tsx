@@ -1,5 +1,9 @@
 import { createSignal, JSX } from "solid-js";
-import { NOTICE_CUES } from "@src/shared/components/interaction/notice/notice.const";
+import {
+  NOTICE_CUES,
+  type NoticeCue,
+} from "@src/shared/components/interaction/notice/notice.const";
+import { KeepMoment } from "@src/shared/components/interaction/keepMoment/KeepMoment";
 import { getSkyCueNow } from "@src/shared/addWrapperClasses";
 import { getRndEntry } from "@src/util/getRndEntry";
 import Btn from "@src/shared/components/ui/Btn";
@@ -15,7 +19,7 @@ interface NoticeProps {
    * opened from the home-screen widget so we land on the exact line the widget
    * was showing (see RouteCmp's `widgetLine`).
    */
-  cue?: (typeof NOTICE_CUES)[number];
+  cue?: NoticeCue;
 }
 
 /**
@@ -23,7 +27,7 @@ interface NoticeProps {
  * very minute. Only now and then, or every winter evening would bring the same.
  */
 const SKY_CUE_PROBABILITY = 1 / 3;
-const pickCue = (): (typeof NOTICE_CUES)[number] =>
+const pickCue = (): NoticeCue =>
   (Math.random() < SKY_CUE_PROBABILITY && getSkyCueNow()) ||
   getRndEntry(NOTICE_CUES);
 
@@ -50,14 +54,16 @@ export const NoticeInteraction = (props: NoticeProps): JSX.Element => {
       onmousemove={props.onCancelCountdown}
     >
       <VoiceReveal class="txtBig notice-cue" text={cue().cue} />
-      <Btn
-        voice
-        class="voice-follow"
-        style={{ "margin-top": "24px" }}
-        onClick={props.onSuccess}
+      <KeepMoment
+        cue={cue().cue}
+        isOffered={!!cue().isOutward}
+        onOpen={props.onCancelCountdown}
+        onKept={props.onSuccess}
       >
-        {cue().done}
-      </Btn>
+        <Btn voice class="voice-follow" onClick={props.onSuccess}>
+          {cue().done}
+        </Btn>
+      </KeepMoment>
     </div>
   );
 };

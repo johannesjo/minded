@@ -35,6 +35,9 @@ export enum QuestionCategoryId {
   // shared/data/customQuestions.ts) and are merged into the pool at selection
   // time (getQuestionSmart).
   MyQuestions = "MyQuestions",
+  // One line about something the user noticed and chose to keep. Never asked
+  // for, so it has no questions; see shared/data/keptMoments.ts.
+  KeptMoments = "KeptMoments",
   // NOTE: we filter out all questions from categories starting with X
 
   XEnergyLevelToday = "XEnergyLevelToday",
@@ -1050,6 +1053,10 @@ export const QUESTION_CATEGORIES: {
     // enters the pool.
     frequencyModifier: 1,
   },
+  [QuestionCategoryId.KeptMoments]: {
+    // Singular on purpose: one comes back at a time, never "your moments".
+    dashboardTxt: "A Moment You Kept",
+  },
   [QuestionCategoryId.XEnergyLevelToday]: {
     dashboardTxt: "Energy Level",
     isTodayOnlyCategory: true,
@@ -1102,6 +1109,7 @@ export const RANDOM_QUESTION_CATEGORIES_ON_DASHBOARD: QuestionCategoryId[] = [
   QuestionCategoryId.SelfCompassion,
   QuestionCategoryId.LettingGo,
   QuestionCategoryId.MyQuestions,
+  QuestionCategoryId.KeptMoments,
 ];
 
 const qids: Record<string, Question> = {};

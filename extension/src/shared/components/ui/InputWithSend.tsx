@@ -13,9 +13,12 @@ export const InputWithSend = (props: {
   reflective?: boolean;
   autoGrow?: boolean;
   isSubmitReady?: (val: string) => boolean;
+  rows?: number;
   "aria-labelledby"?: string;
+  "aria-label"?: string;
   onSubmit: (val: string) => Promise<void>;
   onInput?: (val: string) => void;
+  onBlur?: (val: string) => void;
   onCancelCountdown?: () => void;
 }): JSX.Element => {
   let inpEl!: HTMLTextAreaElement;
@@ -119,12 +122,17 @@ export const InputWithSend = (props: {
       <textarea
         name={props.type === "url" ? "url" : "response"}
         aria-labelledby={props["aria-labelledby"]}
+        aria-label={props["aria-label"]}
         spellcheck={false}
         ref={inpEl!}
         disabled={getIsInputDisabled()}
         onkeydown={onKeyDown}
+        // The host page's shortcuts can listen to these just as well.
+        onkeypress={(ev) => ev.stopPropagation()}
+        onkeyup={(ev) => ev.stopPropagation()}
+        onBlur={(ev) => props.onBlur?.(ev.currentTarget.value)}
         maxlength={props.maxLength}
-        rows={3}
+        rows={props.rows ?? 3}
         placeholder={props.placeholder ?? "Type your response…"}
         onInput={(ev) => {
           setCurrentValue(ev.currentTarget.value);

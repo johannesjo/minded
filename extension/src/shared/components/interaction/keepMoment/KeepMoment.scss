@@ -1,0 +1,74 @@
+@import "@src/styles/mixins/mixins";
+
+// The choices and the one line to write share a cell: the line is no taller
+// than what it replaces, so nothing around it moves while they trade places.
+.keep-moment {
+  display: grid;
+  width: 100%;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
+
+.keep-moment-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    visibility var(--dur-quick);
+
+  .is-writing > & {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+// Stands exactly where the offer stood, at its size on the daily card (a pause
+// moves on instead).
+.keep-moment-kept {
+  @include displayVoice;
+  font-size: var(--fz-s);
+  min-height: var(--btn-height);
+  display: flex;
+  align-items: center;
+  opacity: var(--quiet-text-opacity);
+}
+
+.keep-moment-line {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-quick) var(--ease-out);
+
+  .is-writing > & {
+    opacity: 1;
+    pointer-events: all;
+    // Opacity only, never visibility: the field takes the focus as it mounts.
+    animation: keepMomentLineIn var(--dur-soft) var(--ease-voice) backwards;
+  }
+
+  #minded-6622-inp.reflective {
+    margin-top: 0;
+    margin-bottom: 0;
+
+    textarea {
+      min-height: 0;
+      text-align: center;
+      // As wide as the send button's column, so the line stays centred under
+      // the cue.
+      padding-left: var(--btn-height);
+    }
+  }
+}
+
+@keyframes keepMomentLineIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

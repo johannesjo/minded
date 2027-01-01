@@ -38,29 +38,47 @@
  *
  * - `cue`  the invitation - gentle, never an order
  * - `done` the confirming tap's label - a quiet acknowledgement of the doing
+ * - `isOutward` it points at something out there - a sound, a colour, the air -
+ *   so there may be something to keep (NoticeInteraction's "keep this moment").
+ *   Never on a cue about the body or a feeling: to someone naming what hurts,
+ *   that offer would be tone-deaf.
  */
-export const NOTICE_CUES: {
+export interface NoticeCue {
   cue: string;
   done: string;
-}[] = [
+  isOutward?: true;
+}
+
+export const NOTICE_CUES: ReadonlyArray<NoticeCue> = [
   { cue: "Feel both feet on the floor.", done: "I can feel them" },
   { cue: "Let your jaw and shoulders soften.", done: "I let go" },
   { cue: "Let your hands fall open and rest.", done: "Resting" },
   {
     cue: "Find the farthest thing you can see, and rest your eyes on it.",
     done: "I’m back",
+    isOutward: true,
   },
   {
     cue: "Listen for the most distant sound you can hear.",
     done: "I hear it",
+    isOutward: true,
   },
-  { cue: "Notice the texture under your fingertips.", done: "Noticed" },
+  {
+    cue: "Notice the texture under your fingertips.",
+    done: "Noticed",
+    isOutward: true,
+  },
   { cue: "Feel the weight of your body, wherever you are.", done: "I feel it" },
   {
     cue: "Notice the temperature of the air on your skin.",
     done: "Noticed",
+    isOutward: true,
   },
-  { cue: "Find three colors around you.", done: "Found them" },
+  {
+    cue: "Find three colors around you.",
+    done: "Found them",
+    isOutward: true,
+  },
   // Short complete practices - a little more than a single noticing, still done
   // in well under a minute and confirmed by the same one tap. Kept ASCII and
   // ≤70 chars like every other cue, so any of them can also ride the widget.
@@ -81,4 +99,4 @@ export const NOTICE_CUES: {
     cue: "Notice whatever is here: sounds, thoughts, feelings.",
     done: "I noticed",
   },
-] as const;
+];
