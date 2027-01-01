@@ -27,10 +27,8 @@ import {
   getSunSize,
   hasVerticalCompletionIntent,
   getSunReleaseAction,
-  isCompanionReanchorSettle,
   shouldAcceptSunPointerStart,
   shouldResetTerminalStateForSettle,
-  shouldSnapCompanionReanchor,
   calculateDragColorTemperature,
   glowColorForTemp,
   type VelocitySample,
@@ -51,6 +49,7 @@ import {
   sunGlowTemp,
 } from "./sunGlow";
 import { playCompletionSound } from "./sunAudio";
+import { createRestFollow, isSameRest } from "./sunRestFollow";
 import { clampMagnitude } from "./sunSpring";
 import { sunLightStyle } from "./sunLight";
 import { SunOrbitCrown } from "./SunOrbitCrown";
@@ -390,7 +389,7 @@ export const Sun: Component<SunProps> = (props) => {
   };
 
   let startPos = { x: 0, y: 0 };
-  let animationFrame: number;
+  let animationFrame = 0;
   let velocitySamples: VelocitySample[] = [];
   // The disc's own drag path (sunVelocity.ts), and - only during a release's
   // synchronous span - its velocity, for a settle that release starts (a role
@@ -447,7 +446,7 @@ export const Sun: Component<SunProps> = (props) => {
           riseToRest(
             settle,
             restScaleForSettle(settle),
-            () => landOn(settle),
+            () => landOn(getSettle() ?? settle),
             FIRST_RISE_MS,
           );
         } else {
@@ -458,6 +457,7 @@ export const Sun: Component<SunProps> = (props) => {
     }
 
     setupDragHandlers();
+    onCleanup(restFollow.listen(props.eventRoot ?? document));
   });
 
   onCleanup(() => {
@@ -501,6 +501,8 @@ export const Sun: Component<SunProps> = (props) => {
   // check need the one object that glide is actually heading for.
   const getSettle = createMemo(() => props.settle ?? null);
   const settleHalo = createSettleHalo(getSettle);
+  // The first change after the mount is not told what came before it (`on`).
+  const mountSettle = getSettle();
   // The companion is the only settle anchored by a fixed bottom px with no fixed
   // x (see sunSettle.ts: ratio-based breathing/resting, corner-anchored
   // departing, top-px interactive). Used to give its glides the slower duration.
@@ -527,9 +529,41 @@ export const Sun: Component<SunProps> = (props) => {
       settleFrame = undefined;
     }
     snapRelease.cancel();
+    restFollow.cancel();
   };
-  // After a snap, hand the transform back to its CSS ease once it has painted.
-  const snapRelease = createAfterPaint(() => setIsAnimating(false));
+  // After a snap, hand the transform back to its CSS ease once it has painted
+  // (unless a breath is driving it).
+  const snapRelease = createAfterPaint(() =>
+    setIsAnimating(settleFrame !== undefined),
+  );
+  // Holds the resting disc to its rest while the viewport moves under it.
+  const restFollow = createRestFollow({
+    // A pinned disc size is a hand-off, which holds its corner itself (below).
+    isAtRest: () =>
+      !getIsDragging() &&
+      !getIsSettlingIntoRole() &&
+      !getIsCompletionStarted() &&
+      !animationFrame &&
+      getSettle()?.discPx == null,
+    isReducedMotion: () => prefersReducedMotion(),
+    getOffset: getDragOffset,
+    getRestOffset: () => {
+      const settle = getSettle();
+      return settle ? getAnchorOffset(settle) : { x: 0, y: 0 };
+    },
+    centreAt: (offset) => getSunCenterForOffset(offset),
+    place: (offset, rest) => {
+      restingSettle = null;
+      snapRelease.cancel();
+      setIsAnimating(true);
+      setDragOffset(offset);
+      setRestOffset(rest);
+    },
+    onRested: () => {
+      restingSettle = getSettle();
+      snapRelease.schedule();
+    },
+  });
   // The grab's lift (sunGlow PRESS_SCALE) eases in and out rather than popping.
   const pressLift = createFrameEase(180, prefersReducedMotion);
 
@@ -755,8 +789,10 @@ export const Sun: Component<SunProps> = (props) => {
     // The glide has landed; the disc is grabbable again (the breath loop that
     // may start below is take-over-safe, unlike the glide).
     restingSettle = settle;
+    setRestOffset(getAnchorOffset(settle));
     settleHalo.land(settle);
     setIsSettlingIntoRole(false);
+    restFollow.note();
     if (settle.breathe) {
       startBreathCycle(
         restScaleForSettle(settle),
@@ -786,7 +822,7 @@ export const Sun: Component<SunProps> = (props) => {
     const below = window.innerHeight - restY + sunSize.size * restScale;
     setScale(restScale);
     animateOffsetScaleTo(
-      () => getAnchorOffset(settle),
+      () => getAnchorOffset(getSettle() ?? settle),
       restScale,
       duration,
       onDone,
@@ -826,55 +862,16 @@ export const Sun: Component<SunProps> = (props) => {
     // target's reach takes over.
     cancelRevealReach();
 
-    // Pure companion re-anchor: the disc is already home on the bottom bar and
-    // only the *measured* anchor moved - a resize/rotation, or Android's
-    // safe-area (nav-bar) inset landing a beat after first paint. The
-    // settings/feedback icons are pinned to that same anchor in plain CSS, so
-    // they jump to the new spot INSTANTLY; gliding the disc there over
-    // COMPANION_GLIDE_MS would leave it visibly lagging below the icons and
-    // sliding up into place for the whole ~900ms - which is exactly the "sun
-    // isn't aligned with the settings/feedback buttons" the companion keeps
-    // being reported for (worst on Android cold start, where the inset arrives
-    // late on ~half of launches, so it only misaligns *sometimes*). Snap it so
-    // the disc and the icons move as one and stay locked. A genuine role change
-    // into the companion (the return home from an interaction) has a
-    // non-companion `fromSettle`, so it still glides.
-    //
-    // Gated on `restingSettle` being the companion too, so this only fires when
-    // the disc is actually AT REST on the bar - never mid-glide (restingSettle is
-    // null then). A resize that lands mid-return-home therefore falls through to
-    // the normal glide, which re-targets its landing live rather than being cut
-    // short by a snap.
-    if (
-      fromSettle &&
-      restingSettle &&
-      shouldSnapCompanionReanchor(
-        {
-          isCompanion: isCompanionReanchorSettle(settle),
-          restScale: restScaleForSettle(settle),
-        },
-        {
-          isCompanion: isCompanionReanchorSettle(fromSettle),
-          restScale: restScaleForSettle(fromSettle),
-        },
-        {
-          isCompanion: isCompanionReanchorSettle(restingSettle),
-          restScale: restScaleForSettle(restingSettle),
-        },
-      )
-    ) {
-      cancelSettleFrame();
-      const reanchorTarget = getAnchorOffset(settle);
-      setIsAnimating(true); // suppress the CSS transform-transition for the snap
-      setDragOffset(reanchorTarget);
-      setRestOffset(reanchorTarget);
-      setScale(restScaleForSettle(settle));
-      restingSettle = settle;
+    // Only the anchor moved (sunRestFollow.ts): no new glide. One already under
+    // way re-reads its target every frame, so it lands there by itself.
+    const lastSettle = fromSettle ?? mountSettle;
+    if (restFollow.adopt(settle, lastSettle)) {
       settleHalo.land(settle);
-      setIsSettlingIntoRole(false); // snapped, not gliding - grabbable at once
-      snapRelease.schedule();
       return;
     }
+    const isGlideTracking =
+      getIsSettlingIntoRole() && restFollow.isViewportMoving();
+    if (isGlideTracking && isSameRest(settle, lastSettle)) return;
 
     // Take-off point: when the disc was RESTING on a settle, its offset may be
     // silently stale (a reflow since it landed moved the in-flow base the
@@ -911,7 +908,7 @@ export const Sun: Component<SunProps> = (props) => {
     setRestOffset(target);
     const duration = settleGlideMs(settle, fromSettle);
 
-    const onSettled = () => landOn(settle);
+    const onSettled = () => landOn(getSettle() ?? settle);
 
     if (prefersReducedMotion()) {
       cancelSettleFrame();
@@ -939,7 +936,7 @@ export const Sun: Component<SunProps> = (props) => {
     // Live resolver: the anchor offset is re-derived from the layout each frame,
     // so a reflow mid-glide can't strand the landing off the anchor.
     animateOffsetScaleTo(
-      () => getAnchorOffset(settle),
+      () => getAnchorOffset(getSettle() ?? settle),
       restScale,
       duration,
       onSettled,
@@ -1453,6 +1450,7 @@ export const Sun: Component<SunProps> = (props) => {
         setGlowIntensity(startGlow * k);
         setColorTemp(startColorTemp * k);
         if (done) {
+          animationFrame = 0;
           restingSettle = props.settle ?? null;
           setIsAnimating(false);
         } else animationFrame = requestAnimationFrame(animate);
