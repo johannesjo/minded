@@ -45,6 +45,8 @@ export const OnboardingSunLayer = (props: {
    */
   welcomeGesture?: "tap" | "intervention";
   onWelcomeContinue?: () => void;
+  /** The very first meeting: the sun comes up from below the horizon. */
+  isFirstLight?: boolean;
   /** While true the welcome disc rests without input (its practice is open). */
   getIsWelcomeHeld?: () => boolean;
 }): JSX.Element => {
@@ -109,6 +111,7 @@ export const OnboardingSunLayer = (props: {
             }
             focusRequest={getSunFocusRequest()}
             minimizeWillChange={true}
+            isRisingIn={props.isFirstLight}
             isTapEnabled={
               d.isPauseDrivingSun()
                 ? d.isSunInputEnabled() &&

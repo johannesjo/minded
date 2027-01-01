@@ -1,3 +1,18 @@
+// The very first screen: the sun comes up alone, and the words follow it.
+@mixin wordsAfterSunrise() {
+  animation: wordsAfterSunrise 1.2s var(--ease-voice) 1.7s backwards;
+
+  @keyframes wordsAfterSunrise {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @mixin standardPageTransitionIn() {
   // No fill-mode on purpose: once the entrance ends the scale reverts to the
   // element's own rules, so hover/active scales keep working.

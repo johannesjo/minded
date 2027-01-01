@@ -212,6 +212,7 @@ export const OnboardingIOS = (props: {
     <div class={styles.wrapper}>
       <div
         class={styles.chrome}
+        classList={{ [styles.isFirstLight]: !isReEntry }}
         ref={chromeEl}
         aria-hidden={getIsPauseOpen() ? "true" : undefined}
         inert={getIsPauseOpen() ? true : undefined}
@@ -224,7 +225,7 @@ export const OnboardingIOS = (props: {
                 <div class="h2 h2Mindful">
                   Meet <em>minded</em>
                 </div>
-                <div class="txtSlightlyBigger">
+                <div class={styles.infoText}>
                   <Show
                     when={getHasExperiencedPause()}
                     fallback={<p>Tap the {companionWord()}.</p>}
@@ -246,7 +247,7 @@ export const OnboardingIOS = (props: {
                     sun is never gated behind the demo. The dashboard's widget
                     invitation re-offers step 1 later. */}
                 <div class={styles.skipWrapper}>
-                  <Btn outline onClick={leaveToDashboard}>
+                  <Btn plain onClick={leaveToDashboard}>
                     set up later
                   </Btn>
                 </div>
@@ -257,7 +258,7 @@ export const OnboardingIOS = (props: {
               <div class={`${styles.step} pageTransitionIn`}>
                 <div class={styles.sunSpacer} ref={(el) => (spacerEl = el)} />
                 <div class="h2 h2Mindful">Give it a home</div>
-                <div class="txtSlightlyBigger">
+                <div class={styles.infoText}>
                   <p>
                     Add the {companionWord()} to your Home Screen: press and
                     hold an empty spot, tap <em>Edit</em>, then{" "}
@@ -276,7 +277,7 @@ export const OnboardingIOS = (props: {
                 </ButtonWrapper>
 
                 <div class={styles.skipWrapper}>
-                  <Btn outline onClick={leaveToDashboard}>
+                  <Btn plain onClick={leaveToDashboard}>
                     add it later
                   </Btn>
                 </div>
@@ -302,6 +303,7 @@ export const OnboardingIOS = (props: {
         getStep={getStep}
         getIsLeaving={getIsLeaving}
         getBaseSettle={getOnboardingSettle}
+        isFirstLight={!isReEntry}
         advanceFromWelcome={() => changeStep(1)}
         onPauseExperienced={() => setHasExperiencedPause(true)}
         onPauseVisibilityChange={setIsPauseOpen}

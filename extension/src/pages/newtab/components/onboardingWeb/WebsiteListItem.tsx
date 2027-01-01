@@ -10,8 +10,6 @@ export const WebsiteListItem: (props: {
   value: string;
   index: number;
   error?: string;
-  /** One line in the settings list, rather than a boxed field. */
-  plain?: boolean;
   update: (value: string) => void;
   remove: () => void;
 }) => JSX.Element = (props) => {
@@ -27,7 +25,7 @@ export const WebsiteListItem: (props: {
     <div class={styles.WebsiteListItemWrapper}>
       <div class={styles.WebsiteListItem}>
         <TextInput
-          plain={props.plain}
+          plain
           value={getValue()}
           placeholder="example.com"
           ariaLabel={`Website ${props.index + 1}`}

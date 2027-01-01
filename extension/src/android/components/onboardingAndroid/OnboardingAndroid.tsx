@@ -1,4 +1,7 @@
-import { MissingCapabilityView } from "@src/android/components/missingCapabilities/MissingCapabilities";
+import {
+  hasMissingOptionalCapability,
+  MissingCapabilityView,
+} from "@src/android/components/missingCapabilities/MissingCapabilities";
 import { SettingsAndroid } from "@src/android/components/settingsAndroid/SettingsAndroid";
 import ButtonWrapper from "@src/shared/components/ui/ButtonWrapper";
 import {
@@ -269,6 +272,7 @@ export const OnboardingAndroid = (props: {
     <div class={`${styles.wrapper}`}>
       <div
         class={styles.chrome}
+        classList={{ [styles.isFirstLight]: !isReEntry }}
         ref={chromeEl}
         aria-hidden={getIsPauseOpen() ? "true" : undefined}
         inert={getIsPauseOpen() ? true : undefined}
@@ -309,11 +313,10 @@ export const OnboardingAndroid = (props: {
 
             <Match when={getShownStep() === 1}>
               <div
-                class={`${styles.step} ${styles.stepUnderSky} pageTransitionIn`}
+                class={`${styles.step} ${styles.stepPicker} pageTransitionIn`}
               >
                 <SettingsAndroid
                   heading={`Where should the ${companionWord()} meet you?`}
-                  saveBtnTxt="save & continue"
                   onSave={handlePlacesSaved}
                 />
               </div>
@@ -325,7 +328,7 @@ export const OnboardingAndroid = (props: {
                 <MissingCapabilityView
                   requiredOnly={true}
                   onAllConfigured={() => {
-                    changeStep(3);
+                    changeStep(hasMissingOptionalCapability() ? 3 : 4);
                     setPermissionNotGiven(false);
                   }}
                   onPermissionDenied={() => {
@@ -350,7 +353,7 @@ export const OnboardingAndroid = (props: {
                 <div
                   class={`${styles.step} ${styles.stepUnderSky} pageTransitionIn`}
                 >
-                  <div>
+                  <div class={styles.infoText}>
                     <div class="h2 h2Mindful">Almost there</div>
                     <p>
                       A few permissions are still missing. You can finish
@@ -373,11 +376,6 @@ export const OnboardingAndroid = (props: {
                       </p>
                     </Show>
                     <div class={styles.actions}>
-                      <Show when={isShowWidgetOffer()}>
-                        <Btn onClick={handleOfferPin}>
-                          add it to your home screen
-                        </Btn>
-                      </Show>
                       <Btn
                         big
                         onClick={() => {
@@ -387,6 +385,11 @@ export const OnboardingAndroid = (props: {
                       >
                         finish setting up
                       </Btn>
+                      <Show when={isShowWidgetOffer()}>
+                        <Btn plain onClick={handleOfferPin}>
+                          add it to your home screen
+                        </Btn>
+                      </Show>
                       <Btn plain onClick={leaveToDashboard}>
                         later
                       </Btn>
@@ -398,7 +401,7 @@ export const OnboardingAndroid = (props: {
                   class={`${styles.step} ${styles.stepReady} pageTransitionIn`}
                 >
                   <div class={styles.sunSpacer} ref={(el) => (spacerEl = el)} />
-                  <div>
+                  <div class={styles.infoText}>
                     <div class="h2 h2Mindful">
                       The {companionWord()} is ready
                     </div>
@@ -443,6 +446,7 @@ export const OnboardingAndroid = (props: {
         getStep={getStep}
         getIsLeaving={getIsLeaving}
         getBaseSettle={getSunSettle}
+        isFirstLight={!isReEntry}
         advanceFromWelcome={() => changeStep(1)}
         onPauseExperienced={() => setHasExperiencedPause(true)}
         onPauseVisibilityChange={setIsPauseOpen}

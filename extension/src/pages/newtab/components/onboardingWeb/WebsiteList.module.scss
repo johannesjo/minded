@@ -5,31 +5,20 @@
 
 .WebsiteListItems {
   display: grid;
-  gap: 16px;
-  margin-top: 32px;
-  margin-bottom: 32px;
-  margin: 32px;
-  min-height: 0;
+  // As many columns as fit, each just wide enough for a host and its remove.
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-xs) var(--space-xl);
+  max-width: 720px;
   min-width: 0;
-
-  //@media (min-width: var(--bp-l)) {
-  grid-template-columns: repeat(1, 1fr);
-  @media (min-width: 600px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  @media (min-width: 800px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  > div {
-  }
+  margin: var(--space-lg) auto;
 }
 
+// Setup's list: adding belongs to the sites, the way on stands apart beneath.
 .controls {
-  gap: 16px;
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
 }
 
 .status {
@@ -54,7 +43,7 @@
   }
 
   .controls {
-    justify-content: flex-start;
+    align-items: flex-start;
     margin-inline-start: var(--settings-plain-btn-offset, 0);
   }
 

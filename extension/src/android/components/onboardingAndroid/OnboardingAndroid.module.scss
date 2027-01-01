@@ -1,3 +1,5 @@
+@import "../../../styles/mixins/mixins";
+
 // Height of the quiet band under the status bar where the small "sky" sun
 // rests during the setup steps. Reserved on every step so layouts don't shift
 // between steps; .skyProbe (measured by the component) marks its centre.
@@ -12,6 +14,7 @@ $sky-strip: 88px;
   // cutout and gesture pill. The steps themselves only add their uniform 16px.
   padding: var(--safe-area-inset-top) var(--safe-area-inset-right)
     var(--safe-area-inset-bottom) var(--safe-area-inset-left);
+  --sky-strip: #{$sky-strip};
 }
 
 // Content + Stepper as one unit, so the closing hand-off can fade the whole
@@ -21,6 +24,10 @@ $sky-strip: 88px;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+.isFirstLight {
+  @include wordsAfterSunrise;
 }
 
 .contentWrapper {
@@ -61,6 +68,13 @@ $sky-strip: 88px;
     #000 calc(100% - 16px),
     transparent
   );
+}
+
+// The app picker scrolls its own list under the sky band (see .withFooter in
+// SettingsAndroid), so its button can stand still beneath it.
+.stepPicker {
+  height: 100%;
+  padding-block: 0;
 }
 
 // The empty slot the hero steps (welcome / "ready") reserve for the disc -
@@ -130,9 +144,15 @@ $sky-strip: 88px;
   gap: 12px;
 }
 
-// Same measure as the desktop welcome's copy (OnboardingWeb .infoText), so the
-// two first-run screens speak at one size.
+// What setup says is spoken, like the prompts it leads to. Same measure and size
+// as the desktop welcome's copy (OnboardingWeb .infoText).
 .infoText {
-  max-width: 58ch;
+  max-width: 40ch;
   margin-inline: auto;
+
+  p {
+    @include displayVoice;
+    font-size: var(--fz-l);
+    line-height: 1.4;
+  }
 }

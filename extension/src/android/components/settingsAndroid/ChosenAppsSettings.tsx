@@ -57,7 +57,7 @@ export const ChosenAppsSettings = (props: { initialBlockedApps: string[] }) => {
       <p class={styles.description}>Where the {companionWord()} meets you.</p>
 
       <Show when={getRows().length}>
-        <div class={`${pickerStyles.appList} ${styles.list}`}>
+        <div class={pickerStyles.appList}>
           <For each={getRows()}>
             {(app) => (
               <AppRow

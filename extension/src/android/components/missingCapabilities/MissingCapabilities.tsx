@@ -1,4 +1,12 @@
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  Match,
+  onCleanup,
+  onMount,
+  Show,
+  Switch,
+} from "solid-js";
 import type { JSX } from "solid-js";
 import styles from "./MissingCapabilities.module.scss";
 import {
@@ -7,6 +15,7 @@ import {
 } from "@src/dataInterface/android/androidInterface";
 import { safeJsonParse } from "@src/util/safeJsonParse";
 import Btn from "@src/shared/components/ui/Btn";
+import { Reveal } from "@src/shared/components/ui/Reveal";
 import { companionWord } from "@src/shared/addWrapperClasses";
 
 // Capabilities minded cannot run without. Usage-access and battery-optimization
@@ -20,6 +29,13 @@ export const REQUIRED_CAPABILITIES = ["Accessibility", "SystemAlertWindow"];
 // rendered below the required ones and clearly flagged as optional so users
 // don't mistake them for mandatory setup steps.
 const OPTIONAL_CAPABILITIES = ["UsageStats", "BatteryOptimization"];
+
+const readMissingCapabilities = (): string[] =>
+  safeJsonParse<string[]>(androidInterface.getMissingCapabilities(), []);
+
+/** Whether the optional step would have anything to show. */
+export const hasMissingOptionalCapability = (): boolean =>
+  readMissingCapabilities().some((c) => OPTIONAL_CAPABILITIES.includes(c));
 
 // How long a granted card takes to glide out. Matches --dur-soft so the JS
 // unmount lines up with the CSS collapse - the card finishes easing away exactly
@@ -44,7 +60,6 @@ export const MissingCapabilityView = (props: {
   const [getMissingCapabilities, setMissingCapabilities] = createSignal<
     string[]
   >([]);
-  const [getCanContinue, setCanContinue] = createSignal<boolean>(false);
 
   // Capabilities just granted and now gliding out: kept mounted so the
   // collapse/fade can play (see EXIT_MS), then dropped from the list.
@@ -63,10 +78,7 @@ export const MissingCapabilityView = (props: {
   };
 
   const refreshMissingCapabilities = () => {
-    const mc = safeJsonParse<string[]>(
-      androidInterface.getMissingCapabilities(),
-      [],
-    );
+    const mc = readMissingCapabilities();
 
     // Cards for just-granted capabilities glide out instead of vanishing: keep
     // them mounted via the exiting set so the CSS collapse can run, then drop
@@ -111,22 +123,14 @@ export const MissingCapabilityView = (props: {
     // not skip past the other (devices vary in which of the two start missing),
     // and even granting all of them leaves the user here to move on at their own
     // pace via Continue - which is always available, since nothing blocks.
-    if (props.optionalOnly) {
-      setCanContinue(true);
-      return;
-    }
-
-    const blockingMissing = props.requiredOnly
-      ? mc.filter((c) => REQUIRED_CAPABILITIES.includes(c))
-      : mc;
-    setCanContinue(blockingMissing.length === 0);
+    if (props.optionalOnly) return;
 
     // Onboarding (requiredOnly) surfaces a Continue button instead of
     // auto-advancing: granting the required permissions must not skip past the
     // optional/recommended ones before the user can act on them. Elsewhere
     // (e.g. the dashboard banner) the view still auto-closes once everything
     // is resolved.
-    if (blockingMissing.length === 0 && !props.requiredOnly) {
+    if (mc.length === 0 && !props.requiredOnly) {
       finishAfterExit();
     }
   };
@@ -153,20 +157,10 @@ export const MissingCapabilityView = (props: {
   const hasOptionalVisible = () =>
     OPTIONAL_CAPABILITIES.some((c) => isVisible(c));
 
-  // Positive confirmation once every required capability is granted - shown only
-  // on the requiredOnly step, where the user lingers to press Continue (the
-  // optional step hands off to the celebratory "sun is ready" screen instead).
-  // Held back until the last required card has finished exiting so the card and
-  // the confirmation never cross over.
-  const showConfirmation = () =>
-    !!props.requiredOnly &&
-    REQUIRED_CAPABILITIES.every((c) => !getMissingCapabilities().includes(c)) &&
-    !REQUIRED_CAPABILITIES.some((c) => isExiting(c));
-
   const onMissingCapabilityClick = (capability: string) => {
-    t0 = setTimeout(() => {
-      setIsShowManualInstructions(true);
-    }, 1000);
+    if (capability === "Accessibility") {
+      t0 = setTimeout(() => setIsShowManualInstructions(true), 1000);
+    }
     androidInterface.onMissingCapabilityClick(capability);
   };
 
@@ -189,148 +183,190 @@ export const MissingCapabilityView = (props: {
           [styles.cardSlotExiting]: isExiting(cardProps.capability),
         }}
       >
-        <div class="card">{cardProps.children}</div>
+        <div>{cardProps.children}</div>
       </div>
+    </Show>
+  );
+
+  const AccessibilityAsk = () => (
+    <>
+      <p class={styles.permissionText}>
+        <em>minded</em> uses accessibility capabilities only to notice which app
+        is in the foreground: the moment you’ve opened one of the apps you
+        chose. Nothing else is read.
+      </p>
+      <Btn onClick={() => onMissingCapabilityClick("Accessibility")}>
+        Enable Accessibility Service
+      </Btn>
+
+      {/* The step people most often get lost in: the system list is long and
+          phones file downloaded apps under different names, so say exactly
+          where to look. */}
+      <Reveal isOpen={getIsShowManualInstructions()}>
+        <p class={styles.smallText}>
+          Can’t find it? In Accessibility, look under <em>Downloaded apps</em>{" "}
+          or <em>Installed apps</em>, open <em>minded</em> and switch it on.
+        </p>
+        <p class={styles.smallText}>
+          If it’s on but nothing happens, switching it off and on again usually
+          helps.
+        </p>
+      </Reveal>
+    </>
+  );
+
+  const OverlayAsk = () => (
+    <>
+      <p class={styles.permissionText}>
+        The overlay permission lets the {companionWord()} appear over that app.
+        Your phone may call it “display over other apps” or “appear on top”.
+      </p>
+      <Btn onClick={() => onMissingCapabilityClick("SystemAlertWindow")}>
+        Enable Overlay Permission
+      </Btn>
+    </>
+  );
+
+  const PrivacyNote = () => (
+    <p class={styles.privacyNote}>
+      Everything stays on your device. Nothing is ever sent anywhere.
+    </p>
+  );
+
+  // Setup asks for one thing at a time: the first permission still missing,
+  // the next once that one has faded away, and then only the way on.
+  const getRequiredBeat = createMemo(
+    () => REQUIRED_CAPABILITIES.find((c) => isVisible(c)) ?? "granted",
+  );
+
+  const RequiredSetup = () => (
+    <Show when={getRequiredBeat()} keyed>
+      {(beat) => (
+        <div
+          class={`${styles.beat} pageTransitionIn`}
+          classList={{ [styles.beatLeaving]: isExiting(beat) }}
+        >
+          <Switch>
+            <Match when={beat === "Accessibility"}>
+              <div class={`txtBig ${styles.heading}`}>
+                First, let the {companionWord()} notice when you open those
+                apps.
+              </div>
+              <AccessibilityAsk />
+            </Match>
+            <Match when={beat === "SystemAlertWindow"}>
+              <div class={`txtBig ${styles.heading}`}>
+                Let the {companionWord()} meet you in those apps.
+              </div>
+              <OverlayAsk />
+            </Match>
+            <Match when={beat === "granted"}>
+              <div class="txtBig" role="status">
+                That’s all it needs.
+              </div>
+            </Match>
+          </Switch>
+
+          {/* Once everything is granted there is nothing left to decline. */}
+          <div class={styles.footerBtn}>
+            {beat === "granted" ? (
+              <Btn big onClick={() => props.onAllConfigured?.()}>
+                continue
+              </Btn>
+            ) : (
+              <Btn plain onClick={() => props.onPermissionDenied?.()}>
+                maybe later
+              </Btn>
+            )}
+          </div>
+          <Show when={beat === "Accessibility"}>
+            <PrivacyNote />
+          </Show>
+        </div>
+      )}
     </Show>
   );
 
   return (
     <div class={styles.container + " pageTransitionIn"}>
       <div class={styles.innerContainer}>
-        <Show
-          when={showConfirmation()}
-          fallback={
-            <div class="txtSlightlyBigger">
-              {props.optionalOnly ? (
-                <Show when={hasOptionalVisible()}>
-                  Optional: these help the {companionWord()} appear more
-                  reliably.
-                </Show>
-              ) : (
-                <>
-                  Two permissions let the {companionWord()} meet you in the apps
-                  you chose: one to notice the moment, one to appear in it.
-                </>
-              )}
-            </div>
-          }
-        >
-          <div class={`${styles.confirmation} pageTransitionIn`}>
-            <span class={styles.confirmCheck} aria-hidden="true" />
-            <span class="txtSlightlyBigger">Permissions granted.</span>
-          </div>
-        </Show>
-        <Show when={!props.optionalOnly}>
-          <PermissionCard capability="Accessibility">
-            <p class={styles.permissionText}>
-              <em>minded</em> uses accessibility capabilities only to notice
-              which app is in the foreground – the moment you’ve opened one of
-              the apps you chose. Nothing else is read.
-            </p>
-            <Btn onClick={() => onMissingCapabilityClick("Accessibility")}>
-              Enable Accessibility Service
-            </Btn>
-
-            {getIsShowManualInstructions() && (
+        <Show when={!props.requiredOnly} fallback={<RequiredSetup />}>
+          <div class="txtBig">
+            {props.optionalOnly ? (
+              <Show when={hasOptionalVisible()} fallback="That’s everything.">
+                Optional: these help the {companionWord()} appear more reliably.
+              </Show>
+            ) : (
               <>
-                {/* The step people most often get lost in: the system list
-                    is long and phones file downloaded apps under different
-                    names, so say exactly where to look. */}
-                <p class={styles.smallText}>
-                  Can’t find it? In Accessibility, look under{" "}
-                  <em>Downloaded apps</em> or <em>Installed apps</em>, open{" "}
-                  <em>minded</em> and switch it on.
-                </p>
-                <p class={styles.smallText}>
-                  If it’s on but nothing happens, switching it off and on again
-                  usually helps.
-                </p>
+                Two permissions let the {companionWord()} meet you in the apps
+                you chose: one to notice the moment, one to appear in it.
               </>
             )}
-          </PermissionCard>
-
-          <PermissionCard capability="SystemAlertWindow">
-            <p class={styles.permissionText}>
-              The overlay permission lets the {companionWord()} appear over that
-              app – the pause itself.
-            </p>
-            <Btn onClick={() => onMissingCapabilityClick("SystemAlertWindow")}>
-              Enable Overlay Permission
-            </Btn>
-          </PermissionCard>
-        </Show>
-        {/* Optional capabilities are deferred during the required onboarding
-            step (requiredOnly) so a first-run user meets two cards, not four.
-            They get their own dedicated step afterwards (optionalOnly), and
-            also surface via the dashboard's missing-permissions banner. */}
-        <Show when={!props.requiredOnly && hasOptionalVisible()}>
-          <div class={styles.optionalSection}>
-            {!props.optionalOnly && (
-              <p class={styles.optionalHeading}>
-                Recommended. <em>minded</em> already works with the permissions
-                above; the steps below are optional and make detection more
-                reliable.
-              </p>
-            )}
-            <PermissionCard capability="UsageStats">
-              {/* The optional-only step already says so above. */}
-              {!props.optionalOnly && (
-                <span class={styles.optionalBadge}>Optional</span>
-              )}
-              <p class={styles.permissionText}>
-                <em>minded</em> uses usage access as a backup way to detect the
-                app in the foreground. Without it, detection is less reliable
-                for apps with long loading screens.
-              </p>
-              <Btn onClick={() => onMissingCapabilityClick("UsageStats")}>
-                Enable Usage Access
-              </Btn>
-            </PermissionCard>
-            <PermissionCard capability="BatteryOptimization">
-              {/* The optional-only step already says so above. */}
-              {!props.optionalOnly && (
-                <span class={styles.optionalBadge}>Optional</span>
-              )}
-              <p class={styles.permissionText}>
-                Battery optimization can quietly stop <em>minded</em> in the
-                background, and then the {companionWord()} no longer appears.
-                Excluding <em>minded</em> lets it keep meeting you.
-              </p>
-              <Btn
-                onClick={() => onMissingCapabilityClick("BatteryOptimization")}
-              >
-                Disable Battery Optimization
-              </Btn>
-            </PermissionCard>
           </div>
+          <Show when={!props.optionalOnly}>
+            <PermissionCard capability="Accessibility">
+              <AccessibilityAsk />
+            </PermissionCard>
+            <PermissionCard capability="SystemAlertWindow">
+              <OverlayAsk />
+            </PermissionCard>
+          </Show>
+          {/* Setup defers these to a step of their own (optionalOnly), so a
+              first-run user never meets all four at once. They also surface via
+              the dashboard's missing-permissions banner. */}
+          <Show when={hasOptionalVisible()}>
+            <div class={styles.optionalSection}>
+              {!props.optionalOnly && (
+                <p class={styles.optionalHeading}>
+                  Recommended. <em>minded</em> already works with the
+                  permissions above; these only make it more reliable.
+                </p>
+              )}
+              <PermissionCard capability="UsageStats">
+                <p class={styles.permissionText}>
+                  <em>minded</em> uses usage access only as a second way to
+                  notice which app is in the foreground. It helps with apps that
+                  take long to load.
+                </p>
+                <Btn
+                  outline
+                  onClick={() => onMissingCapabilityClick("UsageStats")}
+                >
+                  Enable Usage Access
+                </Btn>
+              </PermissionCard>
+              <PermissionCard capability="BatteryOptimization">
+                <p class={styles.permissionText}>
+                  Battery optimization can quietly stop <em>minded</em> in the
+                  background, and then the {companionWord()} no longer appears.
+                </p>
+                <Btn
+                  outline
+                  onClick={() =>
+                    onMissingCapabilityClick("BatteryOptimization")
+                  }
+                >
+                  Disable Battery Optimization
+                </Btn>
+              </PermissionCard>
+            </div>
+          </Show>
+
+          {/* The optional step never blocks: its always-available continue is
+              the skip, so it has no declining opt-out. */}
+          <div class={styles.footerBtn}>
+            {props.optionalOnly ? (
+              <Btn big onClick={() => props.onAllConfigured?.()}>
+                continue
+              </Btn>
+            ) : (
+              <Btn plain onClick={() => props.onPermissionDenied?.()}>
+                maybe later
+              </Btn>
+            )}
+          </div>
+          <PrivacyNote />
         </Show>
-
-        {(props.requiredOnly || props.optionalOnly) && getCanContinue() && (
-          <Btn
-            big
-            class={styles.footerBtn}
-            onClick={() => props.onAllConfigured?.()}
-          >
-            continue
-          </Btn>
-        )}
-
-        {/* The optional step never blocks - its always-available Continue is the
-            skip - so it omits the declining opt-out shown on the required step. */}
-        {/* Once everything is granted there is nothing left to decline. */}
-        {!props.optionalOnly && !showConfirmation() && (
-          <Btn
-            outline
-            class={styles.footerBtn}
-            onClick={() => props.onPermissionDenied?.()}
-          >
-            maybe later
-          </Btn>
-        )}
-
-        <p class={styles.privacyNote}>
-          Everything stays on your device. Nothing is ever sent anywhere.
-        </p>
       </div>
     </div>
   );

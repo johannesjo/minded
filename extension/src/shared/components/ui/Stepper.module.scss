@@ -1,106 +1,62 @@
+// Small dots in the colour of the words, quieter than anything they stand
+// under. Each sits in a tall, roomy target, so the steps behind stay easy to
+// reach.
 .stepper {
-  // Five onboarding dots must still fit a 320px viewport. Let the circles,
-  // connectors and edge breathing room contract together, then settle at the
-  // existing desktop dimensions once space is available.
-  --spacing-medium: clamp(8px, 3vw, 16px);
-  --step-size: clamp(44px, 13vw, 52px);
-  // Same base color as active/done; the inactive look comes from the
-  // step's reduced opacity, not a different fill.
-  --color-inactive: var(--btn-bg-selected);
-  --color-active: var(--btn-bg-selected);
-  --line-height: 3px;
-  --line-width: clamp(8px, 4vw, 32px);
-  --color-line: var(--btn-bg);
-
   display: flex;
   justify-content: center;
   align-self: center;
-  width: fit-content;
   max-width: 100%;
-  padding: var(--spacing-medium);
+  padding: var(--space-sm);
   margin: auto auto 0;
-
-  &.isNoGoBack .step {
-    cursor: default;
-  }
 }
 
 .step {
   appearance: none;
-  border: 0;
-  color: var(--c-fg);
-  width: var(--step-size);
-  height: var(--step-size);
-  flex: 0 0 var(--step-size);
-  background-color: var(--color-inactive);
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  // opacity, not background-color: --color-inactive and --color-active are
-  // deliberately the same value (see above), so opacity is the only property
-  // that actually changes between states - transitioning anything else made
-  // every step advance a hard cut.
-  transition: opacity var(--dur-quick) var(--ease-out);
-  position: relative;
-  opacity: 0.5;
-  cursor: default;
-  font: inherit;
+  width: 32px;
+  height: 44px;
   padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
 
-  &.active {
-    background-color: var(--color-active);
-    opacity: 1;
-    &::after {
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--c-fg);
+    opacity: 0.22;
+    // Opacity and size only, so a step is never ticked off with a hard cut.
+    transition:
+      opacity var(--dur-soft) var(--ease-out),
+      transform var(--dur-soft) var(--ease-out);
+  }
+
+  &.done {
+    &:enabled {
+      cursor: pointer;
+    }
+
+    &::before {
       opacity: 0.5;
     }
   }
-  &.done {
-    background-color: var(--color-active);
-    opacity: 1;
-    cursor: pointer;
-  }
 
-  &:disabled {
-    cursor: default;
+  &.active::before {
+    opacity: 0.9;
+    transform: scale(1.3);
   }
 
   // Keyboard focus ring - same treatment as links/buttons.
   &:focus-visible {
-    outline: 2px solid var(--c-link-color);
-    outline-offset: 3px;
-  }
+    outline: none;
 
-  &:not(:last-child) {
-    margin-right: calc(var(--line-width));
-  }
-
-  &:not(:last-child)::after {
-    content: "";
-    height: var(--line-height);
-    width: var(--line-width);
-    background-color: var(--color-line);
-    position: absolute;
-    left: 100%;
-    transition: opacity var(--dur-quick) var(--ease-out);
-  }
-}
-
-// The number ↔ check glyph is swapped in the DOM on advance (Solid re-creates
-// the node), so the incoming glyph eases in on mount instead of popping - the
-// step dot's own opacity ease carries the rest of the softness.
-.stepContent {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  animation: stepContentIn var(--dur-quick) var(--ease-out);
-}
-
-@keyframes stepContentIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+    &::before {
+      outline: 2px solid var(--c-link-color);
+      outline-offset: 4px;
+    }
   }
 }

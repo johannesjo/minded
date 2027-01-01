@@ -200,6 +200,9 @@ export const WebsiteList: (props: {
     const validation = validateItems(newItems);
     setItems(getDisplayItems(newItems, validation));
     setErrors(validation.errors);
+    // The complaint goes with what it was about.
+    if (saveState().type === "error" && !Object.keys(validation.errors).length)
+      setSaveState({ type: "idle" });
     return validation;
   };
 
@@ -270,7 +273,6 @@ export const WebsiteList: (props: {
               value={item}
               index={index()}
               error={errors()[index()]}
-              plain={props.showSaveButton === false}
               update={(value) => updateItem(index(), value)}
               remove={() => removeItem(index())}
             />
@@ -297,16 +299,17 @@ export const WebsiteList: (props: {
       </Show>
 
       <div class={styles.controls}>
-        <Btn plain={props.showSaveButton === false} onClick={addItem}>
+        <Btn plain onClick={addItem}>
           <Ico name="add" /> Add
         </Btn>
 
         {props.showSaveButton !== false && (
           <Btn
+            big
             disabled={saveState().type === "saving"}
             onClick={saveAndContinue}
           >
-            <Ico name="send" /> Save & Continue
+            continue
           </Btn>
         )}
       </div>

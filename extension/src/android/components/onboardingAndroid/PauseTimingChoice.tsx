@@ -57,6 +57,7 @@ export const PauseTimingChoice = (): JSX.Element => {
           {(enabled) => (
             <Btn
               variant="toggle"
+              plain
               selected={getTiming().enabled === enabled}
               aria-pressed={getTiming().enabled === enabled}
               onClick={() => choose(enabled)}

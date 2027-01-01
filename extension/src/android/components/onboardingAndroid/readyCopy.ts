@@ -23,5 +23,5 @@ export const getReadyCopy = (
     return `When you open one of those apps, the ${objectName} appears: a moment to pause. You can always fling it away.`;
   }
   const time = `${graceMinutes} ${graceMinutes === 1 ? "minute" : "minutes"}`;
-  return `When you open one of those apps, a little ${objectName} keeps you company. After about ${time} it offers a moment to pause. You can always fling it away.`;
+  return `In those apps, a little ${objectName} keeps you company. After about ${time} it offers a moment to pause. You can always fling it away.`;
 };

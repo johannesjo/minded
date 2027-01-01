@@ -5,8 +5,8 @@ import {
   getSyncData,
   updateBlockedApps,
 } from "@src/dataInterface/commonSyncDataInterface";
-import { Ico } from "@src/shared/components/ui/Ico";
 import { Checkbox } from "@src/shared/components/ui/Checkbox";
+import { Reveal } from "@src/shared/components/ui/Reveal";
 import { AppRow } from "./AppRow";
 import Btn from "@src/shared/components/ui/Btn";
 import { companionWord } from "@src/shared/addWrapperClasses";
@@ -23,7 +23,6 @@ import {
 import { readInstalledApps } from "./installedApps";
 
 export const SettingsAndroid = (props: {
-  saveBtnTxt?: string;
   /** Heading above the app list. Onboarding overrides it with presence framing. */
   heading?: string;
   /**
@@ -33,9 +32,9 @@ export const SettingsAndroid = (props: {
    */
   onSave?: (selectedApps: string[]) => void;
   /**
-   * When true, each app toggle persists immediately and the save/back
-   * buttons are hidden. Used by the settings screen. Onboarding leaves
-   * this off so the bottom button can act as "save & continue".
+   * When true, each app toggle persists immediately and there is no button.
+   * Used by the settings screen. Onboarding leaves this off: its "continue"
+   * saves, and arrives once there is a place to save.
    */
   autoSave?: boolean;
   initialBlockedApps?: string[];
@@ -128,84 +127,92 @@ export const SettingsAndroid = (props: {
     !!getSelectedApps()?.length || widgetPlacement.getIsPlaced();
 
   return (
-    <div class="pageTransitionIn">
-      <div class={`txtBig ${styles.inset}`}>
-        {props.heading || "Choose the apps where the sun should meet you."}
-      </div>
+    <div
+      class="pageTransitionIn"
+      classList={{ [styles.withFooter]: !props.autoSave }}
+    >
+      <div class={styles.scroller}>
+        <div class={`txtBig ${styles.inset}`}>
+          {props.heading ||
+            `Choose the apps where the ${companionWord()} should meet you.`}
+        </div>
 
-      {/* The widget row is a costless, permission-free place - it must stay
+        {/* The widget row is a costless, permission-free place - it must stay
           reachable even if the app enumeration is slow or fails (returns []),
           so it lives above the loading gate, not inside it. */}
-      <div class={styles.appList}>
-        <Show when={isShowWidgetRow()}>
-          <div
-            class={styles.appEntry}
-            classList={{
-              [styles.appEntryDone]: widgetPlacement.getIsPlaced(),
-            }}
-            onClick={handleWidgetRowClick}
-          >
-            <div class={styles.checkboxDisplay}>
-              <Checkbox
-                checked={widgetPlacement.getIsPlaced()}
-                onChange={() => {}}
-              />
-            </div>
-            <span class={styles.appName}>
-              Your home screen
-              <span class={styles.appEntrySub}>
-                {widgetPlacement.getIsPlaced()
-                  ? `the ${companionWord()} rests there as a widget`
-                  : `the ${companionWord()} as a widget – no permissions needed`}
+        <div class={styles.appList}>
+          <Show when={isShowWidgetRow()}>
+            <div
+              class={styles.appEntry}
+              classList={{
+                [styles.appEntryDone]: widgetPlacement.getIsPlaced(),
+              }}
+              onClick={handleWidgetRowClick}
+            >
+              <div class={styles.checkboxDisplay}>
+                <Checkbox
+                  checked={widgetPlacement.getIsPlaced()}
+                  onChange={() => {}}
+                />
+              </div>
+              <span class={styles.appName}>
+                Your home screen
+                <span class={styles.appEntrySub}>
+                  {widgetPlacement.getIsPlaced()
+                    ? `the ${companionWord()} rests there as a widget`
+                    : `the ${companionWord()} as a widget – no permissions needed`}
+                </span>
               </span>
-            </span>
-          </div>
-          <Show when={getIsShowManualPinHint()}>
-            <p class={styles.manualPinHint}>
-              Your launcher doesn’t support adding it from here: long-press your
-              home screen → Widgets → <em>minded</em>.
-            </p>
-          </Show>
-        </Show>
-        <Show when={isShowFilter()}>
-          <input
-            class={styles.filter}
-            type="search"
-            placeholder="Find an app"
-            aria-label="Find an app"
-            autocomplete="off"
-            value={getFilter()}
-            onInput={(e) => setFilter(e.currentTarget.value)}
-          />
-        </Show>
-        {getAvailableApps().length === 0 ? (
-          <div class={styles.inset}>Loading apps…</div>
-        ) : (
-          <For
-            each={getShownApps()}
-            fallback={
-              <p class={styles.noMatch} role="status">
-                No app by that name.
+            </div>
+            <Show when={getIsShowManualPinHint()}>
+              <p class={styles.manualPinHint}>
+                Your launcher doesn’t support adding it from here: long-press
+                your home screen → Widgets → <em>minded</em>.
               </p>
-            }
-          >
-            {(app) => (
-              <AppRow
-                name={app.name}
-                checked={getSelectedApps().includes(app.packageName)}
-                onToggle={() => handleToggleApp(app.packageName)}
-              />
-            )}
-          </For>
-        )}
+            </Show>
+          </Show>
+          <Show when={isShowFilter()}>
+            <input
+              class={styles.filter}
+              type="search"
+              placeholder="Find an app"
+              aria-label="Find an app"
+              autocomplete="off"
+              value={getFilter()}
+              onInput={(e) => setFilter(e.currentTarget.value)}
+            />
+          </Show>
+          {getAvailableApps().length === 0 ? (
+            <div class={styles.inset}>Loading apps…</div>
+          ) : (
+            <For
+              each={getShownApps()}
+              fallback={
+                <p class={styles.noMatch} role="status">
+                  No app by that name.
+                </p>
+              }
+            >
+              {(app) => (
+                <AppRow
+                  name={app.name}
+                  checked={getSelectedApps().includes(app.packageName)}
+                  onToggle={() => handleToggleApp(app.packageName)}
+                />
+              )}
+            </For>
+          )}
+        </div>
       </div>
 
       {!props.autoSave && (
-        <div class={styles.footer}>
-          <Btn disabled={!hasChosenAPlace()} onClick={handleSave}>
-            <Ico name="send" /> {props.saveBtnTxt || "Save"}
-          </Btn>
-        </div>
+        <Reveal isOpen={hasChosenAPlace()}>
+          <div class={styles.footer}>
+            <Btn big onClick={handleSave}>
+              continue
+            </Btn>
+          </div>
+        </Reveal>
       )}
     </div>
   );

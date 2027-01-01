@@ -138,6 +138,21 @@ describe("web onboarding sun continuity", () => {
     }
   });
 
+  it("lets the sun rise before the first words, but only at the first meeting", () => {
+    const sun = source("src/shared/components/interaction/sun/Sun.tsx");
+
+    expect(sun).toMatch(
+      /props\.isRisingIn && !prefersReducedMotion\(\)[\s\S]{0,160}riseToRest\(/,
+    );
+    for (const file of [
+      "src/android/components/onboardingAndroid/OnboardingAndroid.tsx",
+      "src/ios/components/onboardingIOS/OnboardingIOS.tsx",
+    ]) {
+      // Coming back to finish setup, the sun lifts off the dashboard's bar.
+      expect(source(file)).toContain("isFirstLight={!isReEntry}");
+    }
+  });
+
   it("rests on the hero, setup sky, final hero, then dashboard companion", () => {
     expect(getWebOnboardingSunSettle(at(0), anchors())).toEqual(HERO);
     expect(getWebOnboardingSunSettle(at(1), anchors())).toEqual(SKY);
@@ -213,6 +228,13 @@ describe("web onboarding rehearses both intervention outcomes", () => {
     }
   });
 
+  // A ring around "1 min" after a tap reads as a choice already made.
+  it("carries focus between beats only for someone using the keyboard", () => {
+    const component = onboarding();
+
+    expect(component.match(/if \(!isUsingKeyboard\) return;/g)).toHaveLength(3);
+  });
+
   it("shows the real time choices but starts nothing from them", () => {
     const component = onboarding();
 
@@ -277,11 +299,11 @@ describe("narrow onboarding geometry", () => {
     expect(styles).toMatch(/min-width:\s*0/);
   });
 
-  it("lets step dots and connecting lines contract on a 320px viewport", () => {
+  it("fits five step dots into a 320px viewport", () => {
     const styles = source("src/shared/components/ui/Stepper.module.scss");
+    const dotWidth = Number(styles.match(/\n\s*width:\s*(\d+)px/)?.[1]);
 
-    expect(styles).toMatch(/--step-size:\s*clamp\(44px,/);
-    expect(styles).toMatch(/--line-width:\s*clamp\(/);
-    expect(styles).toMatch(/max-width:\s*100%/);
+    expect(dotWidth).toBeGreaterThanOrEqual(24);
+    expect(dotWidth * 5).toBeLessThan(320);
   });
 });

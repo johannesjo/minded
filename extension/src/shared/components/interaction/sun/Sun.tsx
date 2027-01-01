@@ -117,6 +117,11 @@ interface SunProps {
    * CompanionSun did exactly this.
    */
   minimizeWillChange?: boolean;
+  /**
+   * Mounted into a settle, the disc normally just stands there. With this it
+   * comes up from below the horizon instead: the very first time it is met.
+   */
+  isRisingIn?: boolean;
   tapThreshold?: number;
   isTapEnabled?: boolean;
   isDragEnabled?: boolean;
@@ -433,8 +438,19 @@ export const Sun: Component<SunProps> = (props) => {
         setDragOffset(target);
         setRestOffset(target);
         setScale(restScaleForSettle(props.settle));
-        restingSettle = props.settle;
-        snapRelease.schedule();
+        if (props.isRisingIn && !prefersReducedMotion()) {
+          setIsSettlingIntoRole(true);
+          const settle = props.settle;
+          riseToRest(
+            settle,
+            restScaleForSettle(settle),
+            () => landOn(settle),
+            FIRST_RISE_MS,
+          );
+        } else {
+          restingSettle = props.settle;
+          snapRelease.schedule();
+        }
       }
     }
 
@@ -474,6 +490,8 @@ export const Sun: Component<SunProps> = (props) => {
 
   // The way home after a fling: a short path, taken slowly (see riseToRest).
   const HORIZON_RISE_MS = 1700;
+  // The first sunrise of all may take its time.
+  const FIRST_RISE_MS = 2400;
   // The halo eases with the settle glide it travels with (sunGlideTiming).
   // The settle, read once per change: a host may build it fresh on every read
   // (props are getters), and both the settle effect and the halo's "landed"
@@ -727,6 +745,26 @@ export const Sun: Component<SunProps> = (props) => {
     setTapCount(0);
   };
 
+  const landOn = (settle: SunSettle) => {
+    // The glide has landed; the disc is grabbable again (the breath loop that
+    // may start below is take-over-safe, unlike the glide).
+    restingSettle = settle;
+    settleHalo.land(settle);
+    setIsSettlingIntoRole(false);
+    if (settle.breathe) {
+      startBreathCycle(
+        restScaleForSettle(settle),
+        settle.breathPattern ?? BREATH_PAUSE_PATTERN,
+        {
+          loop: settle.breathLoop,
+          peakBonus: settle.breathPeakBonus,
+        },
+      );
+    } else {
+      setIsAnimating(false);
+    }
+  };
+
   // A sun that was flung over the top comes back the way a sun does: whole, from
   // below the horizon. (Gliding it home from up there would streak it across the
   // screen, and fading it in on the spot showed the clouds through it. A disc
@@ -735,6 +773,7 @@ export const Sun: Component<SunProps> = (props) => {
     settle: SunSettle,
     restScale: number,
     onDone: () => void,
+    duration = HORIZON_RISE_MS,
   ) => {
     const rest = getAnchorOffset(settle);
     const restY = getSunCenterForOffset(rest)?.y ?? window.innerHeight;
@@ -743,7 +782,7 @@ export const Sun: Component<SunProps> = (props) => {
     animateOffsetScaleTo(
       () => getAnchorOffset(settle),
       restScale,
-      HORIZON_RISE_MS,
+      duration,
       onDone,
       { x: rest.x, y: rest.y + below },
     );
@@ -866,25 +905,7 @@ export const Sun: Component<SunProps> = (props) => {
     setRestOffset(target);
     const duration = settleGlideMs(settle, fromSettle);
 
-    const onSettled = () => {
-      // The glide has landed; the disc is grabbable again (the breath loop that
-      // may start below is take-over-safe, unlike the glide).
-      restingSettle = settle;
-      settleHalo.land(settle);
-      setIsSettlingIntoRole(false);
-      if (settle.breathe) {
-        startBreathCycle(
-          restScale,
-          settle.breathPattern ?? BREATH_PAUSE_PATTERN,
-          {
-            loop: settle.breathLoop,
-            peakBonus: settle.breathPeakBonus,
-          },
-        );
-      } else {
-        setIsAnimating(false);
-      }
-    };
+    const onSettled = () => landOn(settle);
 
     if (prefersReducedMotion()) {
       cancelSettleFrame();

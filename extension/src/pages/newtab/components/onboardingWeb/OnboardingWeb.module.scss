@@ -1,3 +1,5 @@
+@import "../../../../styles/mixins/mixins";
+
 $sky-strip: 88px;
 
 .welcomeWrapper {
@@ -16,6 +18,10 @@ $sky-strip: 88px;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+.isFirstLight {
+  @include wordsAfterSunrise;
 }
 
 .isLeaving {
@@ -45,7 +51,8 @@ $sky-strip: 88px;
     transparent 0,
     transparent #{$sky-strip * 0.55},
     #000 $sky-strip,
-    #000 100%
+    #000 calc(100% - 24px),
+    transparent
   );
 }
 
@@ -72,8 +79,14 @@ $sky-strip: 88px;
 }
 
 .infoText {
-  max-width: 58ch;
+  max-width: 40ch;
   margin-inline: auto;
+
+  p {
+    @include displayVoice;
+    font-size: var(--fz-l);
+    line-height: 1.4;
+  }
 }
 
 .completionError {

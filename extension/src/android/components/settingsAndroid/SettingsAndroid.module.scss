@@ -9,7 +9,6 @@
 .appList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   margin: 16px;
   // Soft entrance for the section as the page opens (a pure opacity fade, so
   // it's safe under prefers-reduced-motion). The list is mounted from the
@@ -32,9 +31,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
-  background: var(--dashboard-card-bg);
-  border-radius: var(--border-radius);
+  padding-block: 12px;
+  text-align: start;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
@@ -81,23 +79,38 @@
   pointer-events: none;
 }
 
-// The save sits under a list that runs to 100+ apps on a real phone. Pinned to
-// the bottom of the scrolling step, it's always in reach instead of at the far
-// end of the list.
+// Setup's picker: the list scrolls on its own, and "continue" stands beneath it,
+// always in reach on a phone with 100+ apps. Rows dissolve before they meet the
+// resting sun above or the button below.
+.withFooter {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > .scroller {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding-top: var(--sky-strip, 0);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent calc(var(--sky-strip, 0px) * 0.6),
+      #000 var(--sky-strip, 0px),
+      #000 calc(100% - 48px),
+      transparent
+    );
+  }
+}
+
 .footer {
-  position: sticky;
-  bottom: 0;
-  padding: 24px 16px 0;
-  // Rows scrolling beneath soften into a frosted fade instead of showing
-  // through the button; the mask lets the blur ease in from nothing.
-  backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to bottom, transparent, #000 24px);
+  padding-top: 16px;
 }
 
 // Only on phones with a long list (APP_FILTER_MIN_APPS): typing three letters
 // beats scrolling past a hundred rows.
 .filter {
   @include formInput();
+  margin-block: 8px;
   // It appears with the apps, after the list's own entrance has run - so it
   // eases in with them rather than popping in above.
   animation: appListFadeIn 0.3s var(--ease-out);

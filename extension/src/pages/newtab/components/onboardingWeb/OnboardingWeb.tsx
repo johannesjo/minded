@@ -142,9 +142,21 @@ export const OnboardingWeb: (props: {
     }),
   );
 
+  // Focus is only carried from beat to beat for someone using the keyboard:
+  // after a tap it would ring the first choice as if it were already chosen.
+  let isUsingKeyboard = false;
+  const noteKey = () => (isUsingKeyboard = true);
+  const notePointer = () => (isUsingKeyboard = false);
+
   onMount(() => {
     window.addEventListener("resize", measureAnchors);
-    onCleanup(() => window.removeEventListener("resize", measureAnchors));
+    window.addEventListener("keydown", noteKey, true);
+    window.addEventListener("pointerdown", notePointer, true);
+    onCleanup(() => {
+      window.removeEventListener("resize", measureAnchors);
+      window.removeEventListener("keydown", noteKey, true);
+      window.removeEventListener("pointerdown", notePointer, true);
+    });
   });
 
   const getSunSettle = createMemo<SunSettle | null>((previous) => {
@@ -215,6 +227,7 @@ export const OnboardingWeb: (props: {
   // until they follow the spoken question in, so wait for that reveal, and
   // never take focus from something the user has moved to meanwhile.
   const focusFirstTimeChoiceOnReveal = (stepEl: HTMLElement) => {
+    if (!isUsingKeyboard) return;
     const onRevealEnd = (event: AnimationEvent) => {
       const target = event.target as HTMLElement;
       if (!target.classList.contains("time-options-grid")) return;
@@ -229,6 +242,7 @@ export const OnboardingWeb: (props: {
   // After a pick the chosen time button is gone; carry keyboard focus on to
   // the next control (never taking it from one the user moved to).
   const focusButtonWhenUnclaimed = (stepEl: HTMLElement) => {
+    if (!isUsingKeyboard) return;
     requestAnimationFrame(() => {
       const active = document.activeElement;
       if (active && active !== document.body) return;
@@ -238,6 +252,7 @@ export const OnboardingWeb: (props: {
 
   const cancelTimePractice = () => {
     changeWelcomeView("hints");
+    if (!isUsingKeyboard) return;
     // Keyboard users land back on the disc they continued from. The cancel
     // button is fading out with its beat, so release it first - the sun only
     // takes a focus request that wouldn't steal from a live control.
@@ -318,7 +333,10 @@ export const OnboardingWeb: (props: {
     <div class={styles.welcomeWrapper}>
       <div
         class={styles.chrome}
-        classList={{ [styles.isLeaving]: getIsLeaving() }}
+        classList={{
+          [styles.isFirstLight]: true,
+          [styles.isLeaving]: getIsLeaving(),
+        }}
         ref={chromeEl}
         aria-hidden={getIsLeaving() ? "true" : undefined}
         inert={getIsLeaving() ? true : undefined}
@@ -406,8 +424,8 @@ export const OnboardingWeb: (props: {
                 </div>
                 <div class={styles.infoText}>
                   <p>
-                    Add the sites where you tend to get pulled in. The{" "}
-                    {companionWord()} shows up only there, nowhere else.
+                    The sites where you tend to get pulled in. It shows up
+                    nowhere else.
                   </p>
                 </div>
                 <WebsiteList
@@ -442,7 +460,7 @@ export const OnboardingWeb: (props: {
                     </Btn>
                     {getTrySite() && (
                       <Btn
-                        soft
+                        plain
                         disabled={getIsSavingCompletion()}
                         onClick={tryOnSite}
                       >
@@ -475,6 +493,7 @@ export const OnboardingWeb: (props: {
         getStep={getStep}
         getIsLeaving={getIsLeaving}
         getBaseSettle={getSunSettle}
+        isFirstLight={true}
         advanceFromWelcome={() => changeStep(WEB_ONBOARDING_SITES_STEP)}
         welcomeGesture="intervention"
         onWelcomeContinue={() => changeWelcomeView("choosing")}
