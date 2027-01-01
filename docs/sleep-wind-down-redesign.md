@@ -94,8 +94,7 @@ Where the sections below say *fling = skip*, *once per night / full stop*, or
 
 **Cleaned up since:** the old mini-app view, its texts, its Android entry and
 overlay window, the snooze and the dead sync fields are deleted. Kept:
-`SleepWindDownWindow.kt` (the skip check-in and the bell still read the bedtime
-window) and `sleepWindDownDismissedNightId`, the settle guard - which nothing
+`SleepWindDownWindow.kt` (the skip check-in still reads the bedtime window) and `sleepWindDownDismissedNightId`, the settle guard - which nothing
 writes any more since the guided flow went, so the settle returns on every
 bedtime interrupt.
 
