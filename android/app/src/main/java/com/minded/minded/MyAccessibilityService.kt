@@ -3,9 +3,7 @@ package com.minded.minded
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.KeyguardManager
-import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -17,7 +15,6 @@ import android.os.Looper
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
-import androidx.core.app.NotificationCompat
 import com.minded.minded.overlay.OverlayControllerService
 import android.content.pm.ApplicationInfo
 import com.minded.minded.data.SharedPreferenceService
@@ -177,8 +174,7 @@ class MyAccessibilityService : AccessibilityService() {
         const val INTENT_EXTRA_HIDE_OVERLAY = "INTENT_EXTRA_HIDE_OVERLAY"
 
         private const val TAG = "MindedAccessibility"
-        private const val HEALTH_NOTIFICATION_CHANNEL_ID = "minded_health_alerts"
-        private const val HEALTH_NOTIFICATION_ID = 1002
+        private const val RETIRED_HEALTH_CHANNEL_ID = "minded_health_alerts"
         private const val LAUNCHER_CACHE_DURATION_MS = 60_000L // 1 minute
         private const val LAUNCHER_DEBOUNCE_DEFAULT_MS = 500L
         private const val SYSTEM_APP_CACHE_DURATION_MS = 300_000L // 5 minutes
@@ -270,14 +266,6 @@ class MyAccessibilityService : AccessibilityService() {
 
         // Initialize hybrid detection system
         hybridDetector = HybridAppDetector(this).apply {
-            healthMonitor.addOnUnhealthyCallback {
-                Log.e(TAG, "Service health monitor detected unhealthy state")
-                showDegradedNotification()
-            }
-            healthMonitor.addOnRecoveredCallback {
-                Log.i(TAG, "Service health recovered")
-                cancelDegradedNotification()
-            }
             // Ground truth for validation: the package of the currently
             // focused app window (null if focus is on system UI/launcher)
             setFocusedAppProvider { getFocusedAppPackage() }
@@ -510,6 +498,8 @@ class MyAccessibilityService : AccessibilityService() {
         NaturalBreakGate.onListeningChanged = { listening -> setScrollEventsEnabled(listening) }
         if (NaturalBreakGate.isWaiting()) setScrollEventsEnabled(true)
 
+        removeRetiredHealthChannel()
+
         // Start hybrid detection system
         hybridDetector?.start()
         Log.d(TAG, "Hybrid detection system started")
@@ -614,50 +604,18 @@ class MyAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Notifies the user that detection is degraded (accessibility events have
-     * stopped arriving - typically the service was killed by an aggressive
-     * battery manager or disabled). Without this, protection silently degrades
-     * to UsageStats-only fallback mode.
+     * minded used to notify "minded needs a hand" after a minute without
+     * accessibility events. But a long read or a video is silent too, and a dead
+     * service couldn't have sent it - so it only ever cried wolf. What is known
+     * for a fact (see DetectionHealth) is said on the dashboard instead. This
+     * clears the channel it left in the system settings, and any alert still up.
      */
-    private fun showDegradedNotification() {
+    private fun removeRetiredHealthChannel() {
         try {
-            val notificationManager = getSystemService(NotificationManager::class.java) ?: return
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channel = NotificationChannel(
-                    HEALTH_NOTIFICATION_CHANNEL_ID,
-                    getString(R.string.health_notification_channel_name),
-                    NotificationManager.IMPORTANCE_DEFAULT
-                )
-                notificationManager.createNotificationChannel(channel)
-            }
-
-            val intent = Intent(this, MainActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(
-                this,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            val notification = NotificationCompat.Builder(this, HEALTH_NOTIFICATION_CHANNEL_ID)
-                .setContentTitle(getString(R.string.health_notification_title))
-                .setContentText(getString(R.string.health_notification_text))
-                .setSmallIcon(R.drawable.ic_notification_sun)
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .build()
-            notificationManager.notify(HEALTH_NOTIFICATION_ID, notification)
+            getSystemService(NotificationManager::class.java)
+                ?.deleteNotificationChannel(RETIRED_HEALTH_CHANNEL_ID)
         } catch (e: Exception) {
-            // POST_NOTIFICATIONS may be denied - degraded mode still works,
-            // the user just won't be alerted
-            Log.e(TAG, "Failed to show degraded-protection notification", e)
-        }
-    }
-
-    private fun cancelDegradedNotification() {
-        try {
-            getSystemService(NotificationManager::class.java)?.cancel(HEALTH_NOTIFICATION_ID)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to cancel degraded-protection notification", e)
+            Log.e(TAG, "Failed to remove the retired health channel", e)
         }
     }
 

@@ -9,9 +9,6 @@
     <string name="notification_channel_description">Keeps minded ready in the background</string>
     <string name="notification_title">minded is here</string>
     <string name="notification_text">Ready for the apps you chose</string>
-    <string name="health_notification_channel_name">Service alerts</string>
-    <string name="health_notification_title">minded needs a hand</string>
-    <string name="health_notification_text">App detection stopped working reliably. Tap to open minded and fix it.</string>
     <string name="widget_label">minded – the sun</string>
     <string name="widget_sun_description">Open the sun for a mindful moment</string>
     <string name="widget_sun_description_day">The sun – open for a mindful moment</string>

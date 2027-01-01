@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * If the service stops receiving events for an extended period, it may indicate
  * the service has been killed by the system or is malfunctioning.
+ *
+ * Only a hint, good enough to lean on UsageStats for a while: a long read or an
+ * idle phone is just as silent. Never tell the user anything because of it.
  */
 class ServiceHealthMonitor {
     private val _isHealthy = MutableStateFlow(false)
@@ -23,7 +26,6 @@ class ServiceHealthMonitor {
     private var scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
     private val onUnhealthyCallbacks = mutableListOf<() -> Unit>()
-    private val onRecoveredCallbacks = mutableListOf<() -> Unit>()
 
     companion object {
         private const val TAG = "ServiceHealthMonitor"
@@ -75,7 +77,6 @@ class ServiceHealthMonitor {
         if (!_isHealthy.value) {
             Log.i(TAG, "Service recovered - receiving events again")
             _isHealthy.value = true
-            onRecoveredCallbacks.forEach { it.invoke() }
         }
     }
 
@@ -104,13 +105,6 @@ class ServiceHealthMonitor {
      */
     fun addOnUnhealthyCallback(callback: () -> Unit) {
         onUnhealthyCallbacks.add(callback)
-    }
-
-    /**
-     * Adds a callback to be invoked when the service recovers after being unhealthy.
-     */
-    fun addOnRecoveredCallback(callback: () -> Unit) {
-        onRecoveredCallbacks.add(callback)
     }
 
     /**
