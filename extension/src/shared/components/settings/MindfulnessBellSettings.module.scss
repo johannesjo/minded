@@ -2,21 +2,56 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  justify-content: var(--settings-options-justify, center);
-  margin-top: var(--space-md);
+  padding-top: var(--space-sm);
+}
 
-  // Eases in as the toggle turns the feature on, never snapping open.
-  animation: var(--dur-soft) var(--ease-out);
+// A small sun on a line: the switches' sun, with somewhere to go.
+@mixin line() {
+  background: var(--toggle-bg-on);
+  border-radius: var(--radius-pill);
+  height: 2px;
+}
 
-  :global {
-    animation-name: minded6622fadeIn;
-  }
+@mixin sun() {
+  background: #fff;
+  border: 0;
+  border-radius: 50%;
+  height: 22px;
+  width: 22px;
 }
 
 .slider {
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  height: 44px;
+  margin: 0;
   max-width: 280px;
   width: 100%;
+
+  &::-webkit-slider-runnable-track {
+    @include line;
+  }
+
+  &::-webkit-slider-thumb {
+    @include sun;
+    appearance: none;
+    margin-top: -10px;
+  }
+
+  &::-moz-range-track {
+    @include line;
+  }
+
+  &::-moz-range-thumb {
+    @include sun;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-link-color);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
 }
 
 .note {

@@ -1,0 +1,28 @@
+// Room for a focus ring or an overhanging choice inside the clipped box.
+$overhang: 12px;
+
+.Reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0 (-$overhang);
+  opacity: 0;
+  // Out of reach of the keyboard and screen readers while closed.
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-soft) var(--ease-out),
+    opacity var(--dur-soft) var(--ease-out),
+    visibility 0s linear var(--dur-soft);
+
+  > div {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 $overhang;
+  }
+
+  &.isOpen {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}

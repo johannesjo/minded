@@ -58,8 +58,6 @@ const representativeRange = (days: DaysMap, fallback: TimeRange): TimeRange => {
 export const WeekdaySchedule = (props: {
   days: DaysMap;
   onChange: (days: DaysMap) => void;
-  /** Whole feature toggled off - render everything as inert. */
-  disabled?: boolean;
   /** Seed range for a freshly enabled day / the collapsed view. */
   defaultRange: TimeRange;
 }): JSX.Element => {
@@ -108,23 +106,18 @@ export const WeekdaySchedule = (props: {
         fallback={
           // <Show> remounts whichever branch is active on each toggle, so the
           // fadeIn animation replays - keeping open/close soft, not a hard cut.
-          <div
-            class={`${styles.dayRow} ${styles.fadeIn} ${props.disabled ? styles.isDisabled : ""}`}
-          >
-            <span class={styles.checkboxSpacer} aria-hidden="true" />
+          <div class={`${styles.dayRow} ${styles.fadeIn}`}>
             <span class={styles.dayName}>Every day</span>
             <div class={styles.timeInputs}>
               <TimeInput
                 value={single().start}
                 onChange={(v) => updateSingle("start", v)}
-                disabled={props.disabled}
                 aria-label="Start time, every day"
               />
               <span class={styles.timeSeparator}>to</span>
               <TimeInput
                 value={single().end}
                 onChange={(v) => updateSingle("end", v)}
-                disabled={props.disabled}
                 aria-label="End time, every day"
               />
             </div>
@@ -134,17 +127,14 @@ export const WeekdaySchedule = (props: {
         <div class={`${styles.expandedRows} ${styles.fadeIn}`}>
           <Index each={DAY_NAMES}>
             {(name, index) => (
-              <div
-                class={`${styles.dayRow} ${props.disabled ? styles.isDisabled : ""}`}
-              >
+              <div class={styles.dayRow}>
                 <Checkbox
                   checked={isDayEnabled(index)}
                   onChange={() => toggleDay(index)}
-                  disabled={props.disabled}
                 />
                 <span
-                  class={styles.dayName}
-                  onClick={() => !props.disabled && toggleDay(index)}
+                  class={`${styles.dayName} ${styles.isClickable}`}
+                  onClick={() => toggleDay(index)}
                 >
                   {name()}
                 </span>
@@ -152,14 +142,14 @@ export const WeekdaySchedule = (props: {
                   <TimeInput
                     value={getRange(index).start}
                     onChange={(v) => updateDayTime(index, "start", v)}
-                    disabled={props.disabled || !isDayEnabled(index)}
+                    disabled={!isDayEnabled(index)}
                     aria-label={`Start time, ${name()}`}
                   />
                   <span class={styles.timeSeparator}>to</span>
                   <TimeInput
                     value={getRange(index).end}
                     onChange={(v) => updateDayTime(index, "end", v)}
-                    disabled={props.disabled || !isDayEnabled(index)}
+                    disabled={!isDayEnabled(index)}
                     aria-label={`End time, ${name()}`}
                   />
                 </div>
@@ -171,8 +161,7 @@ export const WeekdaySchedule = (props: {
 
       <div class={styles.expandToggle}>
         <Btn
-          outline
-          disabled={props.disabled}
+          plain
           aria-expanded={expanded()}
           aria-controls={rowsId}
           onClick={() => (expanded() ? collapse() : setExpanded(true))}

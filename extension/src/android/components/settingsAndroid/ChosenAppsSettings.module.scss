@@ -19,7 +19,15 @@
 // Rows read like the picker's: names left-aligned beside the checkbox, even
 // though the section's heading and description are centred.
 .list {
+  gap: 0;
   text-align: start;
+
+  // Words in the sky, like every other list on this page; the picker's long
+  // list keeps its boxes.
+  > div {
+    background: none;
+    padding-inline: 0;
+  }
 }
 
 // Same spacing and alignment hooks as the neighbouring blocks' buttons

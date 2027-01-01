@@ -1,4 +1,4 @@
-import { createSignal, For, JSX, onMount } from "solid-js";
+import { createSignal, JSX, onMount } from "solid-js";
 import {
   getSyncData,
   updateUserCfg,
@@ -6,16 +6,10 @@ import {
 import { SessionGraceCfg } from "@src/dataInterface/syncData";
 import { DEFAULT_GRACE_MINUTES } from "@src/util/sessionGrace";
 import { Toggle } from "@src/shared/components/ui/Toggle";
-import Btn from "@src/shared/components/ui/Btn";
+import { MinutesChoice } from "./MinutesChoice";
 import styles from "./SessionGraceSettings.module.scss";
 
-const GRACE_OPTIONS = [
-  { label: "1 min", value: 1 },
-  { label: "5 min", value: 5 },
-  { label: "10 min", value: 10 },
-  { label: "15 min", value: 15 },
-  { label: "30 min", value: 30 },
-];
+const GRACE_MINUTES_OPTIONS = [1, 5, 10, 15, 30];
 
 export const SessionGraceSettings = (
   props: { initialGrace?: SessionGraceCfg } = {},
@@ -68,24 +62,13 @@ export const SessionGraceSettings = (
           : "The pause meets every visit right away."}
       </p>
 
-      {isEnabled() && (
-        <div class={styles.options}>
-          <div class={styles.optionsLabel}>Grace per session:</div>
-          <div class={styles.optionsGrid}>
-            <For each={GRACE_OPTIONS}>
-              {(option) => (
-                <Btn
-                  variant="toggle"
-                  selected={minutes() === option.value}
-                  onClick={() => setMinutes(option.value)}
-                >
-                  {option.label}
-                </Btn>
-              )}
-            </For>
-          </div>
-        </div>
-      )}
+      <MinutesChoice
+        label="Minutes per visit"
+        isShown={isEnabled()}
+        options={GRACE_MINUTES_OPTIONS}
+        value={minutes()}
+        onChoose={(value) => void setMinutes(value)}
+      />
     </div>
   );
 };

@@ -49,7 +49,7 @@ const normalizeHostInput = (
     return { value: trimmed, error: "Enter a valid website" };
   }
   if (/\s/.test(host) || !/^[a-z0-9.-]+(?::\d{1,5})?$/.test(host)) {
-    return { value: host, error: "Use only the website host, not search text" };
+    return { value: host, error: "Enter a valid website, like reddit.com" };
   }
 
   const [hostname, port] = host.split(":");
@@ -81,6 +81,7 @@ export const WebsiteList: (props: {
   const [errors, setErrors] = createSignal<Record<number, string>>({});
   const [saveState, setSaveState] = createSignal<SaveState>({ type: "idle" });
   const [removedItem, setRemovedItem] = createSignal<RemovedItem | null>(null);
+  let itemsEl: HTMLDivElement | undefined;
   let saveRequestId = 0;
   let savedStatusTimeout: number | undefined;
 
@@ -205,10 +206,8 @@ export const WebsiteList: (props: {
   const addItem = () => {
     setItems([...items(), ""]);
     setTimeout(() => {
-      const allInputs = document.getElementsByTagName("input");
-      if (allInputs.length) {
-        allInputs[allInputs.length - 1].focus();
-      }
+      const inputs = itemsEl?.querySelectorAll("input");
+      inputs?.[inputs.length - 1]?.focus();
     });
   };
   const updateItem = (index: number, value: string) => {
@@ -264,13 +263,14 @@ export const WebsiteList: (props: {
         [styles.settingsLayout]: props.showSaveButton === false,
       }}
     >
-      <div class={styles.WebsiteListItems}>
+      <div class={styles.WebsiteListItems} ref={(el) => (itemsEl = el)}>
         <For each={items()}>
           {(item, index) => (
             <WebsiteListItem
               value={item}
               index={index()}
               error={errors()[index()]}
+              plain={props.showSaveButton === false}
               update={(value) => updateItem(index(), value)}
               remove={() => removeItem(index())}
             />
@@ -289,20 +289,16 @@ export const WebsiteList: (props: {
         >
           <span>{statusMessage()}</span>
           <Show when={removedItem()}>
-            <button
-              type="button"
-              class={styles.undoButton}
-              onClick={undoRemove}
-            >
+            <Btn plain onClick={undoRemove}>
               Undo
-            </button>
+            </Btn>
           </Show>
         </div>
       </Show>
 
       <div class={styles.controls}>
-        <Btn onClick={addItem}>
-          <Ico name="add" /> Add item
+        <Btn plain={props.showSaveButton === false} onClick={addItem}>
+          <Ico name="add" /> Add
         </Btn>
 
         {props.showSaveButton !== false && (

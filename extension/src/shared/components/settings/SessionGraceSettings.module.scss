@@ -14,32 +14,31 @@
 
 .description {
   font-size: var(--fz-s);
-  margin: 0 var(--settings-description-margin-inline, auto) var(--space-md);
+  margin: 0 var(--settings-description-margin-inline, auto) 0;
   max-width: var(--settings-description-max-width, 400px);
   color: var(--h4-c);
   text-align: var(--settings-text-align, center);
 }
 
-.options {
-  margin-top: var(--space-md);
-  text-align: var(--settings-text-align, center);
-
-  // Eases in as the toggle turns the feature on, never snapping open.
-  animation: var(--dur-soft) var(--ease-out);
-
-  :global {
-    animation-name: minded6622fadeIn;
-  }
-}
-
-.optionsLabel {
-  font-size: var(--fz-s);
-  margin-bottom: var(--space-sm);
-  color: var(--h4-c);
-}
-
-.optionsGrid {
+.choice {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
+  column-gap: var(--space-sm);
   justify-content: var(--settings-options-justify, center);
+  padding-top: var(--space-sm);
+}
+
+.choiceLabel {
+  font-size: var(--fz-s);
+}
+
+.choiceOptions {
+  display: flex;
+
+  // Single numbers still make a full-size target.
+  :global(.btnToggleSelect) {
+    margin: 0;
+    min-width: 44px;
+  }
 }

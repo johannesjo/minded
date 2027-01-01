@@ -45,24 +45,23 @@
 }
 
 .settingsLayout {
-  // No hairlines between the rows: each field's own soft fill already marks
-  // where a website begins and ends, so a rule above and below every one only
-  // turned the list into a ruled table. Spacing alone keeps them apart.
+  // Lines of words: no boxes and no hairlines, spacing alone keeps them apart.
   .WebsiteListItems {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
-    margin: var(--space-md) 0 var(--space-lg);
+    gap: var(--space-xs);
+    margin: 0;
   }
 
   .controls {
     justify-content: flex-start;
+    margin-inline-start: var(--settings-plain-btn-offset, 0);
   }
 
   .status {
-    gap: var(--space-md);
+    gap: 0;
     justify-content: flex-start;
-    margin: calc(-1 * var(--space-sm)) 0 var(--space-md);
+    margin: 0;
     text-align: left;
   }
 }
@@ -73,23 +72,4 @@
 
 .isSaved {
   opacity: 0.65;
-}
-
-.undoButton {
-  appearance: none;
-  background: none;
-  border: 0;
-  color: var(--c-fg-full-emphasis);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 600;
-  padding: 2px 4px;
-  text-decoration: underline;
-
-  // Keyboard focus ring - same treatment as links (_sharedAll.scss).
-  &:focus-visible {
-    outline: 2px solid var(--c-link-color);
-    outline-offset: 3px;
-    border-radius: var(--radius-xs);
-  }
 }

@@ -17,7 +17,7 @@ import {
 import Btn from "@src/shared/components/ui/Btn";
 import { Ico } from "@src/shared/components/ui/Ico";
 import { TextInput } from "@src/shared/components/ui/TextInput";
-import styles from "./AlternativesSettings.module.scss";
+import styles from "./EditableList.module.scss";
 
 const getPlatform = (): SessionPlatform =>
   IS_APP ? (IS_IOS ? "ios" : "android") : "web";
@@ -82,6 +82,7 @@ const AlternativeRow = (props: {
       }}
     >
       <TextInput
+        plain
         value={getDraft()}
         placeholder={isAppScope() ? "Books" : "example.com"}
         ariaLabel={isAppScope() ? "Alternative app" : "Alternative website"}
@@ -94,6 +95,7 @@ const AlternativeRow = (props: {
       <Btn
         variant="icon"
         small
+        plain
         title="Remove"
         aria-label={`Remove ${getAlternativeValue(props.alternative) || "alternative"}`}
         onPointerDown={() => {
@@ -199,8 +201,13 @@ export const AlternativesSettings = (props: {
 
   const add = (value: string) => {
     const trimmed = value.trim();
+    if (!trimmed) {
+      // Left empty by pressing something else: the row goes once that press is
+      // over, or the page would slide out from under it.
+      setTimeout(() => setDraftAlternative(null), 250);
+      return;
+    }
     setDraftAlternative(null);
-    if (!trimmed) return;
 
     const added = createAlternativeFor(trimmed);
     if (getAlternatives().some((existing) => existing.id === added.id)) return;
@@ -234,7 +241,7 @@ export const AlternativesSettings = (props: {
   };
 
   return (
-    <div class={styles.AlternativesSettings}>
+    <div class={styles.EditableList}>
       <div class={styles.header}>
         <h3 class="h3">
           {isAppScope() ? "What to open instead" : "Where to go instead"}
@@ -245,10 +252,6 @@ export const AlternativesSettings = (props: {
       </p>
 
       <div class={styles.list}>
-        <Show when={!getAlternatives().length && !getDraftAlternative()}>
-          <p class={styles.emptyState}>Nothing here yet.</p>
-        </Show>
-
         <For each={getAlternatives()}>
           {(alternative) => (
             <AlternativeRow
@@ -278,13 +281,9 @@ export const AlternativesSettings = (props: {
             fallback={
               <>
                 <span>Removed.</span>
-                <button
-                  type="button"
-                  class={styles.undoButton}
-                  onClick={undoRemove}
-                >
+                <Btn plain onClick={undoRemove}>
                   Undo
-                </button>
+                </Btn>
               </>
             }
           >
@@ -295,6 +294,7 @@ export const AlternativesSettings = (props: {
 
       <div class={styles.controls}>
         <Btn
+          plain
           disabled={!!getDraftAlternative()}
           onClick={() => setDraftAlternative(createAlternativeFor(""))}
         >

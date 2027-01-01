@@ -5,6 +5,7 @@ import {
 } from "@src/dataInterface/commonSyncDataInterface";
 import { DEFAULT_FOCUS_SCHEDULE } from "@src/dataInterface/syncData.const";
 import { FocusSchedule as FocusScheduleType } from "@src/dataInterface/syncData";
+import { Reveal } from "@src/shared/components/ui/Reveal";
 import { Toggle } from "@src/shared/components/ui/Toggle";
 import {
   DaysMap,
@@ -76,14 +77,15 @@ export const FocusSchedule = (
           : "minded appears around the clock. Enable to keep it to set hours."}
       </p>
 
-      <Show when={loaded()}>
-        <WeekdaySchedule
-          days={schedule().days}
-          onChange={setDays}
-          disabled={!schedule().enabled}
-          defaultRange={DEFAULT_RANGE}
-        />
-      </Show>
+      <Reveal isOpen={schedule().enabled}>
+        <Show when={loaded()}>
+          <WeekdaySchedule
+            days={schedule().days}
+            onChange={setDays}
+            defaultRange={DEFAULT_RANGE}
+          />
+        </Show>
+      </Reveal>
     </div>
   );
 };

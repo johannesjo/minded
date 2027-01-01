@@ -1,4 +1,6 @@
-.CustomQuestionsSettings {
+// The user's own short lists (alternatives, questions): lines of words to edit
+// in place, a way to take one back, and a way to add another.
+.EditableList {
   padding: var(--settings-block-padding, 0 0 var(--space-sm));
   text-align: var(--settings-text-align, center);
 }
@@ -17,7 +19,8 @@
 
 .description {
   font-size: var(--fz-s);
-  margin: var(--space-sm) var(--settings-description-margin-inline, auto) 0;
+  margin: var(--space-sm) var(--settings-description-margin-inline, auto)
+    var(--space-sm);
   max-width: var(--settings-description-max-width, 400px);
   color: var(--h4-c);
   text-align: var(--settings-text-align, center);
@@ -26,48 +29,25 @@
 .list {
   display: flex;
   flex-direction: column;
-  margin: var(--space-md) 0;
+  gap: var(--space-xs);
   text-align: left;
 }
 
 .row {
   align-items: center;
-  border-bottom: 1px solid var(--btn-outline-color);
   display: flex;
   gap: var(--space-sm);
-  padding: var(--space-sm) 0;
-
-  &:first-child {
-    border-top: 1px solid var(--btn-outline-color);
-  }
-}
-
-.emptyState {
-  color: var(--h4-c);
-  font-size: var(--fz-s);
-  margin: 0;
-  text-align: var(--settings-text-align, center);
-  // Mounts when the last entry is removed - fade in rather than pop, the same
-  // as the answer list's empty state.
-  animation: var(--dur-soft) var(--ease-out) both;
-
-  :global {
-    animation-name: minded6622fadeIn;
-  }
 }
 
 .status {
   align-items: center;
   display: flex;
   font-size: var(--fz-s);
-  gap: var(--space-md);
   justify-content: var(--settings-options-justify, center);
-  margin: 0 0 var(--space-md);
-  min-height: 24px;
-  opacity: 0.75;
+  color: var(--h4-c);
   text-align: var(--settings-text-align, center);
   // Ease in on mount - a line appearing in one frame beneath the list read as a
-  // jolt (same treatment as the alternatives list's removal status).
+  // jolt.
   animation: var(--dur-quick) var(--ease-out) both;
 
   :global {
@@ -75,34 +55,16 @@
   }
 }
 
-.undoButton {
-  appearance: none;
-  background: none;
-  border: 0;
-  color: var(--c-fg-full-emphasis);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 600;
-  padding: 2px 4px;
-  text-decoration: underline;
-
-  // Keyboard focus ring - same treatment as links (_sharedAll.scss).
-  &:focus-visible {
-    outline: 2px solid var(--c-link-color);
-    outline-offset: 3px;
-    border-radius: var(--radius-xs);
-  }
-}
-
 .controls {
   display: flex;
   justify-content: var(--settings-options-justify, center);
+  margin-inline-start: var(--settings-plain-btn-offset, 0);
 }
 
 .onlyOwn {
   display: flex;
   justify-content: var(--settings-options-justify, center);
-  margin-top: var(--space-md);
+  margin-top: var(--space-sm);
   // Mounts with the first question - ease in like the status line.
   animation: var(--dur-quick) var(--ease-out) both;
 

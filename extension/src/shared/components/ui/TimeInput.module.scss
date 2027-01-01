@@ -2,9 +2,15 @@
 
 .TimeInput {
   @include formInputSmall;
+  margin: 0;
   width: 134px;
   min-width: 134px;
   font-size: var(--fz-s) !important;
+
+  // The browser's own clock in the field, light on the night sky.
+  @include inDarkMode() {
+    color-scheme: dark;
+  }
 
   // On narrow phones the fixed 134px width forces the day-row to overflow
   // (checkbox + label + two time inputs + "to" separator > viewport). Let

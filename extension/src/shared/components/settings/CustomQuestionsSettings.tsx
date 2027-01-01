@@ -14,7 +14,7 @@ import Btn from "@src/shared/components/ui/Btn";
 import { Ico } from "@src/shared/components/ui/Ico";
 import { TextInput } from "@src/shared/components/ui/TextInput";
 import { Toggle } from "@src/shared/components/ui/Toggle";
-import styles from "./CustomQuestionsSettings.module.scss";
+import styles from "./EditableList.module.scss";
 
 /**
  * One row: the question in the user's words, editable in place, plus a way to
@@ -67,6 +67,7 @@ const QuestionRow = (props: {
       }}
     >
       <TextInput
+        plain
         value={getDraft()}
         placeholder="What would feel good right now?"
         ariaLabel="Your own question"
@@ -79,6 +80,7 @@ const QuestionRow = (props: {
       <Btn
         variant="icon"
         small
+        plain
         title="Remove"
         aria-label={`Remove ${props.question.t || "question"}`}
         onPointerDown={() => {
@@ -173,8 +175,13 @@ export const CustomQuestionsSettings = (props: {
 
   const add = (value: string) => {
     const trimmed = value.trim();
+    if (!trimmed) {
+      // Left empty by pressing something else: the row goes once that press is
+      // over, or the page would slide out from under it.
+      setTimeout(() => setDraftQuestion(null), 250);
+      return;
+    }
     setDraftQuestion(null);
-    if (!trimmed) return;
 
     const added = createCustomQuestion(trimmed);
     setIsSaveFailed(false);
@@ -209,7 +216,7 @@ export const CustomQuestionsSettings = (props: {
   };
 
   return (
-    <div class={styles.CustomQuestionsSettings}>
+    <div class={styles.EditableList}>
       <div class={styles.header}>
         <h3 class="h3">Your own questions</h3>
       </div>
@@ -222,10 +229,6 @@ export const CustomQuestionsSettings = (props: {
       </p>
 
       <div class={styles.list}>
-        <Show when={!getQuestions().length && !getDraftQuestion()}>
-          <p class={styles.emptyState}>Nothing here yet.</p>
-        </Show>
-
         <For each={getQuestions()}>
           {(question) => (
             <QuestionRow
@@ -255,13 +258,9 @@ export const CustomQuestionsSettings = (props: {
             fallback={
               <>
                 <span>Removed. Answers you gave to it are kept.</span>
-                <button
-                  type="button"
-                  class={styles.undoButton}
-                  onClick={undoRemove}
-                >
+                <Btn plain onClick={undoRemove}>
                   Undo
-                </button>
+                </Btn>
               </>
             }
           >
@@ -272,6 +271,7 @@ export const CustomQuestionsSettings = (props: {
 
       <div class={styles.controls}>
         <Btn
+          plain
           disabled={!!getDraftQuestion()}
           onClick={() => setDraftQuestion(createCustomQuestion(""))}
         >

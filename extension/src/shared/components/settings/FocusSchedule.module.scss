@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: var(--settings-header-justify, center);
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-sm);
   flex-wrap: wrap;
   gap: var(--space-md);
 }
@@ -18,7 +18,7 @@
 .description {
   // --fz-s, the size every other settings description uses.
   font-size: var(--fz-s);
-  margin: 0 var(--settings-description-margin-inline, 0) var(--space-lg);
+  margin: 0 var(--settings-description-margin-inline, 0);
   max-width: var(--settings-description-max-width, none);
   // --h4-c, not a one-off opacity: every settings description shares the
   // dashboard headings' muted tone so the stack reads as one grey, not a
@@ -30,31 +30,13 @@
 .daysList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  padding-top: var(--space-md);
 }
 
 .dayRow {
   display: flex;
   align-items: center;
   gap: var(--space-md);
-  padding: var(--space-md);
-  background: var(--dashboard-card-bg);
-  border-radius: var(--border-radius);
-
-  // Ease the whole row's dim on disable (the inputs/checkbox carry their own
-  // transitions) - untransitioned, toggling a day off snapped the row's text
-  // in one frame.
-  .dayName,
-  .timeSeparator {
-    transition: opacity var(--dur-quick) var(--ease-out);
-  }
-
-  &.isDisabled {
-    .dayName,
-    .timeSeparator {
-      opacity: 0.65;
-    }
-  }
 
   // On narrow phones the time inputs don't fit on the same row as the
   // checkbox + day name. Wrap them to a second line so each piece keeps
@@ -67,12 +49,10 @@
 
 .dayName {
   min-width: 90px;
-  font-weight: 500;
-  cursor: pointer;
   user-select: none;
 
-  .isDisabled & {
-    cursor: not-allowed;
+  &.isClickable {
+    cursor: pointer;
   }
 
   @include onSmallScreens() {
@@ -100,17 +80,10 @@
 }
 
 .expandToggle {
-  margin-top: var(--space-md);
+  margin-top: var(--space-sm);
+  margin-inline-start: var(--settings-plain-btn-offset, 0);
   display: flex;
-  justify-content: center;
-}
-
-// Reserve the checkbox column in the collapsed "Every day" row so the day-name
-// column lines up with the per-day rows and doesn't jump sideways on expand.
-// 22px matches the checkbox checkmark width.
-.checkboxSpacer {
-  width: 22px;
-  flex-shrink: 0;
+  justify-content: var(--settings-options-justify, center);
 }
 
 // The per-day rows live inside a wrapper (so the fade applies to one element),

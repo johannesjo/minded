@@ -9,6 +9,8 @@ export interface TextInputProps {
   onChange?: (value: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  /** Without its box: one line among several in a list. */
+  plain?: boolean;
   type?: "text" | "time";
   class?: string;
   ariaLabel?: string;
@@ -26,6 +28,7 @@ export const TextInput = (props: TextInputProps): JSX.Element => {
       type={props.type || "text"}
       ref={(el) => props.ref?.(el)}
       class={`${styles.TextInput} ${props.class || ""}`}
+      classList={{ [styles.isPlain]: props.plain }}
       value={props.value}
       placeholder={props.placeholder}
       disabled={props.disabled}

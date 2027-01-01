@@ -5,6 +5,7 @@ import {
 } from "@src/dataInterface/commonSyncDataInterface";
 import { DEFAULT_SLEEP_WIND_DOWN } from "@src/dataInterface/syncData.const";
 import { SleepWindDownCfg } from "@src/dataInterface/syncData";
+import { Reveal } from "@src/shared/components/ui/Reveal";
 import { Toggle } from "@src/shared/components/ui/Toggle";
 import { DEFAULT_DAY_RANGE } from "@src/shared/components/sleepWindDown/sleepWindDown.util";
 import {
@@ -77,14 +78,15 @@ export const SleepWindDownSettings = (props: {
             : "When the time arrives, minded will gently prompt you to wind down."
           : "Enable to be gently prompted to wind down at bedtime."}
       </p>
-      <Show when={loaded()}>
-        <WeekdaySchedule
-          days={cfg().days}
-          onChange={setDays}
-          disabled={!cfg().enabled}
-          defaultRange={DEFAULT_DAY_RANGE}
-        />
-      </Show>
+      <Reveal isOpen={cfg().enabled}>
+        <Show when={loaded()}>
+          <WeekdaySchedule
+            days={cfg().days}
+            onChange={setDays}
+            defaultRange={DEFAULT_DAY_RANGE}
+          />
+        </Show>
+      </Reveal>
     </div>
   );
 };

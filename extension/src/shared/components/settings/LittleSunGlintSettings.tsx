@@ -1,7 +1,7 @@
-import { createSignal, For, JSX, Show } from "solid-js";
+import { createSignal, JSX } from "solid-js";
 import { updateUserCfg } from "@src/dataInterface/commonSyncDataInterface";
 import { Toggle } from "@src/shared/components/ui/Toggle";
-import Btn from "@src/shared/components/ui/Btn";
+import { MinutesChoice } from "./MinutesChoice";
 import {
   getLittleSunGlintEveryS,
   LITTLE_SUN_GLINT_DEFAULT_MINUTES,
@@ -54,24 +54,13 @@ export const LittleSunGlintSettings = (props: {
         company glows brighter for a moment now and then – a quiet reminder that
         a pause is there.
       </p>
-      <Show when={enabled()}>
-        <div class={styles.options}>
-          <div class={styles.optionsLabel}>Glow every:</div>
-          <div class={styles.optionsGrid}>
-            <For each={LITTLE_SUN_GLINT_MINUTES_OPTIONS}>
-              {(value) => (
-                <Btn
-                  variant="toggle"
-                  selected={minutes() === value}
-                  onClick={() => void choose(value)}
-                >
-                  {value} min
-                </Btn>
-              )}
-            </For>
-          </div>
-        </div>
-      </Show>
+      <MinutesChoice
+        label="Minutes in between"
+        isShown={enabled()}
+        options={LITTLE_SUN_GLINT_MINUTES_OPTIONS}
+        value={minutes()}
+        onChoose={(value) => void choose(value)}
+      />
     </div>
   );
 };

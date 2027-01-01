@@ -1,6 +1,7 @@
 import { createSignal, JSX, onCleanup, onMount, Show } from "solid-js";
 import { updateUserCfg } from "@src/dataInterface/commonSyncDataInterface";
 import type { MindfulnessBellPerDay } from "@src/dataInterface/syncData";
+import { Reveal } from "@src/shared/components/ui/Reveal";
 import { Toggle } from "@src/shared/components/ui/Toggle";
 import {
   BELL_PER_DAY_MAX,
@@ -83,7 +84,7 @@ export const MindfulnessBellSettings = (props: {
         Now and then, the sun rings a bell over whatever you’re doing. Pause,
         watch the light fade, carry on.
       </p>
-      <Show when={enabled()}>
+      <Reveal isOpen={enabled()}>
         <div class={bellStyles.options}>
           <input
             type="range"
@@ -103,7 +104,7 @@ export const MindfulnessBellSettings = (props: {
             </span>
           </Show>
         </div>
-      </Show>
+      </Reveal>
     </div>
   );
 };

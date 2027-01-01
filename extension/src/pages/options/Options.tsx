@@ -13,6 +13,7 @@ import {
   resolveSettingsSnapshot,
   type SettingsSnapshot,
 } from "@src/shared/components/settings/settingsHydration";
+import { companionWord } from "@src/shared/addWrapperClasses";
 import styles from "./Options.module.scss";
 
 const Options = () => {
@@ -45,7 +46,7 @@ const Options = () => {
             <section class={styles.section}>
               <div class={styles.sectionIntro}>
                 <h3 class="h3">Websites</h3>
-                <p>Add domains only, for example youtube.com or reddit.com.</p>
+                <p>Where the {companionWord()} meets you.</p>
               </div>
               <WebsiteList
                 showSaveButton={false}

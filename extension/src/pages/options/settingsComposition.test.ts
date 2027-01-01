@@ -135,12 +135,7 @@ describe("settings composition", () => {
         "src/shared/components/settings/SessionGraceSettings.module.scss",
       ),
       readSource("src/shared/components/settings/FocusSchedule.module.scss"),
-      readSource(
-        "src/shared/components/settings/AlternativesSettings.module.scss",
-      ),
-      readSource(
-        "src/shared/components/settings/CustomQuestionsSettings.module.scss",
-      ),
+      readSource("src/shared/components/settings/EditableList.module.scss"),
     ];
 
     expect(pageStyles).toMatch(/\.Options\s*\{[\s\S]*max-width:\s*680px/);
@@ -160,16 +155,17 @@ describe("settings composition", () => {
     expect(websiteStyles).toMatch(
       /\.settingsLayout\s*\{[\s\S]*\.WebsiteListItems\s*\{[\s\S]*display:\s*flex[\s\S]*flex-direction:\s*column/,
     );
-    // Rows are kept apart by spacing alone - each field's own fill marks it, so
-    // no hairline is ruled above or below every website.
+    // Rows are kept apart by spacing alone: no hairline is ruled above or below
+    // every website, and none between the sections either.
     const settingsLayoutStyles = websiteStyles.slice(
       websiteStyles.indexOf(".settingsLayout"),
       websiteStyles.indexOf(".isError"),
     );
     expect(settingsLayoutStyles).toMatch(
-      /\.WebsiteListItems\s*\{[^}]*gap:\s*var\(--space-sm\)/,
+      /\.WebsiteListItems\s*\{[^}]*gap:\s*var\(--space-xs\)/,
     );
     expect(settingsLayoutStyles).not.toMatch(/border(-top|-bottom)?\s*:\s*1px/);
+    expect(pageStyles).not.toMatch(/border(-top|-bottom)?\s*:\s*1px/);
 
     for (const styles of sharedSettingStyles) {
       expect(styles).toContain("var(--settings-header-justify");

@@ -461,6 +461,7 @@ const Styleguide = (): JSX.Element => {
           />
           <TextInput value="" placeholder="placeholder" />
           <TextInput value="disabled value" disabled />
+          <TextInput value="plain, one line in a list" plain />
         </Subsection>
 
         <Subsection label="<TimeInput>">
