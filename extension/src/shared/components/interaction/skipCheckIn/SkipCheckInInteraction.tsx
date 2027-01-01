@@ -1,10 +1,11 @@
 import { createSignal, For, JSX, onCleanup } from "solid-js";
+import { companionWord } from "@src/shared/addWrapperClasses";
 import Btn from "@src/shared/components/ui/Btn";
 import {
   SKIP_CHECK_IN_ARM_MS,
-  SKIP_CHECK_IN_OBSERVATION,
-  SKIP_CHECK_IN_QUESTION,
   getSkipCheckInChoices,
+  skipCheckInObservation,
+  skipCheckInQuestion,
   type SkipCheckInChoice,
 } from "@src/shared/components/interaction/skipCheckIn/skipCheckIn";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
@@ -24,6 +25,8 @@ export const SkipCheckIn: (props: {
   onChoose: (choice: SkipCheckInChoice) => void;
   onCancelCountdown: () => void;
 }) => JSX.Element = (props) => {
+  const companion = companionWord();
+  const question = skipCheckInQuestion(companion);
   const [getIsArmed, setIsArmed] = createSignal(false);
   const [getIsChosen, setIsChosen] = createSignal(false);
 
@@ -45,12 +48,14 @@ export const SkipCheckIn: (props: {
   return (
     <div
       class="voice-follow-scope"
-      style={voiceFollowStyle(SKIP_CHECK_IN_QUESTION)}
+      style={voiceFollowStyle(question)}
       onMouseEnter={() => props.onCancelCountdown()}
     >
       <div class="txtBig interaction-heading">
-        <div class="interaction-caption">{SKIP_CHECK_IN_OBSERVATION}</div>
-        <VoiceReveal text={SKIP_CHECK_IN_QUESTION} />
+        <div class="interaction-caption">
+          {skipCheckInObservation(companion)}
+        </div>
+        <VoiceReveal text={question} />
       </div>
 
       <div class="interaction-choices voice-follow">

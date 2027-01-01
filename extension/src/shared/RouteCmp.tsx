@@ -140,6 +140,10 @@ const MainWrapper = (props: RouteSectionProps) => {
 
   const location = useLocation();
   const isDashboard = () => location.pathname === "/";
+  // A page to read, where the stars step back behind the words. The daily
+  // questions are one line in the open sky, like a pause.
+  const isReading = () =>
+    !isDashboard() && location.pathname !== "/dailyQuestions";
   // Day/night for the sun. Seed from the time-based rule for the first paint,
   // then (in onMount) mirror the actual `.minded-6622-dark` class - reactively,
   // via a MutationObserver - so the companion can never disagree with the
@@ -359,7 +363,7 @@ const MainWrapper = (props: RouteSectionProps) => {
     <>
       <div
         class={styles.starVeil}
-        classList={{ [styles.isDrawn]: !isDashboard() }}
+        classList={{ [styles.isDrawn]: isReading() }}
       />
       <main
         class={styles.contentWrapper}

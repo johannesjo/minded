@@ -9,8 +9,8 @@ import {
   getSkipCheckInChoices,
   getLaterGraceCfg,
   isPauseAlreadyLater,
-  SKIP_CHECK_IN_OBSERVATION,
-  SKIP_CHECK_IN_QUESTION,
+  skipCheckInObservation,
+  skipCheckInQuestion,
   SKIP_CHECK_IN_THRESHOLD,
   SKIP_STREAK_MAX_GAP_MS,
 } from "./skipCheckIn";
@@ -173,8 +173,10 @@ describe("skipCheckIn", () => {
 
   describe("copy", () => {
     const allCopy = [
-      SKIP_CHECK_IN_OBSERVATION,
-      SKIP_CHECK_IN_QUESTION,
+      ...["sun", "moon"].flatMap((companion) => [
+        skipCheckInObservation(companion),
+        skipCheckInQuestion(companion),
+      ]),
       ...SKIP_CHECK_IN_CHOICES.map((c) => c.label),
     ];
 

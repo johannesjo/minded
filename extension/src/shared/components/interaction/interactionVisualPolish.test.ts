@@ -110,6 +110,20 @@ describe("interaction visual polish", () => {
     );
   });
 
+  it("clears the pause's words before the home page's come back", () => {
+    const dir = "src/shared/components/dashboard/interactionOverlay/";
+    const quick = readSource("src/styles/_variables.scss").match(
+      /--dur-quick: (\d+)ms/,
+    )?.[1];
+
+    expect(readSource(`${dir}InteractionOverlay.module.scss`)).toMatch(
+      /\.isGoingBack[^{]*wrapper-box[^{]*\{\s*opacity: 0;\s*transition: opacity var\(--dur-quick\)/,
+    );
+    expect(readSource(`${dir}InteractionOverlay.tsx`)).toContain(
+      `WORDS_OUT_MS = ${quick};`,
+    );
+  });
+
   it("uses the shared entrance fade without important animation overrides", () => {
     const relativePath =
       "src/shared/components/dashboard/interactionOverlay/InteractionOverlay.module.scss";

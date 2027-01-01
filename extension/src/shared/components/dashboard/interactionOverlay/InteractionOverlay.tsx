@@ -1,4 +1,4 @@
-import { JSX, onCleanup, onMount } from "solid-js";
+import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { fadeOut } from "@src/util/animation";
 import styles from "./InteractionOverlay.module.scss";
 import InteractionCommon from "@src/shared/components/interaction/InteractionCommon";
@@ -11,6 +11,9 @@ import {
   ON_SHOW_INTERACTION_OVERLAY_EV,
   RE_GREET_DASHBOARD_HIDDEN_EV,
 } from "@src/ev.const";
+
+/** --dur-quick: how long the pause's words take to clear (.isGoingBack). */
+const WORDS_OUT_MS = 180;
 
 export const InteractionOverlay: (props: {
   onHideInteraction: () => void;
@@ -60,7 +63,7 @@ export const InteractionOverlay: (props: {
     setSunRole("companion");
   });
 
-  const handleHideWithFade = () => {
+  const handleHideWithFade = (fadeDelay = 0) => {
     hasStartedClosing = true;
     // Let an embedding flow (the onboarding demo) reclaim its disc before the
     // role flip below would send it to the shell's companion anchor.
@@ -75,17 +78,30 @@ export const InteractionOverlay: (props: {
     // fades away. You never land on the old tile and watch it swap - there's only
     // ever the one fresh card. (Hidden = instant swap; see RE_GREET_DASHBOARD_HIDDEN_EV.)
     window.dispatchEvent(new Event(RE_GREET_DASHBOARD_HIDDEN_EV));
-    const { promise } = fadeOut(wrapperEl, 800); // 0.8 second fade
+    const { promise } = fadeOut(wrapperEl, 800, fadeDelay);
     promise.then(() => {
       props.onPossibleNewData?.(); // Always refresh dashboard when closing
       props.onHideInteraction();
     });
   };
 
+  // The arrow leaves mid-sentence, so the pause's words go first and the home
+  // page's come in behind them; faded together, the two lay on top of each other.
+  // (Every other ending has already cleared its words by the time it closes.)
+  const [getIsGoingBack, setIsGoingBack] = createSignal(false);
+  const goBack = () => {
+    if (hasStartedClosing) return;
+    setIsGoingBack(true);
+    handleHideWithFade(WORDS_OUT_MS);
+  };
+
   return (
     <div
       class={styles.interactionOverlay}
-      classList={{ [styles.instant]: props.instant }}
+      classList={{
+        [styles.instant]: props.instant,
+        [styles.isGoingBack]: getIsGoingBack(),
+      }}
       id="minded-6622-coloured-wrapper"
       role="dialog"
       aria-label="Mindful pause"
@@ -108,13 +124,13 @@ export const InteractionOverlay: (props: {
           // dashboard success all land here. Fade the sky out (sun gliding home)
           // instead of cutting, so we return to the dashboard softly like every
           // overlay.
-          onAfterInteractionFadeout={handleHideWithFade}
+          onAfterInteractionFadeout={() => handleHideWithFade()}
           onSetAnswer={() => undefined}
           onUpdateQuestion={() => undefined}
           onModeSet={() => undefined}
-          onSkip={handleHideWithFade}
-          onFlingAway={handleHideWithFade}
-          onDragComplete={handleHideWithFade}
+          onSkip={goBack}
+          onFlingAway={() => handleHideWithFade()}
+          onDragComplete={() => handleHideWithFade()}
         />
       </div>
     </div>

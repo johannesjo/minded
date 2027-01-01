@@ -24,6 +24,14 @@
   }
 }
 
+// Going back: the words and the arrow clear before the sky does, so they never
+// lie over the home page's own. The sun isn't among them, and is on its way home.
+.isGoingBack
+  :global(:is(#minded-6622-interaction-wrapper-box, .back-button-wrapper)) {
+  opacity: 0;
+  transition: opacity var(--dur-quick) var(--ease-out);
+}
+
 .interactionWrapper {
   padding: 32px;
   max-width: 100%;

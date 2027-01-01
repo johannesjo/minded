@@ -56,9 +56,10 @@ export type SkipCheckInChoice = "as_now" | InterventionPauseKind | "bell";
  * means ("you don't seem to need minded" would be a guess). The choices then
  * answer the question directly; each one continues into the app.
  */
-export const SKIP_CHECK_IN_OBSERVATION =
-  "You’ve been tapping past the sun lately.";
-export const SKIP_CHECK_IN_QUESTION = "How should the sun meet you?";
+export const skipCheckInObservation = (companion: string) =>
+  `You’ve been tapping past the ${companion} lately.`;
+export const skipCheckInQuestion = (companion: string) =>
+  `How should the ${companion} meet you?`;
 export const SKIP_CHECK_IN_CHOICES: ReadonlyArray<{
   choice: SkipCheckInChoice;
   label: string;
