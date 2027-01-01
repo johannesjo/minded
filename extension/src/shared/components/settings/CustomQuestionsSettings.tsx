@@ -1,3 +1,4 @@
+import { companionWord } from "@src/shared/addWrapperClasses";
 import { createSignal, For, JSX, onMount, Show } from "solid-js";
 import {
   getSyncData,
@@ -222,8 +223,8 @@ export const CustomQuestionsSettings = (props: {
       </div>
       <p class={styles.description}>
         {isOnlyOwnInEffect()
-          ? "The sun asks only these."
-          : "The sun asks these now and then, alongside its own."}{" "}
+          ? `The ${companionWord()} asks only these.`
+          : `The ${companionWord()} asks these now and then, alongside its own.`}{" "}
         Questions that open something up tend to work better than ones that keep
         score.
       </p>

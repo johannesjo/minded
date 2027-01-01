@@ -357,6 +357,10 @@ const MainWrapper = (props: RouteSectionProps) => {
 
   return (
     <>
+      <div
+        class={styles.starVeil}
+        classList={{ [styles.isDrawn]: !isDashboard() }}
+      />
       <main
         class={styles.contentWrapper}
         classList={{ [styles.withCompanionBar]: !isDashboard() }}

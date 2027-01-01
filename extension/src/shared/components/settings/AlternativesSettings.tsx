@@ -1,3 +1,4 @@
+import { companionWord } from "@src/shared/addWrapperClasses";
 import { createSignal, For, JSX, onMount, Show } from "solid-js";
 import {
   getSyncData,
@@ -248,7 +249,7 @@ export const AlternativesSettings = (props: {
         </h3>
       </div>
       <p class={styles.description}>
-        The sun offers one of these back to you now and then.
+        The {companionWord()} offers one of these back to you now and then.
       </p>
 
       <div class={styles.list}>

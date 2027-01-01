@@ -1,3 +1,4 @@
+import { companionWord } from "@src/shared/addWrapperClasses";
 import { createSignal, JSX, onCleanup, onMount, Show } from "solid-js";
 import { updateUserCfg } from "@src/dataInterface/commonSyncDataInterface";
 import type { MindfulnessBellPerDay } from "@src/dataInterface/syncData";
@@ -81,8 +82,8 @@ export const MindfulnessBellSettings = (props: {
         />
       </div>
       <p class={styles.description}>
-        Now and then, the sun rings a bell over whatever you’re doing. Pause,
-        watch the light fade, carry on.
+        Now and then, the {companionWord()} rings a bell over whatever you’re
+        doing. Pause, watch the light fade, carry on.
       </p>
       <Reveal isOpen={enabled()}>
         <div class={bellStyles.options}>

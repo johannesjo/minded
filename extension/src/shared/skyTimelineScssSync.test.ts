@@ -159,6 +159,15 @@ describe("the night sky's warmth is a fading layer, not a fixed colour", () => {
     expect(firstVarValue(css, "--night-twilight")).toBe("0");
   });
 
+  it("has the same sky without its stars, for the pages to read", () => {
+    const plain = (value: string) => value.replace(/\s+/g, " ");
+    const sky = plain(darkVarValue(css, "--background-gradient"));
+    expect(sky).toContain("var(--night-stars), ");
+    expect(plain(firstVarValue(css, "--night-sky-starless"))).toBe(
+      sky.replace("var(--night-stars), ", ""),
+    );
+  });
+
   it("paints the same blue hour before the app has loaded", () => {
     const blueHour = [
       ...darkVarValue(css, "--background-gradient").matchAll(

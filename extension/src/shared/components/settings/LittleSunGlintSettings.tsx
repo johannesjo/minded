@@ -1,3 +1,4 @@
+import { companionWord } from "@src/shared/addWrapperClasses";
 import { createSignal, JSX } from "solid-js";
 import { updateUserCfg } from "@src/dataInterface/commonSyncDataInterface";
 import { Toggle } from "@src/shared/components/ui/Toggle";
@@ -50,9 +51,9 @@ export const LittleSunGlintSettings = (props: {
         />
       </div>
       <p class={styles.description}>
-        While you stay on a site or app you’ve chosen, the sun keeping you
-        company glows brighter for a moment now and then – a quiet reminder that
-        a pause is there.
+        While you stay on a site or app you’ve chosen, the {companionWord()}{" "}
+        keeping you company glows brighter for a moment now and then – a quiet
+        reminder that a pause is there.
       </p>
       <MinutesChoice
         label="Minutes in between"
