@@ -606,7 +606,7 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.GP3,
-        t: "What do you want to stop doing? And what can you do instead",
+        t: "What do you want to stop doing? And what can you do instead?",
         prompt: "I want to stop",
       },
       {
@@ -709,7 +709,7 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.UP6,
-        t: "In what situations do I reach a Flow state? And what contributes to it",
+        t: "In what situations do I reach a Flow state? And what contributes to it?",
         prompt: "I reach the Flow state when",
       },
       {
@@ -764,7 +764,7 @@ export const QUESTION_CATEGORIES: {
       },
       {
         id: QID.SD6,
-        t: "What things that are out of your control stress you out? What might be a good way to deal with them",
+        t: "What things that are out of your control stress you out? What might be a good way to deal with them?",
       },
       { id: QID.SD7, t: "Is where you are today making you happy" },
       { id: QID.SD8, t: "Your favorite way to spend the day is…" },
@@ -785,7 +785,7 @@ export const QUESTION_CATEGORIES: {
       { id: QID.SD16, t: "Why are you here" },
       {
         id: QID.SD17,
-        t: "Can you take better care of your physical and mental well-being? How",
+        t: "Can you take better care of your physical and mental well-being? How?",
       },
       {
         id: QID.SD18,
