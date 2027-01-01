@@ -40,7 +40,7 @@
     // dashboard sky it must hand off to seamlessly. Re-declared per rule
     // because the `background:` shorthand above resets the longhands.
     background-size: cover;
-    background-position: center;
+    background-position: top;
     background-repeat: no-repeat;
   }
 
@@ -72,7 +72,7 @@
     );
     // Same composite-layer sizing as .background-default above.
     background-size: cover;
-    background-position: center;
+    background-position: top;
     background-repeat: no-repeat;
   }
 
@@ -158,7 +158,7 @@
   // The shorthand resets the longhands again - keep the night composite's
   // star SVG covered like the light rules above.
   background-size: cover;
-  background-position: center;
+  background-position: top;
   background-repeat: no-repeat;
   will-change: auto;
 }

@@ -466,7 +466,7 @@ const SKY_VAR_NAMES = [
 
 // Night's live values, set in the dark branch and cleared in the light one -
 // the mirror image of SKY_VAR_NAMES. Each falls back to the stylesheet's
-// static night when absent: no afterglow, the full star field.
+// plain night when absent: no afterglow, no stars.
 const NIGHT_VAR_NAMES = ["--night-afterglow", "--night-stars"] as const;
 
 /** Set an inline var only when it changes - the star/moon layers are SVGs. */
@@ -509,11 +509,7 @@ export const applySkyMoment = (
       "--night-afterglow",
       String(Math.round(moment.afterglow * 1000) / 1000),
     );
-    setVar(
-      el,
-      "--night-stars",
-      moment.starDepth >= 1 ? null : nightStarsLayerAt(moment.starDepth),
-    );
+    setVar(el, "--night-stars", nightStarsLayerAt(moment.starDepth));
     return;
   }
   for (const name of NIGHT_VAR_NAMES) {

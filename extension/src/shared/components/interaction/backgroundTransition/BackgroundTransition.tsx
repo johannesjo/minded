@@ -26,16 +26,10 @@ interface BackgroundTransitionProps {
   dragThreshold?: number; // Percentage (0-1) of drag needed to trigger completion
   shadowRoot?: ShadowRoot;
   isSunGradientAttached?: boolean;
-  // Dim the star field so it stays behind the dashboard/interaction UI (cards +
-  // buttons) rather than bleeding through their translucent night-mode fills.
-  // The success night sky (e.g. the sleep goodnight) leaves this off so the
-  // stars stay at full brightness - nothing sits over them there. See Stars.
-  dimStars?: boolean;
-  // Pin the field's variant instead of deriving it from the theme. The sleep
+  // Pin the stars' variant instead of deriving it from the theme. The sleep
   // wind-down's goodnight gesture passes "night": its sky is always the deep
   // night wash (route-local var overrides), even when the app is still in the
-  // light theme (wind-down can start before the sky turns to night) - golden
-  // day motes over that sky would be the wrong field on a night surface.
+  // light theme (wind-down can start before the sky turns to night).
   starsVariant?: "night" | "day";
 }
 
@@ -46,13 +40,10 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
   const [getIsAnimating, setIsAnimating] = createSignal(false);
   const [getIsDarkMode, setIsDarkMode] = createSignal(false);
 
-  // The field comes out as the revealed sky deepens - twinkling stars after
-  // dark, drifting golden motes by day (see Stars' `variant`), so the down-drag
-  // sky is never "not much going on" at either time. Tied to the downward drag
-  // (positive progress), squared so it emerges a beat behind the rising sky and
-  // recedes the same way as the sun is pulled back up or springs home - the
-  // same gradual reveal the Android little-sun uses, rather than the old
-  // snap-on at completion.
+  // The stars come out as the revealed sky deepens. Tied to the downward drag
+  // (positive progress), squared so they emerge a beat behind the rising sky and
+  // recede the same way as the sun is pulled back up or springs home - the same
+  // gradual reveal the Android little-sun uses.
   const getStarsIntensity = () => {
     const downward = Math.max(0, getProgress());
     return downward * downward;
@@ -270,7 +261,6 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     </>,
     <Stars
       intensity={getStarsIntensity()}
-      dimmed={props.dimStars}
       variant={props.starsVariant ?? (getIsDarkMode() ? "night" : "day")}
     />,
   ];

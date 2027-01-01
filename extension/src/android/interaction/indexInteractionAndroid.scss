@@ -60,7 +60,7 @@ body {
     // veil / night stars SVGs): cover them like coloured-wrapper.scss does, or
     // they render 1:1 top-left and tile on large viewports.
     background-size: cover;
-    background-position: center;
+    background-position: top;
     background-repeat: no-repeat;
     pointer-events: none;
   }
@@ -108,7 +108,7 @@ textarea {
     background: var(--background-gradient);
     // Cover the composite's image layers - see the sky-floor ::before above.
     background-size: cover;
-    background-position: center;
+    background-position: top;
     background-repeat: no-repeat;
     z-index: -2;
     pointer-events: none;

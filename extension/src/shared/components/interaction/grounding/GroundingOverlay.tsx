@@ -291,21 +291,17 @@ export const GroundingOverlay: Component<GroundingOverlayProps> = (props) => {
     >
       <LivingSky isHidden={isQuietPhase()} />
 
-      {/* The living sky the down-drag revealed carries through onto the
-          grounding stage instead of a flat gradient: at night the same
-          twinkling stars, by day their counterpart - warm motes of light
-          adrift in the golden sky (Stars' day variant). It's part of the
-          overlay's own backdrop, so it fades in and out with the stage (no
-          separate layer to flash on close). */}
+      {/* The stars the down-drag brought out carry through onto the stage. By
+          night they stay - the same stars as the sky beneath, and a few more.
+          By day they leave with the evening that brought them, as the sky
+          settles back. They recede for the screen-free sit, too. */}
       <div class={styles.starfield} aria-hidden="true">
-        {/* Gentle twinkle/drift only - no shooting-star flourish: a meteor
-            streaking across the frame would read as a jolt, not calm, behind a
-            settling sit. Intensity drops to 0 for the screen-free sit's
-            near-black dim, which both recedes the field and stops its
-            animations (see Stars). */}
         <Stars
-          intensity={isQuietPhase() ? 0 : 1}
-          shootingStars={false}
+          intensity={
+            isQuietPhase() || (props.variant !== "moon" && getSkySettled())
+              ? 0
+              : 1
+          }
           variant={props.variant === "moon" ? "night" : "day"}
         />
       </div>
