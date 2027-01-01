@@ -58,6 +58,12 @@ open class MainActivityJavaScriptInterface(
         return sharedPreferenceService.retrieveDataString()
     }
 
+    /** The sun's hours for the native loading sky; "" when it has none. */
+    @JavascriptInterface
+    fun saveSkyCache(cacheJson: String) {
+        sharedPreferenceService.saveSkyCache(cacheJson)
+    }
+
     @JavascriptInterface
     fun requestFocusAndShowKeyboard() {
         Log.v(logTag, "requestFocusAndShowKeyboard()")

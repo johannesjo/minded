@@ -191,6 +191,29 @@ export const skyMomentAt = (date: Date, location: LatLon | null): SkyMoment => {
   };
 };
 
+/** How far apart skyHoursFrom samples: a step apart, two skies look the same. */
+export const SKY_HOURS_STEP_MS = 10 * 60_000;
+
+/**
+ * The palette hour over the next `hours`, one every SKY_HOURS_STEP_MS, to a
+ * tenth - what the loading pages colour a day sky by (see skyNightCache.ts).
+ */
+export const skyHoursFrom = (
+  from: Date,
+  location: LatLon,
+  hours = 48,
+): number[] =>
+  Array.from(
+    { length: (hours * 3_600_000) / SKY_HOURS_STEP_MS + 1 },
+    (_, i) => {
+      const t = new Date(from.getTime() + i * SKY_HOURS_STEP_MS);
+      const { hour, blend } = skyMomentAt(t, location);
+      return (
+        Math.round((blend && blend.weight > 0.5 ? blend.hour : hour) * 10) / 10
+      );
+    },
+  );
+
 /**
  * The night windows (start/end epoch ms) over the next `hours`, sampled every
  * 10 minutes - for the static loading pages, which pick their first-frame sky

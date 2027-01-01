@@ -1,32 +1,110 @@
-// Loading-screen sky: pick light/dark before the JS/CSS bundle loads.
+// The loading sky: what stands on screen before the app's JS and CSS are in.
 //
-// Runs synchronously from <head> (a classic, render-blocking script) before
-// first paint, so the gradient is correct on the very first frame - no
-// light->dark pop when the app mounts.
+// A classic, render-blocking script, so the right sky is there on the very
+// first frame: dawn at dawn, night at night, and nothing left to jump when the
+// app mounts over it.
 //
-// Why an external file instead of an inline <script>: this page is the
-// extension's new-tab override, so it inherits the MV3 extension-pages CSP
-// (`script-src 'self'`), which forbids inline scripts - no 'unsafe-inline',
-// hashes or nonces are permitted there. Living in public/ means it's copied
-// verbatim and served from the extension origin ('self'), so CSP allows it.
+// - In the <head> (the app's own pages) it paints <html>.
+// - Below #minded-6622 (the Android overlay pages) it sets that element's sky.
 //
-// Keep the rule in sync with isDarkModeNow() (src/shared/addWrapperClasses.ts).
-var h = new Date().getHours();
-// The real sun's night windows, left by the app (src/shared/sky/skyNightCache.ts);
-// the fixed 19:00/06:00 clock when they're missing or stale.
-var t = Date.now();
-var night = h >= 19 || h < 6;
-try {
-  var c = JSON.parse(localStorage.getItem("minded-sky-night") || "null");
-  if (c && t >= c.from && t < c.to) {
-    night = false;
-    for (var i = 0; i < c.nights.length; i++) {
-      if (t >= c.nights[i][0] && t < c.nights[i][1]) night = true;
+// Why a file instead of an inline <script>: the extension's pages inherit the
+// MV3 CSP (`script-src 'self'`), which forbids inline scripts. Living in
+// public/ means it's copied verbatim and served from the page's own origin.
+//
+// It can't import anything, so the two things it repeats are pinned by
+// skyNightCache.test.ts: the day's palette (src/shared/skyTimeline.ts) and the
+// shape of what the app leaves behind (src/shared/sky/skyNightCache.ts).
+(function () {
+  // The palette's keyframes, top to horizon, and where each colour stands (%).
+  var DAY = [
+    // dawn
+    [
+      6,
+      "8d9fd4 94a4d7 99a8d9 a1aedb a9b4de b2b9e0 bcbee0 c7c2de d2c6dc dcc8d8 e4c9d4 ebcacf f0cac9 f2cac5 fcc6ac",
+    ],
+    // morning
+    [
+      9,
+      "82b5ec 89b9ed 8fbdee 97c2f0 9fc7f1 a8ccf2 b2d1f3 bbd5f3 c5d9f2 cddcf0 d6deee dde0ea e3e0e6 e7e0e2 fbdccb",
+    ],
+    // midday
+    [
+      13,
+      "72b0ec 78b4ed 7db7ee 84bbf0 8bc0f1 93c5f3 9bc9f4 a3cef5 acd2f6 b3d6f6 bad9f6 c0dcf7 c6dff7 c9e0f7 d9e7f6",
+    ],
+    // afternoon
+    [
+      16.5,
+      "82ade4 8ab1e5 91b5e6 9abae8 a5bfe9 b0c4e9 bbc8e8 c6cbe6 d2cfe3 ddd1de e5d2d9 ecd2d2 f1d2cb f4d1c5 fdcaa2",
+    ],
+    // dusk
+    [
+      19,
+      "7a88c8 848dca 8c91cc 9696cf a39cd1 afa1d1 bba5ce c7a8ca d3abc4 ddadbc e6afb4 ecb0ad f1b1a5 f4b1a0 fdb480",
+    ],
+  ];
+  var STOPS = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 76, 100];
+
+  var now = new Date();
+  // The first launch: no sun to go by yet, just the clock.
+  var hour = now.getHours() + now.getMinutes() / 60;
+  var night = hour >= 19 || hour < 6;
+  try {
+    var c = JSON.parse(localStorage.getItem("minded-sky-night") || "null");
+    var since = c ? now.getTime() - c.from : -1;
+    // The sun keeps nearly the same hours from day to day, so an older answer
+    // is still read, at the same time of day, for a month.
+    if (since >= 0 && since < 30 * 86400000) {
+      since %= c.to - c.from;
+      night = c.nights.some(function (n) {
+        return c.from + since >= n[0] && c.from + since < n[1];
+      });
+      hour = c.hours[Math.round(since / c.hoursStepMs)];
     }
+  } catch (e) {
+    /* no storage, or an older app's answer: what we have by now will do */
   }
-} catch (e) {
-  /* no storage: keep the clock */
-}
-if (night) {
-  document.documentElement.className += " minded-loading-dark";
-}
+
+  var root = document.documentElement;
+  var wrapper = document.getElementById("minded-6622");
+  if (night) {
+    (wrapper || root).classList.add(
+      wrapper ? "minded-6622-dark" : "minded-loading-dark",
+    );
+  } else {
+    var i = 1;
+    while (i < DAY.length - 1 && hour > DAY[i][0]) i++;
+    var from = DAY[i - 1];
+    var to = DAY[i];
+    var mix = (hour - from[0]) / (to[0] - from[0]);
+    mix = Math.min(1, Math.max(0, mix));
+    var channel = function (hex, at) {
+      return parseInt(hex.slice(at, at + 2), 16);
+    };
+    var toColors = to[1].split(" ");
+    var sky = from[1].split(" ").map(function (a, n) {
+      var rgb = [0, 2, 4].map(function (at) {
+        var start = channel(a, at);
+        return Math.round(start + (channel(toColors[n], at) - start) * mix);
+      });
+      return "rgb(" + rgb.join(", ") + ") " + STOPS[n] + "%";
+    });
+    sky =
+      "linear-gradient(to bottom var(--sky-interpolation,), " +
+      sky.join(", ") +
+      ")";
+    if (wrapper) wrapper.style.setProperty("--day-sky-base", sky);
+    else root.style.background = sky;
+  }
+
+  // iOS holds its launch picture over this page until the app paints, and that
+  // can only follow the phone's light/dark setting - so name the sky this
+  // really is, and it turns to match early (MainViewController's turnLaunchSky).
+  try {
+    window.webkit.messageHandlers.mindedLoadingSky.postMessage(
+      night ? "dark" : "light",
+    );
+  } catch (e) {
+    /* not iOS, or the launch sky has already eased out */
+  }
+})();

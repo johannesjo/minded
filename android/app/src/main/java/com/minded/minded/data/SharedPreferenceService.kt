@@ -19,6 +19,7 @@ class SharedPreferenceService(context: Context) {
     private val logTag = "SharedPreferenceService"
     private val DB_KEY = "mindedAll"
     private val DB_NAME = "mindedData"
+    private val SKY_CACHE_KEY = "skyCache"
     private val LITTLE_SUN_POS_X_KEY = "littleSunPosX"
     private val LITTLE_SUN_POS_Y_KEY = "littleSunPosY"
     private val LITTLE_SUN_MINI_KEY = "littleSunMini"
@@ -50,6 +51,17 @@ class SharedPreferenceService(context: Context) {
     fun retrieveDataString(): String? {
         return sharedPreferences.getString(DB_KEY, null)
     }
+
+    /**
+     * The sun's hours, as the web app last worked them out - what the native
+     * loading sky is timed by (see loadingSkyBlendNow). Derived, so it stays
+     * out of the JSON sync blob.
+     */
+    fun saveSkyCache(cacheJson: String) {
+        sharedPreferences.edit().putString(SKY_CACHE_KEY, cacheJson).apply()
+    }
+
+    fun getSkyCache(): String? = sharedPreferences.getString(SKY_CACHE_KEY, null)
 
     fun hasNoData(): Boolean {
         val res = retrieveDataString();

@@ -60,7 +60,7 @@ describe("iOS main lifecycle", () => {
       "src/shared/components/interaction/sun/sunAnimationUtils.ts",
     );
     const main = source("src/ios/main/MainIOS.tsx");
-    const loadingPage = source("src/ios/main/index.html");
+    const loadingSky = source("public/loading-sky.js");
 
     expect(native).toContain('messageName = "mindedHaptic"');
     expect(native).toMatch(
@@ -80,8 +80,8 @@ describe("iOS main lifecycle", () => {
 
     expect(native).toContain('loadingSkyMessage = "mindedLoadingSky"');
     expect(native).toContain("add(self, name: Self.loadingSkyMessage)");
-    expect(loadingPage).toContain(
-      'messageHandlers.mindedLoadingSky.postMessage(night ? "dark" : "light")',
+    expect(loadingSky).toMatch(
+      /messageHandlers\.mindedLoadingSky\.postMessage\(\s*night \? "dark" : "light"/,
     );
     expect(native).toContain('(message.body as? String) == "dark"');
   });

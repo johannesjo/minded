@@ -93,6 +93,12 @@ interface InteractionWindowJavaScriptInterface {
    * Optional: older native builds won't have it - guard with `?.()`.
    */
   openAppNamed?: (label: string) => boolean;
+  /**
+   * The sun's hours for the native loading sky (shared/sky/skyNightCache.ts),
+   * as JSON; "" when there is no location to time it by. Optional: older native
+   * builds won't have it - guard with `?.()`.
+   */
+  saveSkyCache?: (cacheJson: string) => void;
   test: () => void;
 }
 

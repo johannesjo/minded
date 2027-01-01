@@ -6,9 +6,9 @@ import MainAndroid from "@src/android/main/MainAndroid";
 import { setupKeyboardScrolling } from "@src/dataInterface/android/setupKeyboardScrolling";
 import { setupAndroidInsets } from "@src/dataInterface/android/setupAndroidInsets";
 import { setupAndroidBackSwipe } from "@src/dataInterface/android/setupAndroidBackSwipe";
-import { mountApp } from "@src/shared/mountApp";
+import { mountAppOverLoadingSky } from "@src/shared/mountApp";
 
 setupKeyboardScrolling();
 setupAndroidBackSwipe();
 
-mountApp(() => <MainAndroid />, setupAndroidInsets);
+mountAppOverLoadingSky(() => <MainAndroid />, setupAndroidInsets);

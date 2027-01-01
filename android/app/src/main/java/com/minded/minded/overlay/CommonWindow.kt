@@ -96,7 +96,7 @@ open class CommonWindow(
                 return
             }
             if (opensOnLoadingSky) {
-                activeLoadingSkyBlend = loadingSkyBlendAt(currentLocalHour())
+                activeLoadingSkyBlend = loadingSkyBlendNow(ctrlSvc)
             }
             window = ComposeView(ctrlSvc).apply {
                 setViewTreeLifecycleOwner(ctrlSvc)

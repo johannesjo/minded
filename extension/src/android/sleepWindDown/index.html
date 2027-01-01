@@ -13,41 +13,12 @@
     <div id="minded-6622"></div>
 
     <!--
-      Pick light/dark before the JS bundle mounts. Wind-down shares the
-      interaction's safety-net sky floor (#minded-6622::before in
-      indexInteractionAndroid.scss, imported by this entry), which paints
-      `var(--background-gradient)` from this static markup as soon as the CSS
-      loads - before addWrapperClasses() runs in onMount to add the dark class.
-      Wind-down is an evening feature, so without this the first frame paints
-      the *light* gradient and then pops to the night sky once JS mounts. Set
-      the class synchronously here - a classic, non-module script that runs
-      during parse, before the deferred module below and before first paint. The
-      dark `--background-gradient` override is scoped to
-      `#minded-6622.minded-6622-dark`, so the class must land on this element
-      specifically. Keep the rule in sync with isDarkModeNow()
-      (src/shared/addWrapperClasses.ts).
+      Choose the sky before the JS bundle mounts, as the interaction page does
+      (src/android/interaction/index.html says why): wind-down shares its
+      safety-net sky floor (#minded-6622::before in indexInteractionAndroid.scss,
+      imported by this entry).
     -->
-    <script>
-      (function () {
-        var h = new Date().getHours();
-        // The real sun's night windows, left by the app (src/shared/sky/skyNightCache.ts);
-        // the fixed 19:00/06:00 clock when they're missing or stale.
-        var t = Date.now();
-        var night = h >= 19 || h < 6;
-        try {
-          var c = JSON.parse(localStorage.getItem("minded-sky-night") || "null");
-          if (c && t >= c.from && t < c.to) {
-            night = false;
-            for (var i = 0; i < c.nights.length; i++) {
-              if (t >= c.nights[i][0] && t < c.nights[i][1]) night = true;
-            }
-          }
-        } catch (e) { /* no storage: keep the clock */ }
-        if (night) {
-          document.getElementById("minded-6622").classList.add("minded-6622-dark");
-        }
-      })();
-    </script>
+    <script src="/loading-sky.js"></script>
 
     <script src="indexSleepWindDownAndroid.tsx" type="module"></script>
 </body>

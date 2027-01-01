@@ -31,13 +31,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.paint
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.minded.minded.overlay.LoadingSkyBackdrop
 import com.minded.minded.overlay.OverlayControllerService
+import com.minded.minded.overlay.drawableResource
+import com.minded.minded.overlay.loadingSkyBlendNow
 import com.minded.minded.ui.theme.MindedTheme
 import com.minded.minded.util.ForwardSafeAreaInsetsToWebView
 import com.minded.minded.util.SafeAreaInsetsHolder
@@ -45,7 +45,6 @@ import com.minded.minded.util.checkDrawOverlayPermission
 import com.minded.minded.util.checkIgnoringBatteryOptimizations
 import com.minded.minded.util.checkUsageStatsPermission
 import com.minded.minded.util.isAccessibilityServiceEnabled
-import com.minded.minded.util.isDarkModeNow
 import com.minded.minded.overlay.LittleSunPosition
 import com.minded.minded.widget.WidgetPrompts
 import com.minded.minded.widget.WidgetSunSpot
@@ -248,15 +247,16 @@ class MainActivity : AppCompatActivity() {
         // black seam. Compose's WindowInsets observe the system-bar +
         // display-cutout insets and `ForwardSafeAreaInsetsToWebView` bridges
         // them to the `--safe-area-inset-*` CSS variables, so content still
-        // clears the bars. Bar icon contrast follows the app's clock-based dark
-        // mode: dark icons over the light daytime sky, light icons at night.
+        // clears the bars. Bar icon contrast follows the sky the app opens on:
+        // dark icons over the light daytime sky, light icons at night.
         // (Transparent scrims give truly edge-to-edge bars on API 29-34, where a
         // bare enableEdgeToEdge() would otherwise apply a contrast scrim; on
         // API 35+ the bars are transparency-enforced and only the icon style
         // applies. minSdk 29 >= 23, so the dark-icon fallback scrim never runs.
         // The previously used `windowOptOutEdgeToEdgeEnforcement` opt-out
         // silently zeroed those insets and is deprecated in Android 16.)
-        val barStyle = if (isDarkModeNow()) {
+        val loadingSky = loadingSkyBlendNow(this)
+        val barStyle = if (loadingSky.isDark) {
             SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         } else {
             SystemBarStyle.light(
@@ -266,15 +266,10 @@ class MainActivity : AppCompatActivity() {
         }
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         super.onCreate(savedInstanceState)
-        // Correct the activity window's background to match the app's time-based
-        // dark mode. On API 31+ the starting window already arrives correct via
-        // MindedApplication's per-app night override + values-night-v31 (issue
-        // #117); this stays as the API < 31 correction and a belt-and-suspenders
-        // safety net. Keep in sync with isDarkModeNow (19:00–06:00).
-        window.setBackgroundDrawableResource(
-            if (isDarkModeNow()) R.drawable.loading_gradient_dark
-            else R.drawable.loading_gradient_light
-        )
+        // The starting window only knows light from dark (the theme's
+        // windowBackground, and on API 31+ MindedApplication's night override,
+        // issue #117); from here on the window stands in the sky of this hour.
+        window.setBackgroundDrawableResource(loadingSky.closestFrame.drawableResource())
         Log.v(logTag, "ON_CREATE MAIN ACTIVITY")
         sharedPreferenceService = SharedPreferenceService(this)
         sharedPreferenceService.writeDefaultDataIfNecessary()
@@ -308,18 +303,10 @@ class MainActivity : AppCompatActivity() {
                             // viewport (visualViewport) rather than probing the
                             // window height itself.
                             .imePadding()
-                            // Pre-dithered loading sky (same bitmap as the
-                            // window background) shows behind the transparent
-                            // WebView until the web sky paints. Stretched to
-                            // fill; banding is baked out in the pixels.
-                            .paint(
-                                painterResource(
-                                    if (isDarkModeNow()) R.drawable.loading_sky_dark
-                                    else R.drawable.loading_sky_light
-                                ),
-                                contentScale = ContentScale.FillBounds
-                            )
                     ) {
+                        // Shows behind the transparent WebView until the web sky
+                        // paints over it.
+                        LoadingSkyBackdrop(loadingSky)
                         AndroidView(factory = { context ->
                             webView = WebView(context).apply {
                                 layoutParams = ViewGroup.LayoutParams(

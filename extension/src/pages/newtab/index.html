@@ -10,13 +10,13 @@
     <!--
       Loading-screen sky. Paints the app's background gradient on the document
       before the JS/CSS bundle loads, so booting no longer flashes a blank page.
-      The root <html> background propagates to the whole viewport. Light/dark is
-      chosen by clock (not OS theme) to match how the app itself decides - keep
-      the rule in sync with isDarkModeNow() (src/shared/addWrapperClasses.ts) and
-      the gradients with --background-gradient (src/styles/_variables.scss).
-      Both stay the plain base gradient: like the stars, and like the day sky's
-      bloom/veil/dome, the night's fading sunset afterglow (--night-afterglow)
-      is a layer only the live sky has.
+      The root <html> background propagates to the whole viewport.
+      loading-sky.js (below) sets the sky of this very hour over the morning
+      written here, or turns it to night, the way the app itself decides - keep
+      both gradients in sync with --background-gradient
+      (src/styles/_variables.scss). They stay the plain base gradient: like the
+      stars, and like the day sky's bloom/veil/dome, the night's fading sunset
+      afterglow (--night-afterglow) is a layer only the live sky has.
     -->
     <style>
       /* OKLab where supported, today's sRGB elsewhere (_variables.scss). */
