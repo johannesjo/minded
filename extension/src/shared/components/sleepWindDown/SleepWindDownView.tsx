@@ -596,6 +596,7 @@ export const SleepWindDownView = (
                         <Btn
                           variant="toggle"
                           small
+                          plain
                           selected={snoozeMinutes() === mins}
                           onClick={() => setSnoozeMinutes(mins)}
                           disabled={!hydrated()}

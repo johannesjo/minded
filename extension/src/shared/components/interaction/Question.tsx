@@ -163,7 +163,12 @@ export const Question: (props: {
             {(chip) => (
               // `toggle` is borrowed only for its compact pill shape - these
               // chips submit-and-dismiss and never show a selected state.
-              <Btn variant="toggle" small onClick={() => submitChip(chip)}>
+              <Btn
+                variant="toggle"
+                small
+                plain
+                onClick={() => submitChip(chip)}
+              >
                 {chip}
               </Btn>
             )}
@@ -171,6 +176,7 @@ export const Question: (props: {
           <Btn
             variant="toggle"
             small
+            plain
             class="question-chip-other"
             onClick={revealInputFromChips}
           >

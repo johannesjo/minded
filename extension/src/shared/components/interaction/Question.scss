@@ -88,6 +88,7 @@
   max-width: 540px;
   margin: var(--space-xl) auto 0;
   text-align: center;
+  text-wrap: balance;
   // Soft entrance after the prompt's last word has arrived (--voice-follow-delay
   // on the wrapper), never before it and never a hard cut. The very same arrival
   // every other prompt's choices get (voiceFollowIn, voiceReveal.scss) - a

@@ -12,8 +12,16 @@
   font: inherit;
   padding: 0;
   user-select: none;
+  position: relative;
   // Disabling eases rather than snaps (the always-soft rule).
   transition: opacity var(--dur-quick) var(--ease-out);
+
+  // A 26px pill, a 44px target.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -9px 0;
+  }
 
   &.isDisabled {
     opacity: 0.5;
@@ -39,7 +47,7 @@
 .switch {
   width: 48px;
   height: 26px;
-  background: var(--form-inputs-bg);
+  background: var(--toggle-bg);
   border-radius: var(--radius-pill);
   position: relative;
   transition: background var(--dur-quick) var(--ease-out);
@@ -51,23 +59,20 @@
     left: 3px;
     width: 20px;
     height: 20px;
-    background: var(--c-fg-full-emphasis);
+    background: #fff;
     border-radius: 50%;
-    // Off rests muted, on comes to full ink: with the knob at full emphasis
-    // both ways, on and off differed only by a faint change in the pill, and
-    // every off switch still drew a hard black dot down the page.
-    opacity: 0.4;
+    // A small sun, by day and by night: pale while off, fully lit when on. In
+    // ink it drew a hard black dot down a page of sky.
+    opacity: 0.6;
     transition:
       transform var(--dur-quick) var(--ease-out),
       opacity var(--dur-quick) var(--ease-out);
-    // No drop shadow: the near-black knob already separates cleanly from the
-    // frosted pill, the surface system deliberately uses no elevation cues -
-    // and in dark mode the knob flips near-white, where a black shadow on the
-    // night sky read as grime.
+    // No drop shadow: the surface system deliberately uses no elevation cues,
+    // and on the night sky a black one read as grime.
   }
 
   &.isChecked {
-    background: var(--btn-bg-selected);
+    background: var(--toggle-bg-on);
 
     &::after {
       transform: translateX(22px);

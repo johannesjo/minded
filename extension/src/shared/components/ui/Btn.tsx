@@ -58,10 +58,14 @@ type IconBtnProps = CommonBtnProps & {
   plain?: boolean;
 };
 
-/** Selectable toggle. Modifiers: `small` and `selected`. */
+/**
+ * Selectable toggle. Modifiers: `small`, `plain` (a word in the sky until it is
+ * chosen) and `selected`.
+ */
 type ToggleBtnProps = CommonBtnProps & {
   variant: "toggle";
   small?: boolean;
+  plain?: boolean;
   selected?: boolean;
 };
 
@@ -134,6 +138,7 @@ const Btn = (props: BtnProps): JSX.Element => {
       if (local.plain) classes.push("isPlain");
     } else {
       if (local.small) classes.push("isSmall");
+      if (local.plain) classes.push("isPlain");
       if (local.selected) classes.push("isSelected");
     }
     if (local.class) classes.push(local.class);

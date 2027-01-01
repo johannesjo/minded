@@ -96,12 +96,13 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
         {/* Step 0: Select Emotions */}
         <Match when={getStep() === 0}>
           <VoiceReveal class="txtBig" text={EMOTION_QUESTION} />
-          <div class="voice-follow" style="margin-top: var(--space-md)">
+          <div class="voice-follow emotion-words">
             <For each={[...PRIMARY_EMOTIONS]}>
               {(emotion) => (
                 <Btn
                   variant="toggle"
                   small
+                  plain
                   selected={getSelectedEmotions().has(emotion)}
                   onClick={() => toggleEmotion(emotion)}
                 >
@@ -123,12 +124,13 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
         {/* Step 1: Body Location */}
         <Match when={getStep() === 1}>
           <VoiceReveal class="txtBig" text={BODY_LOCATION_QUESTION} />
-          <div class="voice-follow" style="margin-top: var(--space-md)">
+          <div class="voice-follow emotion-words">
             <For each={[...BODY_LOCATIONS]}>
               {(location) => (
                 <Btn
                   variant="toggle"
                   small
+                  plain
                   selected={getBodyLocations().has(location)}
                   onClick={() => toggleBodyLocation(location)}
                 >

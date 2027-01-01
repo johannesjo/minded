@@ -27,10 +27,11 @@
   flex-direction: column;
 }
 
+// The app speaking gently, so it is set in the voice.
 .emptyState {
+  @include displayVoice;
   color: var(--h4-c);
-  font-size: var(--fz-m);
-  font-weight: 300;
+  font-size: var(--fz-l);
   margin: var(--space-2xl) var(--space-md) var(--space-xl);
   text-align: center;
   // Mounts when the last reflection is removed - fade in beside a list that

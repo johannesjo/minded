@@ -427,6 +427,15 @@ const Styleguide = (): JSX.Element => {
           </Btn>
         </Subsection>
 
+        <Subsection label='<Btn variant="toggle" small plain>'>
+          <Btn variant="toggle" small plain>
+            a word
+          </Btn>
+          <Btn variant="toggle" small plain selected>
+            until chosen
+          </Btn>
+        </Subsection>
+
         <Subsection label='<Btn variant="icon"> / small / plain'>
           <Btn variant="icon" aria-label="settings">
             <Ico name="settings" />

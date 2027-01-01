@@ -64,6 +64,10 @@
   &.isSmall {
     @include btnToggleSelectSmallModifier();
   }
+
+  &.isPlain:not(.isSelected) {
+    @include btnTxtPlainModifier();
+  }
 }
 
 // A second semantic route for gesture choices that still have only one visual

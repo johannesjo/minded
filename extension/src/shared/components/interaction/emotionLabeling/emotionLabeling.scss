@@ -1,1 +1,9 @@
-// No custom styles needed - using global btnToggleSelect and formInput classes
+// Global interaction styles (injected via _sharedGlobalInteraction.scss). A CSS
+// module would not reach the overlay's shadow root on other websites.
+
+// The feelings (and the places in the body) as words in the sky, in even rows:
+// a wide screen would otherwise fill one row and leave two words alone below.
+.emotion-words {
+  margin-top: var(--space-md);
+  text-wrap: balance;
+}

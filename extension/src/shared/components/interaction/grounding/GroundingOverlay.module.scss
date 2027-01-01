@@ -236,7 +236,7 @@
   font-size: var(--fz-xl);
   font-weight: 300;
   font-variant-numeric: tabular-nums;
-  opacity: 0.7;
+  opacity: var(--quiet-text-opacity);
 }
 
 .quietCue {
@@ -250,7 +250,7 @@
   // above it.
   @include displayVoice;
   margin: 0;
-  opacity: 0.6;
+  opacity: var(--quiet-text-opacity);
   font-size: var(--fz-m);
 }
 
