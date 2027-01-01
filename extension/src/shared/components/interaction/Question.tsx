@@ -199,7 +199,7 @@ export const Question: (props: {
             aria-hidden="true"
             onClick={revealInput}
           >
-            <Ico name="pen" size={30} />
+            <Ico name="edit" size={26} />
           </div>
         </Show>
 

@@ -110,6 +110,7 @@ export const BreathInteraction = (
     <div
       id="minded-6622-breath"
       class="breath-interaction"
+      classList={{ "is-breathing": getPhase() === "breath" }}
       style={{
         opacity: screenFade.opacity(),
         "pointer-events": screenFade.isFading() ? "none" : undefined,
@@ -118,11 +119,11 @@ export const BreathInteraction = (
     >
       {getPhase() === "invite" ? (
         <>
-          <div class="txtBig breath-invite-cue">Take one slow breath.</div>
+          <div class="txtBig interaction-heading">Take one slow breath.</div>
           {/* No "skip": triple-tapping (or flinging) the persistent sun is the
               universal way out of any interaction, same as urge surfing. */}
-          <Btn voice style={{ "margin-top": "24px" }} onClick={begin}>
-            breathe
+          <Btn voice onClick={begin}>
+            Breathe
           </Btn>
         </>
       ) : (

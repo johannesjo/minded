@@ -115,7 +115,7 @@ export const BellInteraction = (props: BellProps): JSX.Element => {
       <Switch>
         <Match when={getPhase() === "invite"}>
           <VoiceReveal class="txtBig interaction-heading" text={BELL_INVITE} />
-          <p class="bell-sub voice-follow">
+          <p class="interaction-sub voice-follow">
             Listen until the sound has completely gone.
           </p>
           <Btn voice class="voice-follow" onClick={ring}>
@@ -138,7 +138,9 @@ export const BellInteraction = (props: BellProps): JSX.Element => {
               "pointer-events": getIsConfirmShown() ? "auto" : "none",
             }}
           >
-            <Btn onClick={() => props.onSuccess()}>It’s gone</Btn>
+            <Btn voice onClick={() => props.onSuccess()}>
+              It’s gone
+            </Btn>
           </div>
         </Match>
       </Switch>

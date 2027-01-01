@@ -42,8 +42,7 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
 
   // The stars come out as the revealed sky deepens. Tied to the downward drag
   // (positive progress), squared so they emerge a beat behind the rising sky and
-  // recede the same way as the sun is pulled back up or springs home - the same
-  // gradual reveal the Android little-sun uses.
+  // recede the same way as the sun is pulled back up or springs home.
   const getStarsIntensity = () => {
     const downward = Math.max(0, getProgress());
     return downward * downward;

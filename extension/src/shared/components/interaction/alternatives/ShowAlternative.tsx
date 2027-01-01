@@ -170,8 +170,8 @@ export const ShowAlternativeInteraction: (props: {
               <div class="txtBig interaction-heading">
                 Try <strong>{alternative().label}</strong> instead?
               </div>
-              <div class="show-alternative-actions">
-                <Btn onClick={onAccept}>
+              <div class="interaction-choices">
+                <Btn plain onClick={onAccept}>
                   {getAlternativeAcceptLabel(alternative(), getOpenTarget())}
                 </Btn>
                 {props.onAddBetterAlternative && (

@@ -1,9 +1,4 @@
 .notice-interaction {
   // Interactive surface - the confirming tap needs to land.
   pointer-events: all;
-
-  .notice-cue {
-    max-width: 18em;
-    margin: 0 auto var(--space-lg);
-  }
 }

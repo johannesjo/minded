@@ -17,7 +17,7 @@ describe("the BREATH intervention", () => {
     // seconds the user never agreed to - the forced shape minded refuses.
     expect(normalized).not.toMatch(/onMount/);
     expect(normalized).toMatch(
-      /<Btn voice style=\{\{ "margin-top": "24px" \}\} onClick=\{begin\}>\s*breathe\s*<\/Btn>/,
+      /<Btn voice onClick=\{begin\}>\s*Breathe\s*<\/Btn>/,
     );
     expect(normalized).toContain("Take one slow breath.");
   });

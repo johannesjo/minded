@@ -7,7 +7,6 @@ import {
   getSkipCheckInChoices,
   type SkipCheckInChoice,
 } from "@src/shared/components/interaction/skipCheckIn/skipCheckIn";
-import styles from "./SkipCheckInInteraction.module.scss";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
 import { voiceFollowStyle } from "@src/shared/components/interaction/voiceReveal/voiceRevealTiming";
 
@@ -45,7 +44,7 @@ export const SkipCheckIn: (props: {
 
   return (
     <div
-      class={`${styles.SkipCheckIn} voice-follow-scope`}
+      class="voice-follow-scope"
       style={voiceFollowStyle(SKIP_CHECK_IN_QUESTION)}
       onMouseEnter={() => props.onCancelCountdown()}
     >
@@ -54,7 +53,7 @@ export const SkipCheckIn: (props: {
         <VoiceReveal text={SKIP_CHECK_IN_QUESTION} />
       </div>
 
-      <div class={`${styles.choices} voice-follow`}>
+      <div class="interaction-choices voice-follow">
         <For
           each={getSkipCheckInChoices(props.canOfferBell, props.canOfferLater)}
         >

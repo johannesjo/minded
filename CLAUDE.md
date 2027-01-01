@@ -218,6 +218,12 @@ Path aliases change based on build mode to load platform-specific code.
   patterns (e.g. `InteractionOverlay`'s `handleHideWithFade`) rather than
   unmounting straight to the next surface.
 
+**Every pause is laid out alike, so the sun never changes its place:**
+- `.interaction-content` (`InteractionCommon.scss`) gives every pause the same
+  open air above the sun; a mode brings its words and no heights or gaps of its
+  own. Build from `txtBig interaction-heading` (the prompt), `interaction-sub`
+  (one quieter line beneath it) and `interaction-choices` (several answers).
+
 **Typography - serif is the voice we speak in, sans is chrome:**
 - Two typefaces, one rule: **Inter (sans)** is the app's chrome - buttons,
   toggles, dashboard labels, data, anything functional. **Newsreader (serif),

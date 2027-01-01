@@ -29,16 +29,16 @@
   .finger-rest-pad {
     position: absolute;
     inset: 0;
-    // A soft, unmistakable target so the finger knows where to land: a rounded
-    // outline in the little sun's own light (same variable the warmth and the
-    // little sun's halo use), with a barely-there fill that reads as a place to
-    // set the finger down rather than a button to press. Opacity/fade are
-    // driven inline from the component so it dissolves as stillness begins.
-    // Deliberately above the radius scale: proportional to the ~420px pad,
-    // where --radius-xl would read sharp on a surface meant to feel soft.
-    border-radius: 40px;
-    border: 1px solid rgba(var(--little-sun-breath-rgb), 0.4);
-    background: rgba(var(--little-sun-breath-rgb), 0.04);
+    // Where to lay the finger down: a patch of sky a little lighter than the
+    // rest, with no edge - a place to rest on, not a button to press. Its fade
+    // is driven inline from the component; it goes as stillness begins.
+    --light: 0.5;
+    background: radial-gradient(
+      closest-side,
+      rgba(255, 255, 255, var(--light)) 0%,
+      rgba(255, 255, 255, calc(var(--light) * 0.6)) 45%,
+      rgba(255, 255, 255, 0) 100%
+    );
     pointer-events: none;
   }
 
@@ -106,16 +106,9 @@
     // driven inline from the component: everything to read dissolves as
     // stillness begins and returns if the finger leaves early.
     padding: 0 24px;
-
-    .finger-rest-why {
-      // The why (the scrolling finger, at rest) and the how (press and stay),
-      // kept quiet beneath the cue - present enough to orient a first meeting,
-      // dim enough not to become something to study.
-      margin-top: 0.85em;
-      max-width: 30ch;
-      opacity: var(--quiet-text-opacity);
-      font-size: 0.8em;
-      line-height: 1.4;
-    }
   }
+}
+
+.minded-6622-dark .finger-rest .finger-rest-pad {
+  --light: 0.09;
 }

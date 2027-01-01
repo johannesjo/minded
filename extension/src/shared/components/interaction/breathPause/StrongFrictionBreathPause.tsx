@@ -73,7 +73,7 @@ export const StrongFrictionBreathPause: Component<
         <div class="txtSmaller">{getCount()}</div>
       </div>
 
-      <Btn soft onClick={() => props.onCancel()}>
+      <Btn plain onClick={() => props.onCancel()}>
         cancel
       </Btn>
     </div>

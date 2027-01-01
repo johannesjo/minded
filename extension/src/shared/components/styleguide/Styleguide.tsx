@@ -133,7 +133,6 @@ const ICO_NAMES: IcoName[] = [
   "delete",
   "deleteForever",
   "edit",
-  "pen",
   "info",
   "check",
 ];

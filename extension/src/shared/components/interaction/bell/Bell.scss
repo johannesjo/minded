@@ -6,7 +6,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
   text-align: center;
   color: var(--c-fg-full-emphasis);
   // Cross-screen fade between invite → listen; opacity is driven from the
@@ -15,27 +14,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-  }
-
-  // Same fixed-box trick as urge surfing: hold a constant height across both
-  // screens so the sun's slot below never shifts when the copy disappears for
-  // the listen screen (the sun rests in that slot for the whole ring).
-  min-height: 320px;
-  padding-bottom: 52px;
-
-  .interaction-heading {
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .bell-sub {
-    // "Listen until the sound has completely gone." is the app speaking gently
-    // - serif voice, matching the heading above it rather than seaming against
-    // it in Inter.
-    @include displayVoice;
-    margin: 0 0 4px;
-    opacity: 0.76;
-    max-width: 42ch;
   }
 
   .bell-confirm {

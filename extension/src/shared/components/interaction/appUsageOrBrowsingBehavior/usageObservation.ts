@@ -37,10 +37,13 @@ export const formatUsageDuration = (seconds: number): string => {
   if (!Number.isFinite(seconds) || seconds < 0) return "less than a minute";
   const totalMinutes = Math.round(seconds / 60);
   if (totalMinutes < 1) return "less than a minute";
-  if (totalMinutes < 60) return `${totalMinutes} min`;
+  if (totalMinutes < 60) return `${totalMinutes}\u00a0min`;
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  return minutes > 0 ? `${hours} h ${minutes} min` : `${hours} h`;
+  // No-break spaces: "1 h 10" must never stand at the end of a line.
+  return minutes > 0
+    ? `${hours}\u00a0h\u00a0${minutes}\u00a0min`
+    : `${hours}\u00a0h`;
 };
 
 const sum = (nums: number[]): number => nums.reduce((acc, n) => acc + n, 0);

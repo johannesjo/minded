@@ -101,7 +101,7 @@ export const AppUsageOrBrowsingBehavior: (props: {
                 {/* Today's observed fact only - deliberately no "usually by
                     now" baseline: a comparison against a personal average
                     reads as a benchmark, the register the app avoids. */}
-                <div class="txtBig" style="padding-bottom:8px;">
+                <div class="txtBig interaction-heading">
                   You’ve spent about{" "}
                   {formatUsageDuration(observation().todaySeconds)} on{" "}
                   {targetLabel()} so far today.

@@ -19,9 +19,9 @@ interface FingerRestProps {
  * very organ of the habit - to simply be still for a moment. The invitation
  * names the why (the finger that scrolls, at rest), the how (press and stay),
  * and where the attention goes (feel it there) so a first-time meeting isn't a
- * guess, and a soft outlined pad shows exactly where to lay the finger down.
+ * guess, and a soft patch of light shows where to lay the finger down.
  * Press anywhere on the pad and rest; the
- * words and the outline dissolve, a warmth gathers under the fingertip, and
+ * words and the patch dissolve, a warmth gathers under the fingertip, and
  * lifting continues on. Nothing is counted, timed on screen, or scored, and -
  * true to the wordless heart of it - there is nothing left to read once it has
  * begun; only the warmth remains. When the rest is long enough, lifting is met
@@ -121,7 +121,7 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
         onPointerUp={handleRestEnd}
         onPointerCancel={handleRestInterrupted}
       >
-        {/* The soft outline that shows where to lay the finger down. It fades
+        {/* The patch of light that shows where to lay the finger down. It fades
             with the words as stillness begins - once resting, the warmth alone
             marks the spot - and stays gone once a rest has completed. */}
         <div
@@ -170,10 +170,12 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
               : `opacity ${FINGER_REST_CUE_FADE_MS}ms ease-in-out`,
           }}
         >
-          <div class="txtBig">Let your finger rest here.</div>
-          <div class="finger-rest-why">
-            Press and stay. Feel the finger that keeps scrolling, now still.
+          <div class="txtBig interaction-heading">
+            Let your finger rest here.
           </div>
+          <p class="interaction-sub">
+            Press and stay. Feel the finger that keeps scrolling, now still.
+          </p>
         </div>
       </div>
     </div>

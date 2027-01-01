@@ -6,7 +6,6 @@ import {
   type PatternInsightAction,
 } from "@src/shared/components/interaction/patternInsight/patternInsight";
 import Btn from "@src/shared/components/ui/Btn";
-import styles from "./PatternInsightInteraction.module.scss";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
 import { voiceFollowStyle } from "@src/shared/components/interaction/voiceReveal/voiceRevealTiming";
 
@@ -65,7 +64,7 @@ export const PatternInsightInteraction: (props: {
         text={props.insight.message}
       />
 
-      <div class={`${styles.actions} voice-follow`}>
+      <div class="interaction-choices voice-follow">
         <For each={props.insight.actions}>
           {(action) => (
             <Btn

@@ -41,6 +41,23 @@
   }
 }
 
+// Every pause gives its words the same open air, so the sun below waits in the
+// same place each time - whatever the pause asks, and while its own screens
+// change. Only words that need more room than this push it down. Where the
+// window is low (a keyboard is up) it is the air that gives.
+.interaction-content:not(.sun-instructions-overlay) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(320px, 38vh);
+  padding-bottom: min(var(--space-2xl), 5vh);
+
+  // The field's own gap beneath it is that same air.
+  #minded-6622-inp {
+    margin-bottom: 0;
+  }
+}
+
 // Give every intervention type the same soft entrance the question has: the
 // content rises a touch as it fades in, rather than snapping into place. The
 // opacity fade is already carried by `.interaction-content` above (for every
@@ -108,14 +125,6 @@
   }
   100% {
     opacity: 0;
-  }
-}
-
-#minded-6622-action-advice {
-  // icon
-  :last-child {
-    font-size: var(--fz-xxl);
-    margin-top: var(--space-md);
   }
 }
 
@@ -313,7 +322,7 @@
     transition: opacity var(--dur-gentle) var(--ease-out);
 
     // Low windows: closer to the sun, so both lines still fit.
-    @media (max-height: 700px) {
+    @media (max-height: 760px) {
       top: calc(100% - var(--space-md));
 
       // Phones have less padding there, and the text must clear the sun's glow.
@@ -351,7 +360,6 @@
 // Shared layout helpers for interaction-mode content blocks.
 // Keeps vertical rhythm and emphasis locked across modes the user cycles through.
 .interaction-heading {
-  padding-top: var(--space-xl);
   padding-bottom: var(--space-xl);
   // A reading measure for the serif voice: left to the 990px box, a longer
   // prompt (a pattern insight) ran out to ~90 characters a line - a sentence
@@ -360,10 +368,35 @@
   // so it tracks the size and never binds on a phone.
   max-width: 18em;
   margin-inline: auto;
+
+  // A name within the sentence: set apart, never shouted.
+  strong {
+    font-weight: 500;
+  }
 }
 
 .interaction-static-text {
   pointer-events: none;
+}
+
+// The quieter line beneath the prompt: still the app speaking, so still serif.
+.interaction-sub {
+  @include displayVoice;
+  // Up into the prompt's own gap: the two are one thought.
+  margin: calc(-1 * var(--space-md)) auto var(--space-lg);
+  max-width: 36ch;
+  line-height: 1.5;
+  opacity: var(--quiet-text-opacity);
+}
+
+// Several answers stand in the sky as words, one beneath the other.
+.interaction-choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
 }
 
 .interaction-caption {

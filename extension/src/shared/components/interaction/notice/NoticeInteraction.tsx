@@ -53,7 +53,7 @@ export const NoticeInteraction = (props: NoticeProps): JSX.Element => {
       style={voiceFollowStyle(cue().cue)}
       onmousemove={props.onCancelCountdown}
     >
-      <VoiceReveal class="txtBig notice-cue" text={cue().cue} />
+      <VoiceReveal class="txtBig interaction-heading" text={cue().cue} />
       <KeepMoment
         cue={cue().cue}
         isOffered={!!cue().isOutward}

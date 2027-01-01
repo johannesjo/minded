@@ -13,27 +13,54 @@ const ruleBody = (scss: string, selector: string): string => {
 };
 
 describe("interaction visual polish", () => {
-  it("presents pattern-insight actions as one centred choice group", () => {
-    const component = readSource(
-      "src/shared/components/interaction/patternInsight/PatternInsightInteraction.tsx",
+  // Each pause once had its own gaps, and the sun stood somewhere else in every
+  // one of them.
+  it("keeps the sun in one place by giving every pause the same air", () => {
+    const shared = readSource(
+      "src/shared/components/interaction/InteractionCommon.scss",
     );
-    const styles = readSource(
-      "src/shared/components/interaction/patternInsight/PatternInsightInteraction.module.scss",
-    );
-    const actions = ruleBody(styles, ".actions");
+    expect(
+      ruleBody(shared, "\n.interaction-content:not(.sun-instructions-overlay)"),
+    ).toMatch(/min-height:\s*min\(320px, 38vh\)/);
 
-    expect(component).toContain(
-      'import styles from "./PatternInsightInteraction.module.scss"',
-    );
-    expect(component).toMatch(
-      /<div class=\{`\$\{styles\.actions\} voice-follow`\}>[\s\S]*?<For each=\{props\.insight\.actions\}>/,
-    );
-    expect(actions).toMatch(/display:\s*grid/);
-    expect(actions).toMatch(/grid-template-columns:\s*1fr/);
-    expect(actions).toMatch(/gap:\s*var\(--space-md\)/);
-    expect(actions).toMatch(/width:\s*100%/);
-    expect(actions).toMatch(/max-width:\s*320px/);
-    expect(actions).toMatch(/margin:\s*0 auto/);
+    const mode = (path: string): string =>
+      readSource(`src/shared/components/interaction/${path}`);
+    for (const own of [
+      "urgeSurfing/UrgeSurfing.scss",
+      "bell/Bell.scss",
+      "notice/Notice.scss",
+      "breathPause/BreathInteraction.scss",
+    ]) {
+      expect(mode(own)).not.toMatch(/min-height:\s*320px|interaction-heading/);
+    }
+    for (const prompt of [
+      "notice/NoticeInteraction.tsx",
+      "screenOff/ScreenOffInteraction.tsx",
+      "urgeSurfing/UrgeSurfing.tsx",
+      "bell/BellInteraction.tsx",
+      "fingerRest/FingerRestInteraction.tsx",
+      "breathPause/BreathInteraction.tsx",
+      "patternInsight/PatternInsightInteraction.tsx",
+      "skipCheckIn/SkipCheckInInteraction.tsx",
+      "alternatives/ShowAlternative.tsx",
+      "alternatives/SetAlternative.tsx",
+      "appUsageOrBrowsingBehavior/AppUsageOrBrowsingBehavior.tsx",
+    ]) {
+      expect(mode(prompt)).toContain("txtBig interaction-heading");
+    }
+  });
+
+  it("lets several answers stand in the sky as plain words", () => {
+    for (const path of [
+      "screenOff/ScreenOffInteraction.tsx",
+      "patternInsight/PatternInsightInteraction.tsx",
+      "skipCheckIn/SkipCheckInInteraction.tsx",
+      "alternatives/ShowAlternative.tsx",
+    ]) {
+      const source = readSource(`src/shared/components/interaction/${path}`);
+      expect(source).toMatch(/class="interaction-choices/);
+      expect(source).not.toMatch(/<Btn(?!\s+plain)[\s>]/);
+    }
   });
 
   it("lets quotation marks frame a reason without synthesized italics", () => {

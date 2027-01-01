@@ -155,17 +155,19 @@ export const ScreenOffInteraction: (props: {
       <Switch>
         <Match when={getShownPhase() === "intro"}>
           <VoiceReveal class="txtBig interaction-heading" text={heading()} />
-          <Btn class="voice-follow" onClick={arm}>
-            Lock my phone for a minute
-          </Btn>
-          <Btn plain class="voice-follow" onClick={() => props.onSkip()}>
-            Not now
-          </Btn>
+          <div class="interaction-choices voice-follow">
+            <Btn plain onClick={arm}>
+              Lock my phone for a minute
+            </Btn>
+            <Btn plain onClick={() => props.onSkip()}>
+              Not now
+            </Btn>
+          </div>
         </Match>
 
         <Match when={getShownPhase() === "armed"}>
           <VoiceReveal class="txtBig interaction-heading" text={heading()} />
-          <Btn class="voice-follow" onClick={() => props.onSkip()}>
+          <Btn plain class="voice-follow" onClick={() => props.onSkip()}>
             Just go in
           </Btn>
         </Match>

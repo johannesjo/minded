@@ -200,7 +200,7 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
       <Switch>
         <Match when={getPhase() === "intro"}>
           <VoiceReveal class="txtBig interaction-heading" text={heading()} />
-          <p class="urge-surfing-sub voice-follow">
+          <p class="interaction-sub voice-follow">
             Instead of feeding it, let’s watch it. Urges rise and pass on their
             own.
           </p>
