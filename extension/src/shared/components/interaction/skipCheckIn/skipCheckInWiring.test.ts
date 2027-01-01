@@ -70,8 +70,8 @@ describe("skip check-in wiring", () => {
 
     it("keeps the tap, and its keyboard equivalent, off on the check-in", () => {
       expect(constFnBody(source, "handleSunTap")).toContain("!isCheckIn()");
-      expect(source).toContain(
-        "isTapEnabled={!props.isFromDashboard && !isCheckIn()}",
+      expect(source).toMatch(
+        /isTapEnabled=\{\s*!props\.isFromDashboard &&\s*!isCheckIn\(\)/,
       );
       expect(constFnBody(source, "getSunAccessibility")).toContain(
         "!isCheckIn()",

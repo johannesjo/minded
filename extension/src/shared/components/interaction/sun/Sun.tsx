@@ -509,6 +509,9 @@ export const Sun: Component<SunProps> = (props) => {
   const sunSize = getSunSize(window.innerWidth);
   const restScaleForSettle = (settle: SunSettle): number =>
     restScaleFor(settle, sunSize.size);
+  /** The size a drag starts from and goes home to: smaller on the choices. */
+  const getRestScale = () =>
+    props.settle ? restScaleForSettle(props.settle) : 1;
 
   const prefersReducedMotion = () =>
     typeof window !== "undefined" &&
@@ -1082,6 +1085,7 @@ export const Sun: Component<SunProps> = (props) => {
     let latestClientY = 0;
     let allowFinalFrame = false;
 
+    let caughtAt: SunPosition = { x: 0, y: 0 };
     const handleStart = (clientX: number, clientY: number) => {
       // A new gesture only starts when the disc is settled and not on its way
       // out. A completion animation (fling / drag-complete) or a role-transition
@@ -1101,17 +1105,12 @@ export const Sun: Component<SunProps> = (props) => {
       // Grabbing the sun mid-animation (the breath cycle or a snap-back - the
       // role-transition glide is already excluded above) used to leave the
       // animation's rAF loop running alongside the drag's - both write
-      // dragOffset/scale/opacity every frame and fight each other. Worse, the
-      // drag anchors its delta to getRestOffset(), which the animation may have
-      // already advanced to its final anchor while the disc is still mid-flight,
-      // so the first drag frame teleports the sun and the two loops can shove it
-      // off-screen or shrink/fade it to nothing. Take over cleanly: stop any
-      // running animation and re-anchor the rest to wherever the disc actually
-      // sits right now so the drag (and its snap-back) starts from what's on screen.
+      // dragOffset/scale/opacity every frame and fight each other. Take over
+      // cleanly: stop any running animation, and measure the drag from where the
+      // disc is caught - its rest stays the place it goes home to.
       if (getIsAnimating()) {
         cancelSettleFrame();
         cancelCompletionFrame();
-        setRestOffset(getDragOffset());
         setIsAnimating(false);
       }
       // The finger owns the disc now - it's off its settle anchor.
@@ -1131,7 +1130,7 @@ export const Sun: Component<SunProps> = (props) => {
           timestamp: Date.now(),
         },
       ];
-      const caughtAt = getDragOffset();
+      caughtAt = getDragOffset();
       discSamples = [{ x: caughtAt.x, y: caughtAt.y, t: performance.now() }];
       // Immediately set dragging state to disable transitions
       setIsDragging(true);
@@ -1212,17 +1211,15 @@ export const Sun: Component<SunProps> = (props) => {
         }
       }
 
-      // Batch all state updates together. Drags are relative to the disc's rest
-      // (the placeholder anchor for the shell sun, else the base), so the disc
-      // moves from where it actually sits rather than snapping to the base first.
-      const rest = getRestOffset();
-      const discOffset = { x: rest.x + deltaX, y: rest.y + deltaY };
+      // Batch all state updates together. Drags are relative to where the disc
+      // was caught, so it moves from there rather than snapping to the base first.
+      const discOffset = { x: caughtAt.x + deltaX, y: caughtAt.y + deltaY };
       setDragOffset(discOffset);
       discSamples = pushMotionSample(discSamples, {
         ...discOffset,
         t: performance.now(),
       });
-      setScale(effects.scale);
+      setScale(getRestScale() * effects.scale);
       setOpacity(effects.opacity);
 
       // Update progress and direction for visual indicators
@@ -1281,11 +1278,10 @@ export const Sun: Component<SunProps> = (props) => {
       isDragIntent = false;
       const duration = Date.now() - touchStartTime;
       const offset = getDragOffset();
-      // Movement relative to the rest, so tap detection and release thresholds
+      // Movement since it was caught, so tap detection and release thresholds
       // measure the actual drag - not the (possibly large) placeholder anchor the
       // shell sun rests at.
-      const rest = getRestOffset();
-      const dragDelta = { x: offset.x - rest.x, y: offset.y - rest.y };
+      const dragDelta = { x: offset.x - caughtAt.x, y: offset.y - caughtAt.y };
       // Finger velocity picks the release action (thresholds are tuned on it);
       // the disc's own velocity is what the motion after it carries on with.
       const velocity = calculateVelocity(velocitySamples);
@@ -1308,6 +1304,8 @@ export const Sun: Component<SunProps> = (props) => {
         Math.abs(dragDelta.x) < 10 &&
         Math.abs(dragDelta.y) < 10
       ) {
+        // A finger always rolls a little; the disc doesn't stay where it did.
+        if (dragDelta.x || dragDelta.y) animateSnapBack(discVelocity);
         handleTap();
         return;
       }
@@ -1420,6 +1418,7 @@ export const Sun: Component<SunProps> = (props) => {
       // Displacement from the rest, re-read each frame (the shell sun's rest is
       // a live placeholder anchor).
       const rest0 = getRestOffset();
+      const restScale = getRestScale();
       const step = createSnapBack(
         { x: startOffset.x - rest0.x, y: startOffset.y - rest0.y },
         releaseVelocity,
@@ -1437,13 +1436,15 @@ export const Sun: Component<SunProps> = (props) => {
         setDragOffset(
           done ? rest : { x: rest.x + offset.x, y: rest.y + offset.y },
         );
-        setScale(1 + (startScale - 1) * k);
+        setScale(restScale + (startScale - restScale) * k);
         setOpacity(1 + (startOpacity - 1) * k);
         setRotation(startRotation * k);
         setGlowIntensity(startGlow * k);
         setColorTemp(startColorTemp * k);
-        if (done) setIsAnimating(false);
-        else animationFrame = requestAnimationFrame(animate);
+        if (done) {
+          restingSettle = props.settle ?? null;
+          setIsAnimating(false);
+        } else animationFrame = requestAnimationFrame(animate);
       };
 
       cancelCompletionFrame();
@@ -1466,6 +1467,7 @@ export const Sun: Component<SunProps> = (props) => {
       const config = COMPLETION_ANIMATION_CONFIG;
       const easing =
         direction === "down" ? config.easing.downward : config.easing.upward;
+      const targetScale = getRestScale() * easing.targetScale;
       const targetY =
         direction === "down" ? window.innerHeight : -window.innerHeight;
       const handoffY = prefersReducedMotion() ? 0 : releaseVelocityY;
@@ -1488,9 +1490,7 @@ export const Sun: Component<SunProps> = (props) => {
         const currentOffset = { x: startOffset.x, y: currentY };
         setDragOffset(currentOffset);
 
-        const currentScale =
-          startScale + (easing.targetScale - startScale) * easedProgress;
-        setScale(currentScale);
+        setScale(startScale + (targetScale - startScale) * easedProgress);
 
         const currentOpacity =
           startOpacity + (easing.targetOpacity - startOpacity) * easedProgress;

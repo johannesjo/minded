@@ -201,8 +201,8 @@ describe("interactive sun accessibility", () => {
     expect(interaction).toContain(
       "onAccessibleActionEnabledChange: setIsSunAccessibleActionEnabled",
     );
-    expect(interaction).toContain(
-      "inert={getShowSunInstructions() ? true : undefined}",
+    expect(interaction).toMatch(
+      /inert=\{\s*getShowSunInstructions\(\) \|\| getShowPostSunOverlay\(\)\s*\? true\s*: undefined/,
     );
     expect(interaction).toMatch(
       /setShowSunInstructions\(true\);[\s\S]*?requestInteractiveSunFocus\(\)/,

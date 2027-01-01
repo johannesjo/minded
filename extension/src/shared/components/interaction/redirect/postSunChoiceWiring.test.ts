@@ -18,6 +18,26 @@ describe("post-sun choice wiring", () => {
     );
   });
 
+  it("lets go of the resting sun too, by its disc alone", () => {
+    const styles = read("../InteractionCommon.scss");
+    expect(common).toContain(
+      'classList={{ "is-resting": isRestingSunLive() }}',
+    );
+    expect(styles).toMatch(
+      /&\.is-resting \.minded-sun \{\s*pointer-events: auto;/,
+    );
+    // A tap has already led here; another one leads nowhere.
+    expect(common).toMatch(/isTapEnabled=\{[^}]*getSunPhase\(\) !== "resting"/);
+    // The words clear away under the drag and stay away once it lets go.
+    expect(common).toMatch(
+      /"is-fading":\s*getIsPostSunScreenFading\(\) \|\|\s*getIsDragging\(\) \|\|\s*getIsFinalAnimation\(\)/,
+    );
+    // The question behind the choices is out of reach all the while.
+    expect(common).toMatch(
+      /inert=\{\s*getShowSunInstructions\(\) \|\| getShowPostSunOverlay\(\)/,
+    );
+  });
+
   it("keeps the unchanged time choice, with leaving beside it", () => {
     expect(choice).toContain("<TimeSelection");
     // Beside the time choice when it leads - not again after "Stay", which

@@ -128,6 +128,12 @@
   @media (max-height: $bpLow) {
     margin-top: var(--space-md);
   }
+
+  // Under the choices only the disc itself is there to take hold of: its
+  // container still stands where the pause had it, over their buttons.
+  &.is-resting .minded-sun {
+    pointer-events: auto;
+  }
 }
 
 // Reserves the shell sun's footprint in the content flow. The disc itself is a

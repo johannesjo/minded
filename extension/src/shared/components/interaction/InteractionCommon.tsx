@@ -431,6 +431,19 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
       getIsCancellingPostSun() ||
       (!getIsExitingInteraction() && !getShowPostSunOverlay()));
 
+  // Resting under the choices the sun can still be let go of, but nothing else
+  // of the pause behind them is there any more.
+  const isRestingSunLive = () =>
+    getSunPhase() === "resting" &&
+    !getIsFinalAnimation() &&
+    !getIsCompletionStarted();
+
+  // The question gives way to what follows it. Only the goodnight comes back: a
+  // moon let go of over the choices sets on the same words.
+  const isContentAway = () =>
+    (getIsExitingInteraction() || getShowPostSunOverlay()) &&
+    !getIsBedtimeGoodnight();
+
   let frameNr: number | undefined;
   let fadeAnimationFrame: number | undefined;
   let modeTransitionTimeout: number | undefined;
@@ -1289,7 +1302,11 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   // ready when the glide starts and the disc moves to its slot in one motion
   // (used as the choices mount; see handleBreathPauseComplete).
   const measureRestingSunAnchor = (opts?: { force?: boolean }) => {
-    if ((!opts?.force && getSunPhase() !== "resting") || getIsDragging())
+    if (
+      (!opts?.force && getSunPhase() !== "resting") ||
+      getIsDragging() ||
+      getIsFinalAnimation()
+    )
       return;
     // Reduced motion has no glide to track the slot, and the snap from the static
     // fallback to a measured px anchor strands the disc; keep the static rest
@@ -1575,7 +1592,14 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
         >
           <div
             class="post-sun-screen"
-            classList={{ "is-fading": getIsPostSunScreenFading() }}
+            // A drag clears the words away, as it does on the pause.
+            classList={{
+              "is-fading":
+                getIsPostSunScreenFading() ||
+                getIsDragging() ||
+                getIsFinalAnimation(),
+            }}
+            inert={getIsFinalAnimation() ? true : undefined}
           >
             {getShowBreathPause() ? (
               <StrongFrictionBreathPause
@@ -1610,12 +1634,13 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
       <div
         id="minded-6622-interaction-wrapper-box"
         inert={
-          getIsExitingInteraction() ||
-          getShowPostSunOverlay() ||
-          getShowGroundingOffer() ||
-          getShowLetGo() ||
-          getIsFinalAnimation() ||
-          getIsCompletionStarted()
+          !isRestingSunLive() &&
+          (getIsExitingInteraction() ||
+            getShowPostSunOverlay() ||
+            getShowGroundingOffer() ||
+            getShowLetGo() ||
+            getIsFinalAnimation() ||
+            getIsCompletionStarted())
             ? true
             : undefined
         }
@@ -1632,7 +1657,8 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
           // above the post-sun overlay (z-index 1100 below) so the persistent
           // sun stays visible over the breath copy and the choices. The wrapper
           // is click-through here (pointer-events: none), so the buttons beneath
-          // still receive taps.
+          // still receive taps - only the disc resting under the choices doesn't
+          // let them through (.sun-container.is-resting).
           "z-index":
             getSunPhase() !== "interactive" || getIsCancellingPostSun()
               ? 1101
@@ -1658,7 +1684,11 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
         <div
           ref={interactionContentEl}
           class="interaction-content"
-          inert={getShowSunInstructions() ? true : undefined}
+          inert={
+            getShowSunInstructions() || getShowPostSunOverlay()
+              ? true
+              : undefined
+          }
           classList={{
             "fade-in":
               getIsContentReady() &&
@@ -1677,9 +1707,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
             // word-by-word reveal (show-reason, finger rest, the breath invite)
             // used to pop in at full opacity wherever the host doesn't fade.
             opacity:
-              !getIsContentReady() ||
-              getIsExitingInteraction() ||
-              getShowPostSunOverlay()
+              !getIsContentReady() || isContentAway()
                 ? 0
                 : getShowSunInstructions()
                   ? 0
@@ -1688,7 +1716,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
             // question out quickly when advancing past it (triple tap).
             transition: getIsContentSwapInstant()
               ? "none"
-              : getIsExitingInteraction() || getShowPostSunOverlay()
+              : isContentAway()
                 ? `opacity ${QUESTION_FADE_OUT_MS}ms ease-out`
                 : undefined,
             "pointer-events":
@@ -1843,11 +1871,13 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
         {getIsSunInFlow() && !props.useShellSun && (
           <div
             class="sun-container"
+            classList={{ "is-resting": isRestingSunLive() }}
             style={{
               opacity: getIsInteractionSunShown() ? 1 : 0,
               transition: "opacity var(--dur-gentle) var(--ease-out)",
-              // Draggable only during the live interaction - not once the gesture
-              // is done and we're advancing/exiting (the disc is just gliding).
+              // Draggable during the live interaction and, by the disc alone,
+              // while it rests under the choices - not once the gesture is done
+              // and we're advancing/exiting (the disc is just gliding).
               "pointer-events":
                 getIsInteractionSunShown() &&
                 getSunPhase() === "interactive" &&
@@ -1887,8 +1917,13 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
               // time choice like any other intervention (handleSunTap ->
               // handleSunContinue), and lights the tap-progress dots as a
               // wordless hint that the moon responds. Only the dashboard
-              // (grounding) disables tap, where a back arrow is the way out.
-              isTapEnabled={!props.isFromDashboard && !isCheckIn()}
+              // (grounding) disables tap, where a back arrow is the way out -
+              // and the choices, which the tap has already led to.
+              isTapEnabled={
+                !props.isFromDashboard &&
+                !isCheckIn() &&
+                getSunPhase() !== "resting"
+              }
               settle={getSunSettle()}
               onBreathStart={setBreathStartedAt}
             />
