@@ -1,6 +1,6 @@
 require_relative '../../node_modules/@capacitor/ios/scripts/pods_helpers'
 
-platform :ios, '13.0'
+platform :ios, '16.0'
 use_frameworks!
 
 # workaround to avoid Xcode caching of Pods that requires
@@ -26,8 +26,10 @@ post_install do |installer|
     project.targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings["ENABLE_USER_SCRIPT_SANDBOXING"] = "NO"
+        # Capacitor 7's pods ask for iOS 14, which Xcode 27 refuses to build
+        # (15 and up). Build them for what the app itself requires.
+        config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "16.0"
       end
     end
   end
-  assertDeploymentTarget(installer)
 end

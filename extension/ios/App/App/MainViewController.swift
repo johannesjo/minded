@@ -27,19 +27,15 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
     // screen with no visible swap.
     private static let launchSkyImage = "LaunchSky"
 
-    /// Whether the companion sun widget cold-launched us (read once from the app
-    /// delegate's launch-options check). Drives the synchronous first-paint open
-    /// below; a no-op on a normal launch.
-    private var launchedFromSunWidget: Bool {
-        (UIApplication.shared.delegate as? AppDelegate)?.launchedFromSunWidget ?? false
-    }
+    /// Whether the companion sun widget cold-launched us (set by SceneDelegate
+    /// before the view loads). Drives the synchronous first-paint open below; a
+    /// no-op on a normal launch.
+    var launchedFromSunWidget = false
 
     /// The exact (already strictly re-encoded) line the tapped prompt card was
     /// showing on a cold launch, if any - appended to the hash so the interaction
     /// opens on that same NOTICE/ACTION_ADVICE (RouteCmp's `widgetLine`).
-    private var launchWidgetLine: String? {
-        (UIApplication.shared.delegate as? AppDelegate)?.launchWidgetLine
-    }
+    var launchWidgetLine: String?
 
     /// The warm-path twin of `launchWidgetLine`: the card line carried by the
     /// last `.openSun` notification, applied (and cleared) with `pendingOpenSun`.
@@ -47,7 +43,7 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
 
     /// The hash the web shell consumes: the shared `?sun=open` flag, plus the
     /// card's line when the tap carried one. `line` is ASCII alphanumerics+`%`
-    /// only (see AppDelegate.encodedWidgetLine), so it is safe inside the JS
+    /// only (see SceneDelegate.encodedWidgetLine), so it is safe inside the JS
     /// string literals below - mirrors Android's `MainActivity.launchHash`.
     private static func sunHash(line: String?) -> String {
         line.map { "\(openSunHash)&widgetLine=\($0)" } ?? openSunHash
@@ -59,8 +55,8 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
     private var launchOverlay: UIImageView?
 
     // Set when the companion sun widget launched us via `minded://sun` (see
-    // AppDelegate). We may receive it before the WebView has a live document
-    // (cold start), so we hold it and re-apply on `didBecomeActive` until the
+    // SceneDelegate). We may receive it before the WebView has a live document
+    // (still loading), so we hold it and re-apply on `didBecomeActive` until the
     // hash is set, clearing it only once the JS actually runs.
     private var pendingOpenSun = false
     // Bounded backstop for the retry above: if no live WebView ever accepts the
@@ -118,7 +114,7 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
         NotificationCenter.default.addObserver(self, selector: #selector(handleOpenSun(_:)), name: .openSun, object: nil)
 
         // The launch fade, on every cold launch (this view loads once per
-        // process): whether the first paint is the dashboard, onboarding, or the
+        // window): whether the first paint is the dashboard, onboarding, or the
         // pause a widget tap opened, it eases in under the launch sky rather
         // than cutting from the launch screen to a WebView still loading.
         installLaunchFade()
@@ -128,7 +124,7 @@ class MainViewController: CAPBridgeViewController, WKScriptMessageHandler {
     // setting the `?sun=open` launch flag the web shell consumes (RouteCmp's
     // `?sun=open` effect) - the same overlay as tapping the in-app dashboard sun.
     // The prompt card's tap carries the exact line it was showing (userInfo,
-    // already re-encoded by AppDelegate) so the overlay opens on that same
+    // already re-encoded by SceneDelegate) so the overlay opens on that same
     // interaction; the wordless faces carry none.
     @objc func handleOpenSun(_ notification: Notification) {
         pendingOpenSun = true

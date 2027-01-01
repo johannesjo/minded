@@ -114,7 +114,7 @@ describe("widget prompt mirrors stay in sync with the interaction pools", () => 
 
   it("the length cap agrees everywhere and every line fits it in bytes", () => {
     // Kotlin's MAX_PROMPT_LENGTH is JVM-tested against the pool; iOS has no
-    // Swift test target, and its forwarding cap (AppDelegate.encodedWidgetLine)
+    // Swift test target, and its forwarding cap (SceneDelegate.encodedWidgetLine)
     // is a literal that silently drops longer lines (the tap degrades to a
     // random pick). Pin all three here so raising the cap on one platform
     // can't strand the other. The iOS cap counts UTF-8 bytes, and a ’ is three
@@ -124,7 +124,7 @@ describe("widget prompt mirrors stay in sync with the interaction pools", () => 
       kotlinSource.match(/MAX_PROMPT_LENGTH\s*=\s*(\d+)/)?.[1],
     );
     const iosForwardCap = Number(
-      readSource("ios/App/App/AppDelegate.swift").match(
+      readSource("ios/App/App/SceneDelegate.swift").match(
         /line\.utf8\.count\s*<=\s*(\d+)/,
       )?.[1],
     );

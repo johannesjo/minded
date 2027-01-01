@@ -9,6 +9,24 @@ const source = (relativePath: string): string =>
  * builds only on CI, see RELEASING.md) and so regresses silently.
  */
 describe("iOS main lifecycle", () => {
+  it("adopts the scene life cycle, without which the app can't launch", () => {
+    // Built with the iOS 27 SDK, an app without a scene manifest is killed at
+    // launch - and CI only archives, so nothing there would notice.
+    const plist = source("ios/App/App/Info.plist");
+    const project = source("ios/App/App.xcodeproj/project.pbxproj");
+    const scene = source("ios/App/App/SceneDelegate.swift");
+
+    expect(plist).toContain("<key>UIApplicationSceneManifest</key>");
+    expect(plist).toContain("$(PRODUCT_MODULE_NAME).SceneDelegate");
+    expect(project).toContain("SceneDelegate.swift in Sources");
+    // A cold widget tap's URL only ever arrives with the connecting scene, and
+    // must reach the controller before its view (and the WebView) loads.
+    expect(scene).toContain("connectionOptions.urlContexts");
+    expect(
+      scene.indexOf("controller.launchedFromSunWidget = true"),
+    ).toBeLessThan(scene.indexOf("window.rootViewController = controller"));
+  });
+
   it("keeps onboarding mounted while the app is backgrounded", () => {
     // Step 1 of onboarding sends the user to the Home Screen to add the
     // widget, so every first run backgrounds the app mid-flow. The isHide
