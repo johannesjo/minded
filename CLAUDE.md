@@ -276,6 +276,10 @@ Path aliases change based on build mode to load platform-specific code.
   twinkle, no drift, no shooting stars - on a dot a pixel wide, motion reads as
   jitter. By day only the first few come out, high in the pulled-down evening,
   and they leave with it.
+- Among them stands the constellation that is really up this season, from where
+  the person is (`src/shared/sky/constellations.ts`) - as real as the moon's
+  phase, and as quiet: no lines, no name, no word about it. It is the brightest
+  thing in the field and keeps clear of the words.
 
 **The sun's halo - the body may be warm, the light it casts is white:**
 - Amber is **not** a day/night signal and **not** a role badge. On every one of

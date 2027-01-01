@@ -4,6 +4,7 @@ import {
   FIRST_STARS,
   nightStarsLayerAt,
 } from "@src/shared/sky/nightStarField";
+import { getSkyMomentNow } from "@src/shared/addWrapperClasses";
 
 interface StarsProps {
   /**
@@ -22,7 +23,10 @@ interface StarsProps {
 /** The stars a pulled-down sun brings out. They stand still (nightStarField.ts). */
 const Stars: Component<StarsProps> = (props) => {
   const getLayer = createMemo(() =>
-    nightStarsLayerAt(props.variant === "day" ? FIRST_STARS : DARKEST),
+    nightStarsLayerAt(
+      props.variant === "day" ? FIRST_STARS : DARKEST,
+      getSkyMomentNow().constellation,
+    ),
   );
 
   return (

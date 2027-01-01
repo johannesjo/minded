@@ -4,6 +4,7 @@ import {
   NIGHT_START_HOUR,
   nightAfterglowAt,
 } from "@src/shared/skyTimeline";
+import { Constellation, constellationAt } from "./constellations";
 import { moonPhaseAt, type MoonPhase } from "./lunarPhase";
 import {
   midnightElevation,
@@ -67,6 +68,8 @@ export type SkyMoment = {
   /** How far the stars have come out, 0 → 1 (nightStarField.ts). */
   starDepth: number;
   moon: MoonPhase;
+  /** What stands among the stars this season (constellations.ts). */
+  constellation: Constellation;
   isSouthernHemisphere: boolean;
   /** "sun" when timed to the real sun, "clock" for the fixed-hour fallback. */
   source: "sun" | "clock";
@@ -141,6 +144,7 @@ export const clockSkyMoment = (hour: number, date: Date): SkyMoment => {
     twilight: 0,
     starDepth: isNight ? 1 : 0,
     moon: moonPhaseAt(date),
+    constellation: constellationAt(date),
     isSouthernHemisphere: false,
     source: "clock",
   };
@@ -191,6 +195,7 @@ export const skyMomentAt = (date: Date, location: LatLon | null): SkyMoment => {
     twilight: isNight ? (1 - starDepth) ** 2 : 0,
     starDepth,
     moon: moonPhaseAt(date),
+    constellation: constellationAt(date, lat < 0),
     isSouthernHemisphere: lat < 0,
     source: "sun",
   };

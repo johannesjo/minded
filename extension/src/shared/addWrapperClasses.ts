@@ -523,7 +523,11 @@ export const applySkyMoment = (
       ["--night-twilight", moment.twilight],
     ] as const)
       setVar(el, name, String(Math.round(left * 1000) / 1000));
-    setVar(el, "--night-stars", nightStarsLayerAt(moment.starDepth));
+    setVar(
+      el,
+      "--night-stars",
+      nightStarsLayerAt(moment.starDepth, moment.constellation),
+    );
     return;
   }
   for (const name of NIGHT_VAR_NAMES) {

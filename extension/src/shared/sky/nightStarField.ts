@@ -9,6 +9,8 @@
  *
  * What makes them stars rather than confetti is how real ones are spread:
  *
+ * - **A figure.** The few that lead are real: the constellation of the season
+ *   (constellations.ts), in the open sky above the words.
  * - **Brightness.** A few lead, the rest are pinpricks. The sky holds about
  *   three times as many stars with every magnitude you go fainter, which is the
  *   power law in `brightnessOf`. The brightest are still tiny; it is a soft glow
@@ -29,6 +31,8 @@
  * size it `cover` at `top`, which then means life-size, and a keyboard sliding
  * in below leaves the stars where they are.
  */
+
+import { Constellation, starsOf } from "./constellations";
 
 /** The moon pulled all the way down: half as many stars again. */
 export const DARKEST = 1.6;
@@ -69,6 +73,13 @@ export const WORDS_BRIGHTNESS = 1.1;
 const STAR_TINT = "%23e6edff";
 const TINTS = [STAR_TINT, "%23cfdeff", "%23ffffff", "%23fff1dc", "%23ffdcb8"];
 const TINTED_FROM = 1.5;
+/** A star's colour by its B−V: blue, white, pale gold, orange. */
+const TINT_UPTO = [
+  [-0.1, TINTS[1]],
+  [0.4, TINTS[2]],
+  [0.9, TINTS[3]],
+  [9, TINTS[4]],
+] as const;
 /** From this bright on a star glows. */
 const GLOW_FROM = 3.2;
 
@@ -85,6 +96,20 @@ const createRandom = (seed: number) => () => {
 
 /** The star counts' power law, read backwards: how bright the rank-th star is. */
 const brightnessOf = (rank: number): number => (3.6 * rank) ** -0.4;
+const rankOf = (brightness: number): number => brightness ** -2.5 / 3.6;
+/**
+ * … and the same law for a catalogue's magnitudes, on which the faintest star of
+ * a resting night comes out at 5.7: what an eye can just see under a dark sky.
+ */
+const brightnessOfMagnitude = (m: number): number => 8.5 * 10 ** (-0.2 * m);
+/**
+ * The scattered stars stop short of the constellation's: it leads, and none so
+ * bright stands next to it that it would read as part of the figure.
+ */
+const SCATTERED_FROM = 2;
+const SCATTERED_SHARE = 0.25;
+const BESIDE_FIGURE = 1.3;
+const FIGURE_BERTH = 30;
 
 /** The Milky Way: it climbs from the horizon to the upper right. */
 const BAND_WIDTH = 0.16;
@@ -101,14 +126,52 @@ const clearOfWords = (dx: number, dy: number): number =>
   // Full quiet out to 70% of the ellipse, then feathered to its edge.
   smooth(clamp01((Math.hypot(dx / WORDS_RX, dy / WORDS_RY) - 0.7) / 0.5));
 
-const scatter = ({ width, height }: Size): FieldStar[] => {
+/** Where a constellation stands: in the open sky above the words. */
+const FIGURE_AT = { x: 0.5, y: 0.135 };
+/** With sky to spare on either side: larger, and beside them. */
+const WIDE_FROM = 1200;
+const FIGURE_AT_WIDE = { x: 0.78, y: 0.24, scale: 1.35 };
+/** The height its scale is meant for. */
+const FIGURE_HEIGHT = 844;
+
+export const placeFigure = (
+  constellation: Constellation,
+  { width, height }: Size,
+): FieldStar[] => {
+  const isWide = width >= WIDE_FROM;
+  const at = isWide ? FIGURE_AT_WIDE : FIGURE_AT;
+  const scale =
+    (constellation.scale * (isWide ? FIGURE_AT_WIDE.scale : 1) * height) /
+    FIGURE_HEIGHT;
+  return starsOf(constellation).map(({ x, y, magnitude, bv }) => {
+    const brightness = brightnessOfMagnitude(magnitude - constellation.lift);
+    return {
+      x: Math.round(at.x * width + x * scale),
+      y: Math.round(at.y * height + y * scale),
+      brightness,
+      rank: rankOf(brightness),
+      tint: TINT_UPTO.find(([upTo]) => bv <= upTo)![1],
+    };
+  });
+};
+
+const scatter = (
+  { width, height }: Size,
+  constellation: Constellation,
+): FieldStar[] => {
+  const figure = placeFigure(constellation, { width, height });
+  const berth = (FIGURE_BERTH * height) / FIGURE_HEIGHT;
   const random = createRandom(29);
   const area = width * height;
   const perStar = AREA_PER_STAR * Math.max(1, area / PHONE_AREA) ** 0.25;
   const perRest = (area * HORIZON) / perStar;
-  const stars: FieldStar[] = [];
+  const stars = [...figure];
   for (let i = 0; i < Math.round(perRest * DARKEST); i++) {
-    const rank = (i + 0.5) / perRest;
+    const rank = (i + figure.length + 0.5) / perRest;
+    const law = brightnessOf(rank);
+    const own =
+      Math.min(law, SCATTERED_FROM) +
+      SCATTERED_SHARE * Math.max(0, law - SCATTERED_FROM);
     let x = 0;
     let y = 0;
     let clear = 0;
@@ -118,14 +181,18 @@ const scatter = ({ width, height }: Size): FieldStar[] => {
       y = random() * HORIZON;
       clear = clearOfWords((x - 0.5) * width, y - WORDS_AT);
       const thin = smooth(clamp01((HORIZON - y) / (HORIZON - THINNING)));
-      // The few that glow belong to no band, and stand in open sky.
-      const isGlowing = brightnessOf(rank) > GLOW_FROM;
-      const spot = isGlowing
+      // The few that lead belong to no band, and stand in open sky.
+      const isLeading = law > GLOW_FROM;
+      const spot = isLeading
         ? clear * (y < 0.05 ? 0 : 1)
         : bandAt(x, y) * (0.65 + 0.35 * clear);
-      isPlaced = random() < thin * spot;
+      const isBeside =
+        own > BESIDE_FIGURE &&
+        figure.some(
+          (s) => Math.hypot(s.x - x * width, s.y - y * height) < berth,
+        );
+      isPlaced = !isBeside && random() < thin * spot;
     }
-    const own = brightnessOf(rank);
     const quiet = Math.min(own, WORDS_BRIGHTNESS);
     const brightness = quiet + (own - quiet) * clear;
     stars.push({
@@ -139,7 +206,7 @@ const scatter = ({ width, height }: Size): FieldStar[] => {
           : TINTS[Math.floor(random() * TINTS.length)],
     });
   }
-  return stars;
+  return stars.sort((a, b) => a.rank - b.rank);
 };
 
 /** The size the field is drawn at: this screen's, in CSS px. */
@@ -155,9 +222,13 @@ const screenSize = (): Size => {
 };
 
 let lastField: { key: string; stars: FieldStar[] } | null = null;
-export const starFieldFor = (size: Size): FieldStar[] => {
-  const key = `${size.width}x${size.height}`;
-  if (lastField?.key !== key) lastField = { key, stars: scatter(size) };
+export const starFieldFor = (
+  size: Size,
+  constellation: Constellation,
+): FieldStar[] => {
+  const key = `${size.width}x${size.height} ${constellation.name} ${constellation.turn}`;
+  if (lastField?.key !== key)
+    lastField = { key, stars: scatter(size, constellation) };
   return lastField.stars;
 };
 
@@ -180,11 +251,12 @@ const round2 = (v: number): number => Math.round(v * 100) / 100;
  */
 export const nightStarsLayerAt = (
   depth: number,
+  constellation: Constellation,
   size: Size = screenSize(),
 ): string => {
   const alike = new Map<string, string>();
   let bright = "";
-  for (const star of starFieldFor(size)) {
+  for (const star of starFieldFor(size, constellation)) {
     const visible = starVisibilityAt(star.rank, depth);
     if (visible <= 0) continue;
     const b = star.brightness;
