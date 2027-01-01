@@ -15,6 +15,20 @@
   text-transform: lowercase;
 }
 
+// What the card itself showed, carried over.
+.today {
+  @include displayVoice;
+  font-size: var(--fz-l);
+  line-height: 1.45;
+  max-width: 34ch;
+  margin: 0 auto;
+  animation: var(--dur-soft) var(--ease-out) backwards;
+
+  :global {
+    animation-name: minded6622fadeIn;
+  }
+}
+
 // A closing thought, after the user's own words and quieter than them.
 .infoTxt {
   @include displayVoice;

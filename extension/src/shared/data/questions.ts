@@ -1058,7 +1058,7 @@ export const QUESTION_CATEGORIES: {
     dashboardTxt: "A Moment You Kept",
   },
   [QuestionCategoryId.XEnergyLevelToday]: {
-    dashboardTxt: "Energy Level",
+    dashboardTxt: "Your Energy Today",
     isTodayOnlyCategory: true,
   },
   [QuestionCategoryId.XBrowsingBehaviorHappiness]: {

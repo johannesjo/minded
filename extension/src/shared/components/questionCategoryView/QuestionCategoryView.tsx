@@ -11,7 +11,13 @@ import {
   saveAnswer,
   updateAnswer,
 } from "@src/dataInterface/commonSyncDataInterface";
-import { Answer, CustomQuestion } from "@src/dataInterface/syncData";
+import {
+  Answer,
+  CustomQuestion,
+  type SyncData,
+} from "@src/dataInterface/syncData";
+import Rating from "@src/shared/components/ui/Rating";
+import { isToday } from "@src/util/isToday";
 import { Navigate } from "@solidjs/router";
 import { getMomentToShow } from "@src/shared/data/keptMoments";
 import { Location, Params } from "@solidjs/router/dist/types";
@@ -32,6 +38,27 @@ export const QuestionCategoryView: (props: {
   const [getCustomQuestions, setCustomQuestions] = createSignal<
     CustomQuestion[]
   >([]);
+  // Today's own reading, for the two cards that hold one instead of answers.
+  const [getEnergy, setEnergy] = createSignal(0);
+  const [getEmotions, setEmotions] = createSignal<string[]>([]);
+  const readToday = ({
+    energyLvlTS,
+    energyLvlVal,
+    emotionLabeling,
+  }: SyncData) => {
+    if (
+      questionCategoryId === QuestionCategoryId.XEnergyLevelToday &&
+      isToday(energyLvlTS)
+    ) {
+      setEnergy(energyLvlVal);
+    } else if (
+      questionCategoryId === QuestionCategoryId.XEmotionLabeling &&
+      emotionLabeling &&
+      isToday(emotionLabeling.ts)
+    ) {
+      setEmotions(emotionLabeling.emotions);
+    }
+  };
   // Taken out while the page is open. They keep their place in the list, so
   // nothing jumps and an accidental delete is undone where it happened.
   const [getRemovedIds, setRemovedIds] = createSignal<string[]>([]);
@@ -75,6 +102,7 @@ export const QuestionCategoryView: (props: {
           );
         }
         setCustomQuestions(syncData.customQuestions ?? []);
+        readToday(syncData);
       })
       .finally(() => setIsLoaded(true));
   });
@@ -172,6 +200,15 @@ export const QuestionCategoryView: (props: {
           </Show>
         </div>
       )}
+
+      <Show when={getEnergy()}>
+        <div class={styles.today}>
+          <Rating isShowOnly value={getEnergy()} />
+        </div>
+      </Show>
+      <Show when={getEmotions().length}>
+        <p class={styles.today}>{getEmotions().join(", ")}</p>
+      </Show>
 
       <p class={styles.infoTxt}>
         {QUESTION_CATEGORY_ADDITIONAL_INFO[questionCategoryId]}
