@@ -63,8 +63,8 @@ vec3 skyAt(float h) {
   for (int i = 1; i < ${SKY_SAMPLES}; i++) c = mix(c, uSky[i], clamp(x - float(i - 1), 0.0, 1.0));
   return c;
 }
-// Never white: everything stays a step below the sun's own face, clouds most of
-// all. By brightness rather than per channel, so the colours keep their hue.
+// Never white: everything stays a step below the sun's own face, and most of all
+// right beside it. By brightness rather than per channel, so the colours keep their hue.
 vec3 below(vec3 c, float most) {
   float bright = dot(c, vec3(0.2126, 0.7152, 0.0722));
   return c * (1.0 - max(bright - most, 0.0) * 0.65 / max(bright, 0.001));
@@ -78,9 +78,9 @@ void main() {
   // The air: its bands bend around the light instead of lying in stripes.
   float bend = 0.2 * (fbm((uv + uSeed) * vec2(1.1, 1.7)) - 0.5);
   vec3 col = skyAt(uv.y + bend + exp(-d * 2.6) * 0.12 * uPower);
-  col = mix(col, uLight, exp(-d * 3.2) * 0.34 * uPower);
+  col = mix(col, uLight, (exp(-d * 3.2) * 0.34 + exp(-d * d * 240.0) * 0.2) * uPower);
 
-  col = below(col, 0.74);
+  col = below(col, 0.83);
 
   // High thin cloud, combed by the wind. Kept to the top: the words below it
   // stand in open sky.
@@ -97,6 +97,7 @@ void main() {
   vec3 horizon = skyAt(1.0);
   vec3 air = mix(skyAt(0.62), horizon, 0.55);
   vec2 toSun = (uSun - uv) / (d + 0.12);
+  float most = 0.89 - 0.09 * (1.0 - smoothstep(0.03, 0.2, d)) * uPower;
   for (int i = 0; i < 5; i++) {
     float f = float(i) / 4.0;
     float k = float(i);
@@ -127,7 +128,7 @@ void main() {
     c = mix(c, air, (1.0 - f) * 0.42); // the air between us and the far ones
     // Mist pools at the foot of each bank, so the next one stands clear of it.
     c = mix(c, mix(air, uLight, 0.3 * reach), smoothstep(0.9, 2.3, body) * 0.45);
-    col = mix(col, below(c, 0.77), mask * mix(0.75, 1.0, f));
+    col = mix(col, below(c, most), mask * mix(0.75, 1.0, f));
   }
 
   col = mix(12.92 * col, 1.055 * pow(col, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, col));

@@ -263,6 +263,8 @@ Path aliases change based on build mode to load platform-specific code.
   the same palette, which is what stands there without WebGL (and on loading
   screens and widgets). Each day has its own clouds - judge a change across many
   days, not one.
+- It is never grey: peach and noon blue cancel out, so between them the palette
+  goes by way of lilac (`AMBIENT_SKY_CROSSINGS`).
 - Nothing in its sky outshines the sun's face, and the words above the clouds
   stand in open air.
 - At night none of this runs: the night sky stays the plain deep blue with its

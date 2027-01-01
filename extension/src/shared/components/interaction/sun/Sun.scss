@@ -144,23 +144,34 @@
     border-radius: 50%;
     pointer-events: none;
     will-change: opacity;
-    background: radial-gradient(
-      circle closest-side,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.35) 0%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.345) 20%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.322) 23%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.264) 26%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.193) 29%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.129) 32%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.071) 36%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.043) 40%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.029) 46%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.022) 54%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.016) 64%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.01) 76%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0.006) 88%,
-      rgba(var(--sun-light-rgb, 255, 255, 255), 0) 100%
-    );
+
+    // The pool itself. Where the sky paints its own light (sky/livingSky) this
+    // one goes: over a grain it can't share, its faint end showed as thin rings.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: var(--sun-pool, 1);
+      transition: opacity var(--dur-sky) var(--ease-out);
+      background: radial-gradient(
+        circle closest-side,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.35) 0%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.345) 20%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.322) 23%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.264) 26%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.193) 29%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.129) 32%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.071) 36%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.043) 40%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.029) 46%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.022) 54%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.016) 64%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.01) 76%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0.006) 88%,
+        rgba(var(--sun-light-rgb, 255, 255, 255), 0) 100%
+      );
+    }
 
     // The light leaning toward a finger on the resting sun (companionTouch.ts,
     // which sets the three vars; 0 everywhere else). One soft Gaussian,

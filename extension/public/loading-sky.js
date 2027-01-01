@@ -27,10 +27,20 @@
       9,
       "82b5ec 89b9ed 8fbdee 97c2f0 9fc7f1 a8ccf2 b2d1f3 bbd5f3 c5d9f2 cddcf0 d6deee dde0ea e3e0e6 e7e0e2 fbdccb",
     ],
+    // toward midday
+    [
+      11,
+      "7ab3ec 81b7ed 86baef 8dbef0 95c3f2 9ec8f3 a7ccf4 b0d0f5 b9d5f6 c2d8f6 cadbf6 d1ddf6 d7dff5 dbdff4 efe1f0",
+    ],
     // midday
     [
       13,
       "72b0ec 78b4ed 7db7ee 84bbf0 8bc0f1 93c5f3 9bc9f4 a3cef5 acd2f6 b3d6f6 bad9f6 c0dcf7 c6dff7 c9e0f7 d9e7f6",
+    ],
+    // toward afternoon
+    [
+      14.25,
+      "7aaee9 81b2ea 87b5eb 8fb9ed 98beee a2c3ef abc7f0 b6cbf0 c0d0f1 cad3f0 d2d6f0 d9d8ef ded9ee e1daed efdbe8",
     ],
     // afternoon
     [

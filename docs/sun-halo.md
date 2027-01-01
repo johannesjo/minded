@@ -81,8 +81,9 @@ moon), at most about one disc off-centre, and low enough by day that the disc's
 edge stays a clean cut. It fades when the finger lifts.
 
 Where the living day sky is drawn (`sky/livingSky/`) the sky itself carries this
-light - across the clouds and the air around the disc - so the pool steps back to
-a third (`--sun-light-share`). At night, and without WebGL, it stays whole.
+light - across the clouds and the air around the disc - so the pool leaves
+(`--sun-pool: 0`) and the disc's edge stays a clean cut. Only what leans toward a
+finger remains, at about a third (`--sun-light-share`).
 
 Guard tests: `sunLight.test.ts`.
 

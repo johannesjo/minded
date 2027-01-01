@@ -37,7 +37,9 @@
 }
 
 // The sky carries the sun's light now, so the pool riding on the disc
-// (sunLight.ts) steps back: both at full would wash out the disc's clean edge.
+// (sunLight.ts) leaves, and what leans toward a finger stays low: both at full
+// would wash out the disc's clean edge.
 .minded-living-sky:not(.minded-6622-dark) {
+  --sun-pool: 0;
   --sun-light-share: 0.35;
 }

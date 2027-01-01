@@ -87,12 +87,14 @@ export const nightAfterglowAt = (hour: number): number =>
  * The 9:00 "morning" keyframe is the classic static sky from _variables.scss
  * (pinned by a test) so the long-standing brand look is the timeline's anchor.
  */
-export const AMBIENT_SKY_KEYFRAMES: ReadonlyArray<{
+type SkyKeyframe = {
   hour: number;
   label: string;
   colors: SkyColors;
   accents: SkyAccents;
-}> = [
+};
+
+export const AMBIENT_SKY_KEYFRAMES: ReadonlyArray<SkyKeyframe> = [
   {
     hour: 6,
     label: "dawn",
@@ -146,6 +148,41 @@ export const AMBIENT_SKY_KEYFRAMES: ReadonlyArray<{
 ];
 
 /**
+ * Peach and noon blue mix to plain grey, so the palette goes from one to the
+ * other by way of lilac. These are only points on that way, not skies of their
+ * own: what is baked per keyframe (the widgets' faces, Android's loading sky)
+ * knows nothing of them, and is at most a shade off low at the horizon.
+ */
+const AMBIENT_SKY_CROSSINGS: ReadonlyArray<SkyKeyframe> = [
+  {
+    hour: 11,
+    label: "toward midday",
+    colors: ["#7ab3ec", "#a3cbf5", "#cfdef7", "#efe1f0"],
+    accents: {
+      zenith: "#7ab3ec",
+      horizonGlow: "#fffdf9",
+      cloudShade: "#9dbbe2",
+    },
+  },
+  {
+    hour: 14.25,
+    label: "toward afternoon",
+    colors: ["#7aaee9", "#a7c6f1", "#d9d9f0", "#efdbe8"],
+    accents: {
+      zenith: "#7aaee9",
+      horizonGlow: "#fffaf1",
+      cloudShade: "#a2b5dc",
+    },
+  },
+];
+
+/** Every point the day's palette passes through, in order. */
+export const AMBIENT_SKY_TIMELINE: ReadonlyArray<SkyKeyframe> = [
+  ...AMBIENT_SKY_KEYFRAMES,
+  ...AMBIENT_SKY_CROSSINGS,
+].sort((a, b) => a.hour - b.hour);
+
+/**
  * From this hour the drag targets start deepening toward night: the ambient
  * sky is already warming toward dusk, so a fixed sunset target would lose its
  * reveal payoff exactly at golden hour (and a fixed midday blue would read as
@@ -183,16 +220,16 @@ const lerpColors = <T extends string[]>(a: T, b: T, t: number): T =>
   a.map((c, i) => lerpHex(c, b[i], t)) as T;
 
 /**
- * Piecewise-linear lerp across the ambient keyframes. Hours outside the light
+ * Piecewise-linear lerp along the ambient timeline. Hours outside the light
  * window clamp to its edges: the dark theme owns the real night sky, and the
  * only light-mode caller outside the window is a stale tab whose theme was
  * decided at load - holding the dusk (or dawn) edge is the honest sky for it.
  */
 const ambientKeyframeLerp = <T extends string[]>(
   hour: number,
-  pick: (kf: (typeof AMBIENT_SKY_KEYFRAMES)[number]) => T,
+  pick: (kf: SkyKeyframe) => T,
 ): T => {
-  const kfs = AMBIENT_SKY_KEYFRAMES;
+  const kfs = AMBIENT_SKY_TIMELINE;
   const h = clamp(hour, kfs[0].hour, kfs[kfs.length - 1].hour);
   for (let i = 1; i < kfs.length; i++) {
     if (h <= kfs[i].hour) {

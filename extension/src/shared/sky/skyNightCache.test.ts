@@ -2,7 +2,7 @@ import { readFileSync } from "fs";
 import { resolve } from "path";
 import { runInNewContext } from "vm";
 import {
-  AMBIENT_SKY_KEYFRAMES,
+  AMBIENT_SKY_TIMELINE,
   ambientSkyGradient,
   daySkyAt,
 } from "@src/shared/skyTimeline";
@@ -129,7 +129,7 @@ describe("the loading sky (public/loading-sky.js)", () => {
 
   it("knows the palette's own skies, stop for stop", () => {
     const from = Date.UTC(2026, 0, 1);
-    for (const { hour, colors } of AMBIENT_SKY_KEYFRAMES) {
+    for (const { hour, colors } of AMBIENT_SKY_TIMELINE) {
       const { root } = runLoadingSky(new Date(from), {
         from,
         to: from + DAY,

@@ -40,6 +40,17 @@ describe("skyTimeline", () => {
       expect(ambientSkyColorsAt(7.5)[0]).toBe("#88aae0");
     });
 
+    it("never greys on its way between warm and blue", () => {
+      for (let hour = 6; hour <= 19; hour += 0.1) {
+        const horizon = ambientSkyColorsAt(hour)[3];
+        const rgb = [1, 3, 5].map((i) => parseInt(horizon.slice(i, i + 2), 16));
+        expect([hour, Math.max(...rgb) - Math.min(...rgb) >= 13]).toEqual([
+          hour,
+          true,
+        ]);
+      }
+    });
+
     it("clamps hours outside the light window to its edges", () => {
       const dawn = AMBIENT_SKY_KEYFRAMES[0];
       const dusk = AMBIENT_SKY_KEYFRAMES[AMBIENT_SKY_KEYFRAMES.length - 1];
