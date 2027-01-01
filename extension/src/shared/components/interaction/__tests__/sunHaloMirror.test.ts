@@ -224,7 +224,7 @@ describe("the widget sun's halo mirrors the rule (Android ↔ iOS)", () => {
     );
     // Both faces pick their image through sunImage (tonight's phased moon or
     // the vector face), which must hand onOwnSky through to the drawable.
-    expect(androidCard).toMatch(/sunImage\([^)]*onOwnSky\s*=\s*true\)/);
+    expect(androidCard).toMatch(/sunImage\([^)]*onOwnSky\s*=\s*true\b/);
     expect(androidBare).not.toMatch(/onOwnSky/);
     expect(
       sliceBetween(
