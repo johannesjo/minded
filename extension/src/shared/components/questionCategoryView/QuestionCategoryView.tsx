@@ -32,11 +32,9 @@ export const QuestionCategoryView: (props: {
   const [getCustomQuestions, setCustomQuestions] = createSignal<
     CustomQuestion[]
   >([]);
-  // The just-removed answer, kept so an accidental delete can be undone in
-  // place (same quiet safety net as the website list's "Undo").
-  const [getRemovedAnswer, setRemovedAnswer] = createSignal<Answer | null>(
-    null,
-  );
+  // Taken out while the page is open. They keep their place in the list, so
+  // nothing jumps and an accidental delete is undone where it happened.
+  const [getRemovedIds, setRemovedIds] = createSignal<string[]>([]);
   // Whether the first read of the answers has come back. Until then the list
   // stays unmounted: rendered against the initial `[]`, it flashed "Your
   // reflections will gather here." to someone who had just tapped a card
@@ -81,37 +79,35 @@ export const QuestionCategoryView: (props: {
       .finally(() => setIsLoaded(true));
   });
 
-  // The in-flight delete write, so undo can sequence behind it (below).
-  let pendingRemove: Promise<boolean> = Promise.resolve(true);
+  // Deleting and putting back are writes to the same place: each waits for the
+  // one before it, or an interleaving could duplicate an answer or silently
+  // drop the restore.
+  let lastWrite: Promise<unknown> = Promise.resolve();
+  const didRemove = new Map<string, boolean>();
 
   const removeAnswerI = (answerId: string) => {
-    const removed = getAnswersForCategory().find(
-      (a: Answer) => a.id === answerId,
-    );
-    setAnswersForCategory(
-      getAnswersForCategory().filter((a: Answer) => a.id !== answerId),
-    );
-    setRemovedAnswer(removed ?? null);
-    pendingRemove = removeAnswer(answerId).then(
-      () => true,
-      () => false,
-    );
+    setRemovedIds([...getRemovedIds(), answerId]);
+    lastWrite = lastWrite
+      .then(() => removeAnswer(answerId))
+      .then(
+        () => didRemove.set(answerId, true),
+        () => didRemove.set(answerId, false),
+      );
   };
 
-  const undoRemove = () => {
-    const removed = getRemovedAnswer();
-    if (!removed) return;
-    setRemovedAnswer(null);
-    setAnswersForCategory(
-      [...getAnswersForCategory(), removed].sort((a, b) => b.ts - a.ts),
-    );
-    // saveAnswer is a plain append, so the re-append must land strictly after
-    // the delete's write - unsequenced, an interleaving could duplicate the
-    // answer or silently drop the restore. And if the delete itself failed,
-    // the answer never left storage, so appending again would duplicate it.
-    pendingRemove.then((didRemove) => {
-      if (didRemove) saveAnswer(removed);
-    });
+  const undoRemove = (answerId: string) => {
+    setRemovedIds(getRemovedIds().filter((id) => id !== answerId));
+    lastWrite = lastWrite
+      .then(async () => {
+        const removed = getAnswersForCategory().find((a) => a.id === answerId);
+        // saveAnswer is a plain append: if the delete itself failed, the answer
+        // never left storage and appending it again would duplicate it.
+        if (removed && didRemove.get(answerId)) await saveAnswer(removed);
+      })
+      .catch((e: unknown) => {
+        console.error("Putting a removed answer back failed", e);
+        setRemovedIds([...getRemovedIds(), answerId]);
+      });
   };
 
   const editAnswer = (answerToUpdate: Answer) => {
@@ -159,42 +155,27 @@ export const QuestionCategoryView: (props: {
       </div>
 
       {isAnswerListCategory() && (
-        <div class={styles.answers}>
-          {/*<div class="h3">Your Answers</div>*/}
+        <div>
           <Show when={getIsLoaded()}>
             <AnswerListEditable
-              isShowAdd={true}
+              // A moment is kept where it is noticed, never asked for here.
+              isShowAdd={questionCategoryId !== QuestionCategoryId.KeptMoments}
               questionCategoryId={questionCategoryId}
               answers={getAnswersForCategory()}
               customQuestions={getCustomQuestions()}
               onEdit={editAnswer}
               onRemove={removeAnswerI}
+              removedIds={getRemovedIds()}
+              onUndoRemove={undoRemove}
               onAdd={addAnswerI}
             />
-          </Show>
-
-          <Show when={getRemovedAnswer()}>
-            <div class={styles.removedStatus} aria-live="polite">
-              <span>Removed.</span>
-              <button
-                type="button"
-                class={styles.undoButton}
-                onClick={undoRemove}
-              >
-                Undo
-              </button>
-            </div>
           </Show>
         </div>
       )}
 
-      <div class={" " + styles.infoTxt}>
-        <div class="h3">Why this can help</div>
-        {/*<Ico name="info" size={24} />*/}
-        <p class="txt">
-          {QUESTION_CATEGORY_ADDITIONAL_INFO[questionCategoryId]}
-        </p>
-      </div>
+      <p class={styles.infoTxt}>
+        {QUESTION_CATEGORY_ADDITIONAL_INFO[questionCategoryId]}
+      </p>
     </div>
   );
 };

@@ -1,77 +1,26 @@
-@import "../../../styles/variablesSCSS";
 @import "../../../styles/mixins/mixins";
 
+// The opened look-back card: the same words in the same open sky.
 .QuestionCategoryView {
-  padding-top: var(--space-md);
-  padding-bottom: var(--space-md);
-  text-align: left;
+  text-align: center;
 
   @include standardPageTransitionIn();
 }
 
-.answers {
-  margin-bottom: 64px;
-}
-
-// The quiet "Answer removed. Undo" line beneath the list - the same soft
-// safety net (and the same look) as the website list's removal status.
-.removedStatus {
-  align-items: center;
-  display: flex;
-  gap: var(--space-md);
-  justify-content: center;
-  min-height: 24px;
-  margin-top: var(--space-md);
-  opacity: 0.75;
-  text-align: center;
-  font-size: var(--fz-s);
-  // Ease in on mount - a line appearing in one frame next to a stagger-fading
-  // list read as a jolt.
-  animation: var(--dur-quick) var(--ease-out) both;
-
-  :global {
-    animation-name: minded6622fadeIn;
-  }
-}
-
-.undoButton {
-  appearance: none;
-  background: none;
-  border: 0;
-  color: var(--c-fg-full-emphasis);
-  cursor: pointer;
-  font: inherit;
-  font-weight: 600;
-  padding: 2px 4px;
-  text-decoration: underline;
-
-  // Keyboard focus ring - same treatment as links (_sharedAll.scss).
-  &:focus-visible {
-    outline: 2px solid var(--c-link-color);
-    outline-offset: 3px;
-    border-radius: var(--radius-xs);
-  }
-}
-
 .categoryTitle {
-  // Breathing room above the title so the sub-page heading isn't crammed
-  // against the top edge.
-  margin-top: var(--space-xl);
-  margin-bottom: var(--space-md);
-  position: relative;
-  display: inline-block;
+  // Low enough that a short page sits in the sky instead of hanging from its
+  // top edge.
+  margin-top: clamp(var(--space-xl), 10vh, 120px);
+  margin-bottom: var(--space-xl);
   text-transform: lowercase;
 }
 
+// A closing thought, after the user's own words and quieter than them.
 .infoTxt {
-  text-align: center;
-  padding: 0 var(--space-md);
-  margin: auto;
-  margin-top: var(--space-xl);
-  margin-bottom: var(--space-xl);
-  max-width: $txtMaxWidth;
-
-  p {
-    text-align: center;
-  }
+  @include displayVoice;
+  color: var(--h4-c);
+  font-size: var(--fz-m);
+  line-height: 1.55;
+  max-width: 34ch;
+  margin: var(--space-2xl) auto;
 }

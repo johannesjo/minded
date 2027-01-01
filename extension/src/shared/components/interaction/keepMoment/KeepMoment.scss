@@ -49,19 +49,6 @@
     // Opacity only, never visibility: the field takes the focus as it mounts.
     animation: keepMomentLineIn var(--dur-soft) var(--ease-voice) backwards;
   }
-
-  #minded-6622-inp.reflective {
-    margin-top: 0;
-    margin-bottom: 0;
-
-    textarea {
-      min-height: 0;
-      text-align: center;
-      // As wide as the send button's column, so the line stays centred under
-      // the cue.
-      padding-left: var(--btn-height);
-    }
-  }
 }
 
 @keyframes keepMomentLineIn {

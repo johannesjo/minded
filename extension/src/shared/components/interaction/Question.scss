@@ -295,6 +295,20 @@
       }
     }
   }
+
+  // One line, centred under the words it belongs to (a kept moment, an edited
+  // reflection). Its surroundings do the spacing.
+  &.reflective.one-line {
+    margin-top: 0;
+    margin-bottom: 0;
+
+    textarea {
+      min-height: 0;
+      text-align: center;
+      // As wide as the send button's column, so the line stays centred.
+      padding-left: var(--btn-height);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

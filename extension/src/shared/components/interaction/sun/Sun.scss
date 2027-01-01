@@ -504,10 +504,22 @@
     background: rgba(255, 255, 255, 0.22);
     transition:
       background var(--dur-soft) var(--ease-out),
+      box-shadow var(--dur-soft) var(--ease-out),
       opacity var(--dur-soft) var(--ease-out);
 
     &.filled {
       background: rgba(255, 255, 255, 0.85);
+    }
+  }
+
+  // White on a day sky can't be seen, so there the unlit dots are faint shade
+  // and a lit one is a small sun.
+  &:not(.moon) .sun-orbit-dot {
+    background: rgba(40, 52, 78, 0.16);
+
+    &.filled {
+      background: #fff;
+      box-shadow: 0 0 0 1px rgba(40, 52, 78, 0.18);
     }
   }
 }

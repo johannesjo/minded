@@ -18,6 +18,9 @@ export const AnswerListEditable: (props: {
   customQuestions?: CustomQuestion[];
   onEdit: (upd: Answer) => void;
   onRemove: (id: string) => void;
+  /** Ids taken out while this page is open; each keeps its place and its undo. */
+  removedIds: ReadonlyArray<string>;
+  onUndoRemove: (id: string) => void;
   onAdd: (newAnswer: Answer) => void;
 }) => JSX.Element = (props) => {
   let addActionEl: HTMLDivElement = undefined!;
@@ -41,7 +44,9 @@ export const AnswerListEditable: (props: {
               answer={answer}
               customQuestions={props.customQuestions}
               onEdit={(upd) => props.onEdit(upd)}
+              isRemoved={props.removedIds.includes(answer.id)}
               onRemove={() => props.onRemove(answer.id)}
+              onUndoRemove={() => props.onUndoRemove(answer.id)}
             />
           )}
         </For>
@@ -76,7 +81,7 @@ export const AnswerListEditable: (props: {
                 addActionEl = el;
               }}
             >
-              <Btn onClick={() => setIsAddMode(true)}>
+              <Btn plain onClick={() => setIsAddMode(true)}>
                 <Ico name="add" /> Add
               </Btn>
             </div>

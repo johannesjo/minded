@@ -105,6 +105,11 @@ const MOMENTS = [
   { name: "rest", go: () => undefined },
   { name: "rest-touched", go: (page) => drag(page, 30, -80) },
   { name: "look-back", hash: "#/lookBack", go: () => undefined },
+  {
+    name: "look-back-opened",
+    hash: "#/questionCategory/Gratitude",
+    go: () => undefined,
+  },
   { name: "settings", hash: "#/settings", go: () => undefined },
   { name: "pause-feelings", dice: 0.02, go: openPause },
   { name: "pause-question", dice: 0.9, go: openPause },

@@ -13,12 +13,15 @@ export const InputWithSend = (props: {
   reflective?: boolean;
   autoGrow?: boolean;
   isSubmitReady?: (val: string) => boolean;
+  /** 1 makes it a single centred line that grows with what is written. */
   rows?: number;
   "aria-labelledby"?: string;
   "aria-label"?: string;
   onSubmit: (val: string) => Promise<void>;
   onInput?: (val: string) => void;
-  onBlur?: (val: string) => void;
+  onBlur?: (val: string, nextTarget: Node | null) => void;
+  /** What Escape does instead of just leaving the field. */
+  onEscape?: () => void;
   onCancelCountdown?: () => void;
 }): JSX.Element => {
   let inpEl!: HTMLTextAreaElement;
@@ -103,8 +106,13 @@ export const InputWithSend = (props: {
       ev.preventDefault();
       onSubmit((ev.target as HTMLTextAreaElement).value);
     } else if (ev.key === "Escape") {
-      // Just blur the input instead of skipping - input stays visible
-      inpEl.blur();
+      if (props.onEscape) {
+        ev.preventDefault();
+        props.onEscape();
+      } else {
+        // Just blur the input instead of skipping - input stays visible
+        inpEl.blur();
+      }
     } else if (ev.key !== "Control") {
       props.onCancelCountdown?.();
     }
@@ -116,6 +124,7 @@ export const InputWithSend = (props: {
       class="textarea-container"
       classList={{
         reflective: props.reflective,
+        ["one-line"]: props.rows === 1,
         ["submit-ready"]: props.reflective && getIsSubmitReady(),
       }}
     >
@@ -130,7 +139,12 @@ export const InputWithSend = (props: {
         // The host page's shortcuts can listen to these just as well.
         onkeypress={(ev) => ev.stopPropagation()}
         onkeyup={(ev) => ev.stopPropagation()}
-        onBlur={(ev) => props.onBlur?.(ev.currentTarget.value)}
+        onBlur={(ev) =>
+          props.onBlur?.(
+            ev.currentTarget.value,
+            ev.relatedTarget as Node | null,
+          )
+        }
         maxlength={props.maxLength}
         rows={props.rows ?? 3}
         placeholder={props.placeholder ?? "Type your response…"}

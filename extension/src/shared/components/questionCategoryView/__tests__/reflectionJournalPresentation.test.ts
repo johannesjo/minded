@@ -7,6 +7,7 @@ const readSource = (filename: string): string =>
 const listComponent = readSource("AnswerListEditable.tsx");
 const listStyles = readSource("AnswerListEditable.module.scss");
 const entryComponent = readSource("AnswerEntry.tsx");
+const pageComponent = readSource("QuestionCategoryView.tsx");
 const entryStyles = readSource("AnswerEntry.module.scss");
 const normalizedListComponent = listComponent.replace(/\s+/g, " ");
 const normalizedEntryComponent = entryComponent.replace(/\s+/g, " ");
@@ -33,22 +34,17 @@ describe("reflection history journal presentation", () => {
     expect(entryComponent).toContain("onFocusOut");
     expect(entryComponent).toContain('role="group"');
     expect(entryComponent).toContain(
-      "tabindex={getIsEditMode() ? undefined : 0}",
+      "tabindex={getIsEditMode() || props.isRemoved ? undefined : 0}",
     );
     expect(entryStyles).toContain(".AnswerEntry.isEditBarVisible &");
     expect(entryStyles).toContain(".AnswerEntry:focus-within &");
   });
 
-  it("restores card focus when editing is canceled or committed", () => {
-    expect(entryComponent).toContain("let entryEl: HTMLDivElement");
-    expect(normalizedEntryComponent).toContain(
-      "ref={(el) => { entryEl = el; }}",
-    );
+  it("restores entry focus when editing is canceled or committed", () => {
     expect(entryComponent).toContain(
       "const entryDomId = `answer-entry-${props.answer.id}`;",
     );
     expect(entryComponent).toContain("id={entryDomId}");
-    expect(entryComponent).toContain("const restoreEntryFocus");
     expect(normalizedEntryComponent).toContain(
       "entryEl.ownerDocument.getElementById(entryDomId)?.focus();",
     );
@@ -59,8 +55,40 @@ describe("reflection history journal presentation", () => {
       "const shouldRestoreFocus = !nextTarget || entryEl.contains(nextTarget);",
     );
     expect(normalizedEntryComponent).toContain(
-      "setIsEditMode(false); if (shouldRestoreFocus) restoreEntryFocus();",
+      "if (shouldRestoreFocus) restoreEntryFocus();",
     );
+  });
+
+  it("lands an edit once, however it ends", () => {
+    // Enter, the check and leaving the field all arrive here, often in pairs.
+    expect(normalizedEntryComponent).toMatch(
+      /const commitEdit = \([^)]*\) => \{ if \(!getIsEditMode\(\)\) return;/,
+    );
+    expect(entryComponent).toContain("onBlur={commitEdit}");
+    expect(entryComponent).toContain("commitEdit(val)");
+  });
+
+  it("keeps written line breaks, at rest and while editing", () => {
+    // A plain <input> drops them, running the lines together on the next edit.
+    expect(entryComponent).not.toContain("<input");
+    expect(entryComponent).toContain("<InputWithSend");
+    expect(entryStyles).toContain("white-space: pre-line");
+  });
+
+  it("holds the place of a removed reflection, with its undo in it", () => {
+    expect(entryComponent).toContain("inert={props.isRemoved || undefined}");
+    expect(normalizedListComponent).toContain(
+      "isRemoved={props.removedIds.includes(answer.id)}",
+    );
+    // Never filtered out of the list: what follows would jump up.
+    expect(pageComponent).not.toMatch(
+      /removeAnswerI = [\s\S]{0,120}setAnswersForCategory/,
+    );
+  });
+
+  it("stands the words in the sky, without a card around them", () => {
+    expect(entryComponent).not.toContain('"card"');
+    expect(entryStyles).toMatch(/\.answer\s*\{[\s\S]*?displayVoice/);
   });
 
   it("closes a newly-added reflection on Escape and returns focus to the Add action", () => {
