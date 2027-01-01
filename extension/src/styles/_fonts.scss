@@ -6,9 +6,15 @@
 // Newsreader uses the `standard` subset (opsz + wght), NOT `wght`-only: its `opsz`
 // axis carries much of its warmth at display sizes and drives
 // `font-optical-sizing: auto` (see `displayVoice` in mixins/allTypo.scss).
+//
+// For our own pages only. Browsers ignore @font-face inside a shadow root, so
+// the overlay on other websites registers the same two families from script
+// (pages/content/overlayFonts.ts). The names are ours alone because there they
+// are registered on someone else's page, which may well have its own
+// "Inter Variable".
 
 @font-face {
-  font-family: "Inter Variable";
+  font-family: "minded Inter";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
@@ -16,7 +22,7 @@
 }
 
 @font-face {
-  font-family: "Newsreader Variable";
+  font-family: "minded Newsreader";
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;

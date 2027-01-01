@@ -8,6 +8,7 @@ import {
 // @ts-ignore
 import { loadDataForHost } from "@dataInterface/localDataInterface";
 import { ContentScriptMain } from "@src/pages/content/ContentScriptMain";
+import { loadOverlayFonts } from "@src/pages/content/overlayFonts";
 // @ts-ignore
 import styleAsString from "./content-script.scss?inline";
 import { render, delegateEvents } from "solid-js/web";
@@ -44,6 +45,9 @@ const CURRENT_URL = window.location.href;
       ) {
         return;
       }
+
+      // Started early and never waited for: the sun must not come late for type.
+      void loadOverlayFonts();
 
       try {
         await countOpeningAttempt();
@@ -135,18 +139,9 @@ const CURRENT_URL = window.location.href;
 
         // Inject styles into shadow DOM (completely isolated from host page)
         //
-        // KNOWN BUG, recorded here so it isn't lost: this sheet is injected into
-        // a shadow root on the *host* page, so any root-relative `url(/assets/…)`
-        // in it resolves against the host origin and 404s. Nothing here rewrites
-        // them any more - a helper used to, for the moon's `background-image`,
-        // and it went when the moon stopped being an image. The remaining
-        // offenders are the two `url(/assets/woff2/…)` font faces, so inside an
-        // intervention overlay on a blocked site both Inter and Newsreader fall
-        // back to the system stack. That is not cosmetic: Newsreader is the voice
-        // the app speaks in (see CLAUDE.md), and this is its most central
-        // surface. Fixing it means rewriting those URLs through
-        // chrome.runtime.getURL and adding the fonts to web_accessible_resources
-        // (CRXJS only auto-exposes content-script-*referenced* assets).
+        // A root-relative `url(/assets/…)` in this sheet would resolve against
+        // the host page, and @font-face is ignored in a shadow root - which is
+        // why the fonts come from overlayFonts.ts.
         const styleTag = document.createElement("style");
         styleTag.textContent = styleAsString;
         shadow.appendChild(styleTag);
