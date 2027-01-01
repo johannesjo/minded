@@ -17,6 +17,14 @@
   // leaving `max-width` the only thing holding it to the screen. That clamp
   // did not hold on iOS, where the question and its field ran off both edges.
   width: 100%;
+  // One height for every step, its words hanging from the top: the next question
+  // stands where the last one stood, however much each holds.
+  display: flex;
+  flex-direction: column;
+  min-height: calc(
+    2 * 1.4 * (var(--fz-xl) + 2px) + var(--space-xl) + 4.5 * var(--fz-l) +
+      var(--space-lg)
+  );
 
   > * {
     animation: 1s var(--ease-out);
@@ -27,32 +35,11 @@
   }
 }
 
+// The closing words sit just above the shell sun, which rises to just below the
+// vertical centre (sunDailyQuestionsSuccessSettle). They arrive word by word, so
+// no fade of their own on top.
 :global(.success-message) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  // Same-specificity rule after `.interactionWrapper > *`, so this re-declares
-  // the closing line's own, shorter entrance. The keyframe name must
-  // be re-set under :global, as above - in this module it would otherwise be
-  // hashed to a name with no keyframes, and the line popped in.
-  animation: 0.6s var(--ease-out);
-
-  :global {
-    animation-name: minded6622fadeIn;
-  }
-
-  // The closing line sits just above the shell sun, which blooms just below the
-  // vertical centre (sunDailyQuestionsSuccessSettle); the centred text lands
-  // above it without overlapping - the rising disc comes to rest beneath the line
-  // rather than climbing over it. Styled like the sun-instructions lines - a
-  // quiet, full-emphasis whisper (not a bold banner) so the closing beat stays
-  // calm and reads as the same soft voice the interaction uses.
-  :global(.success-text) {
-    @include displayVoice;
-    font-size: var(--fz-m);
-    color: var(--c-fg-full-emphasis);
-    opacity: 0.9;
-    text-align: center;
-    text-wrap: pretty;
-  }
+  margin-block: auto;
+  text-align: center;
+  animation: none !important;
 }

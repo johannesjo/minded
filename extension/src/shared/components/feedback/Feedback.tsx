@@ -21,9 +21,6 @@ Things I don’t like:
 Ideas for improvement:
 
 
-I will use minded in the future: yes/no
-
-
 Other comments:
 
 `);

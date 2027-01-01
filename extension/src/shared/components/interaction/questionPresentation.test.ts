@@ -35,52 +35,34 @@ describe("free-text question composition", () => {
     );
   });
 
-  it("turns the response into a content-growing reflective writing surface", () => {
-    expect(component).toContain("reflective");
-    expect(component).toContain("autoGrow");
+  it("writes on one centred line that grows with the words", () => {
     expect(component).toContain('placeholder="write here…"');
     expect(component).toContain("isSubmitReady={isAnswerReady}");
-    expect(inputWithSend).toContain("reflective?: boolean;");
-    expect(inputWithSend).toContain("autoGrow?: boolean;");
-    expect(inputWithSend).toContain("resizeToContent");
+    expect(inputWithSend).toContain("rows={1}");
     expect(inputWithSend).toContain("scrollHeight");
-    expect(inputWithSend).toContain("offsetHeight");
+    // Set on the field itself: every textarea inherits its font.
     expect(styles).toMatch(
-      /&\.reflective\s*\{[\s\S]*font-family:\s*var\(--font-display\);/,
+      /#minded-6622-inp\s*\{[^{}]*font-family:\s*var\(--font-display\);/,
+    );
+    expect(styles).toMatch(/textarea\s*\{[^{}]*text-align:\s*center;/);
+    expect(styles).toMatch(/textarea\s*\{[^{}]*background:\s*transparent;/);
+  });
+
+  it("keeps the words centred while the confirmation mark comes and goes", () => {
+    // Equal columns either side; the mark eases in on its own.
+    expect(styles).toMatch(
+      /grid-template-columns:\s*var\(--field-side\) minmax\(0, 1fr\) var\(--field-side\);/,
     );
     expect(styles).toMatch(
-      /&\.reflective\s*\{[\s\S]*background:\s*transparent;/,
+      /\.send-button\.is-ready\s*\{[\s\S]*visibility:\s*visible;[\s\S]*translateY\(50%\) scale\(1\);/,
     );
     expect(styles).toMatch(
-      /\.send-button\.is-ready\s*\{[\s\S]*visibility:\s*visible;/,
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*#minded-6622-inp::after,[\s\S]*transition:\s*none;/,
     );
   });
 
-  it("cuts the stable baseline only while the completion control is shown", () => {
-    expect(inputWithSend).toContain('["submit-ready"]');
-    expect(styles).toMatch(
-      /&\.reflective\s*\{[\s\S]*display:\s*grid;[\s\S]*grid-template-columns:\s*minmax\(0, 1fr\) var\(--btn-height\);/,
-    );
-    expect(styles).toMatch(
-      /&\.reflective\s*\{[\s\S]*&::after\s*\{[\s\S]*left:\s*var\(--space-sm\);[\s\S]*right:\s*var\(--space-sm\);/,
-    );
-    expect(styles).toMatch(
-      /&\.submit-ready::after\s*\{[\s\S]*right:\s*calc\(var\(--space-sm\) \+ var\(--btn-height\)\);/,
-    );
-    expect(styles).toMatch(
-      /&\.reflective\s*\{[\s\S]*\.send-button\s*\{[\s\S]*grid-column:\s*2;[\s\S]*position:\s*relative;/,
-    );
-    expect(styles).toMatch(
-      /\.send-button\.is-ready\s*\{[\s\S]*transform:\s*translateY\(50%\) scale\(1\);/,
-    );
-    expect(styles).toMatch(
-      /&\.reflective\s*\{[\s\S]*\.send-button\s*\{[\s\S]*background:\s*var\(--btn-bg-not-selected\);/,
-    );
-    expect(styles).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)[\s\S]*#minded-6622-inp\.reflective::after,[\s\S]*transition:\s*none;/,
-    );
-    expect(styles).not.toContain("width: calc(100% - var(--btn-height))");
-    expect(inputWithSend).not.toMatch(/variant="icon"[\s\S]{0,80}\ssmall/);
+  it("holds the field's room, so nothing moves when it opens", () => {
+    expect(styles).toMatch(/\.question-body\s*\{[^{}]*min-height:/);
   });
 
   it("keeps the question's measure a cap, never a fixed width", () => {

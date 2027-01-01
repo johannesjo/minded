@@ -109,10 +109,7 @@ export const AnswerEntry: (props: {
         >
           <div class={styles.editLine}>
             <InputWithSend
-              reflective
-              autoGrow
               isAutoFocus
-              rows={1}
               maxLength={500}
               value={props.answer.val.toString()}
               aria-label="Your reflection"

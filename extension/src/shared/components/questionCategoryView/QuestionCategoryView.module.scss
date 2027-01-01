@@ -7,11 +7,15 @@
   @include standardPageTransitionIn();
 }
 
+// Names what stands beneath it as quietly as the card did: the words are the page.
 .categoryTitle {
   // Low enough that a short page sits in the sky instead of hanging from its
   // top edge.
-  margin-top: clamp(var(--space-xl), 10vh, 120px);
-  margin-bottom: var(--space-xl);
+  margin-top: clamp(var(--space-2xl), 14vh, 150px);
+  margin-bottom: var(--space-lg);
+  color: var(--h4-c);
+  font-size: var(--fz-m);
+  letter-spacing: 0.02em;
   text-transform: lowercase;
 }
 

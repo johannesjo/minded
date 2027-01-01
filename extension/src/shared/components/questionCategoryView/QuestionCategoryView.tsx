@@ -173,14 +173,7 @@ export const QuestionCategoryView: (props: {
         ["mw"]: true,
       }}
     >
-      <div
-        classList={{
-          [styles.categoryTitle]: true,
-          ["h2"]: true,
-        }}
-      >
-        {QUESTION_CATEGORY.dashboardTxt}
-      </div>
+      <div class={styles.categoryTitle}>{QUESTION_CATEGORY.dashboardTxt}</div>
 
       {isAnswerListCategory() && (
         <div>

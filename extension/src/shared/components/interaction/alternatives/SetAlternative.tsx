@@ -68,9 +68,6 @@ export const SetAlternativeInteraction: (props: {
 
       <div class="voice-follow">
         <InputWithSend
-          reflective
-          autoGrow
-          rows={1}
           isAutoFocus={true}
           aria-label={SET_ALTERNATIVE_QUESTION}
           placeholder="its name…"

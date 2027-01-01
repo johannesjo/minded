@@ -110,10 +110,7 @@ export const KeepMoment = (props: {
       <Show when={getHasLine()}>
         <div class="keep-moment-line">
           <InputWithSend
-            reflective
-            autoGrow
             isAutoFocus
-            rows={1}
             aria-label="A moment to keep"
             placeholder="what you noticed…"
             maxLength={KEPT_MOMENT_MAX_LENGTH}

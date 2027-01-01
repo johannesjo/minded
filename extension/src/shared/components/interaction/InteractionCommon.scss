@@ -51,11 +51,6 @@
   justify-content: center;
   min-height: min(320px, 38vh);
   padding-bottom: min(var(--space-2xl), 5vh);
-
-  // The field's own gap beneath it is that same air.
-  #minded-6622-inp {
-    margin-bottom: 0;
-  }
 }
 
 // Give every intervention type the same soft entrance the question has: the

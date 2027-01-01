@@ -211,8 +211,6 @@ export const Question: (props: {
         >
           <InputWithSend
             aria-labelledby="minded-6622-question"
-            reflective
-            autoGrow
             placeholder="write here…"
             isSubmitReady={isAnswerReady}
             onCancelCountdown={props.onCancelCountdown}

@@ -18,6 +18,7 @@ import {
 import { getRndEntry } from "@src/util/getRndEntry";
 import { RE_GREET_DASHBOARD_HIDDEN_EV } from "@src/ev.const";
 import { Question } from "@src/shared/components/interaction/Question";
+import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
 import { EnergyLvlInteraction } from "@src/shared/components/interaction/energyLvl/EnergyLvlInteraction";
 import { Answer } from "@src/dataInterface/syncData";
 import {
@@ -214,7 +215,10 @@ const DailyQuestions = () => {
               {/* TODO component */}
               <div class="success-message" ref={scheduleAfterAni}>
                 {/* No sun here: the shell sun blooms below this line. */}
-                <div class="success-text">Have a wonderful day today!</div>
+                <VoiceReveal
+                  class="txtBig interaction-heading"
+                  text="Have a good day."
+                />
               </div>
             </Match>
           </Switch>
@@ -253,9 +257,10 @@ const DailyQuestions = () => {
               {/* TODO component */}
               <div class="success-message" ref={scheduleAfterAni}>
                 {/* No sun here: the shell sun blooms below this line. */}
-                <div class="success-text">
-                  Have a wonderful rest of the day!
-                </div>
+                <VoiceReveal
+                  class="txtBig interaction-heading"
+                  text="Rest well."
+                />
               </div>
             </Match>
           </Switch>

@@ -3,6 +3,7 @@ import { Ico } from "@src/shared/components/ui/Ico";
 import Btn from "@src/shared/components/ui/Btn";
 import { requestFocusAndShowKeyboard } from "@src/dataInterface/system";
 
+/** One centred line to write on, growing with the words (see Question.scss). */
 export const InputWithSend = (props: {
   type?: string;
   isAutoFocus?: boolean;
@@ -10,11 +11,7 @@ export const InputWithSend = (props: {
   setRef?: (el: HTMLTextAreaElement) => void;
   maxLength?: number;
   placeholder?: string;
-  reflective?: boolean;
-  autoGrow?: boolean;
   isSubmitReady?: (val: string) => boolean;
-  /** 1 makes it a single centred line that grows with what is written. */
-  rows?: number;
   "aria-labelledby"?: string;
   "aria-label"?: string;
   onSubmit: (val: string) => Promise<void>;
@@ -32,7 +29,7 @@ export const InputWithSend = (props: {
   const [getCurrentValue, setCurrentValue] = createSignal("");
 
   const resizeToContent = () => {
-    if (!props.autoGrow || !inpEl) return;
+    if (!inpEl) return;
     inpEl.style.height = "auto";
     inpEl.style.height = `${inpEl.scrollHeight}px`;
     inpEl.style.overflowY =
@@ -42,8 +39,6 @@ export const InputWithSend = (props: {
   const getIsSubmitReady = () =>
     props.isSubmitReady?.(getCurrentValue()) ??
     getCurrentValue().trim().length > 0;
-
-  const getShouldShowSubmit = () => !props.reflective || getIsSubmitReady();
 
   createEffect(() => {
     const value = props.value || "";
@@ -119,15 +114,7 @@ export const InputWithSend = (props: {
   };
 
   return (
-    <div
-      id="minded-6622-inp"
-      class="textarea-container"
-      classList={{
-        reflective: props.reflective,
-        ["one-line"]: props.rows === 1,
-        ["submit-ready"]: props.reflective && getIsSubmitReady(),
-      }}
-    >
+    <div id="minded-6622-inp">
       <textarea
         name={props.type === "url" ? "url" : "response"}
         aria-labelledby={props["aria-labelledby"]}
@@ -146,7 +133,7 @@ export const InputWithSend = (props: {
           )
         }
         maxlength={props.maxLength}
-        rows={props.rows ?? 3}
+        rows={1}
         placeholder={props.placeholder ?? "Type your response…"}
         onInput={(ev) => {
           setCurrentValue(ev.currentTarget.value);
@@ -159,7 +146,7 @@ export const InputWithSend = (props: {
         class={`send-button${getIsSubmitReady() ? " is-ready" : ""}`}
         aria-label="Submit response"
         onClick={() => onSubmit(inpEl?.value)}
-        disabled={getIsInputDisabled() || !getShouldShowSubmit()}
+        disabled={getIsInputDisabled() || !getIsSubmitReady()}
       >
         <Ico name="check" />
       </Btn>

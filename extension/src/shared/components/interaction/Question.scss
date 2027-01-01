@@ -27,16 +27,14 @@
   }
 }
 
-// The input container keeps its layout box even while hidden (visibility:
-// hidden), so this region always reserves the space the textarea will fill.
-// The tap hint is absolutely positioned at the top of it, landing where the
-// textarea's first line sits, and the two simply cross-fade.
+// Holds the room three written lines need, before and while they are written, so
+// nothing around it moves. The tap hint lies at the top of it, where the first
+// line will stand, and the two simply cross-fade.
 .question-body {
   position: relative;
-  // flow-root contains the input's collapsing margins, so this box's top edge
-  // matches the input box's, keeping the hint aligned with the real field by
-  // construction rather than by coincidence.
-  display: flow-root;
+  box-sizing: border-box;
+  min-height: calc(var(--space-xl) + 4.5 * var(--fz-l) + var(--space-lg));
+  padding-top: var(--space-xl);
 }
 
 // A faint pen icon hinting the question can be tapped to answer. The hint
@@ -52,7 +50,7 @@
   justify-content: center;
   align-items: flex-start;
   // drop the pen where the first line of typed text would be
-  padding-top: var(--space-xl);
+  padding-top: calc(var(--space-xl) + var(--space-sm));
   cursor: pointer;
   opacity: 0;
   // Fade softly in once, after the prompt's last word (--voice-follow-delay on
@@ -143,8 +141,17 @@
   }
 }
 
+// The one place to write, everywhere: a single centred line on the sky that grows
+// with what is written. Personal writing, not a form - the words already stand
+// as they will in look-back. Its surroundings do the spacing.
 #minded-6622-inp {
+  // Equal columns either side keep the words centred; the confirmation mark
+  // stands in the right one and may overhang it into the page's own edge.
+  --field-side: calc(var(--btn-height) - var(--space-xs));
+
   position: relative;
+  display: grid;
+  grid-template-columns: var(--field-side) minmax(0, 1fr) var(--field-side);
   // A capped percentage width, NOT `width: 540px` + `max-width: 100%`. Both
   // render at min(540px, available), but a fixed width also becomes this
   // block's min-content size, and a percentage max-width cannot shrink that.
@@ -155,158 +162,107 @@
   // nothing upstream has to be clamped back down in the first place.
   width: 100%;
   max-width: 540px;
-  margin: auto;
+  margin: 0 auto;
   pointer-events: all;
-  padding: 0 var(--space-sm);
-  // use padding rather than margin to avoid taping in between leading to close the overlay
-  margin-top: var(--space-xl);
-  margin-bottom: var(--space-xl);
+  // Here, not on the textarea: shared styles make every field inherit it.
+  font-family: var(--font-display);
+
+  > * {
+    grid-row: 1;
+  }
+
+  // A line of light that fades out to both sides, like a horizon.
+  &::after {
+    align-self: end;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--c-fg-full-emphasis) 25%,
+      var(--c-fg-full-emphasis) 75%,
+      transparent
+    );
+    content: "";
+    grid-column: 2;
+    grid-row: 1;
+    height: 1px;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity var(--dur-quick) var(--ease-out);
+  }
+
+  &:focus-within::after {
+    opacity: 0.6;
+  }
 
   textarea {
     @include formInput();
-    width: 100%;
-    display: block;
-    resize: none;
-    // Fixed 16px on purpose (not --fz-m, whose mobile step is 15px): form
-    // fields under 16px trigger iOS Safari's zoom-on-focus; keep the local
-    // safeguard rather than relying on the Android-only global override.
-    font-size: 16px;
-    line-height: 1.5;
-    padding: var(--space-md);
-    padding-bottom: 40px; // Make room for the button
-    font-family: inherit;
+    background: transparent;
+    border-radius: 0;
+    font-size: var(--fz-l) !important;
+    grid-column: 2;
     height: auto;
+    line-height: 1.45;
+    max-height: min(42vh, 280px);
+    min-height: 0;
+    min-width: 0;
+    overflow-y: hidden;
+    padding: var(--space-sm) 0 var(--space-md);
+    resize: none;
+    text-align: center;
+
+    // The line (::after above, brighter on :focus-within) is this field's focus
+    // indicator - opt out of the mixin's ring, which would frame the app's most
+    // central mindful surface in hard chrome for the whole time the user writes.
+    &:focus-visible {
+      outline: none;
+    }
+
+    // The quiet tint of the sky it stands in, not the browser's grey.
+    &::placeholder {
+      color: var(--h4-c);
+      opacity: 1;
+    }
   }
 
   // Rendered as <Btn variant="icon">, so the .btnIco base comes from the
   // shared button styles (imported before this file); only the deltas live here.
   .send-button {
-    position: absolute;
-    bottom: 0;
-    right: var(--space-sm);
-    left: auto;
-    // Soften the loudest pixel on the check-in: a rounder, translucent pill with
-    // a --c-fg-weight confirmation mark, so the eye stays on the response, not the
-    // chrome (issue #130). --btn-bg is quiet in both themes, so no per-theme
-    // override is needed.
-    border-radius: var(--radius-lg);
-    background: var(--btn-bg);
-    padding: var(--space-sm) var(--space-md);
-    font-size: var(--fz-s);
+    align-self: end;
+    background: var(--btn-bg-not-selected);
+    border-radius: 50%;
+    grid-column: 3;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(calc(50% + 4px)) scale(0.96);
+    transition:
+      opacity var(--dur-quick) var(--ease-out),
+      transform var(--dur-quick) var(--ease-out),
+      background var(--dur-quick) var(--ease-out),
+      visibility var(--dur-quick);
 
-    // check.svg's #111 fill is baked into the <img>, so soften it toward --c-fg
-    // (0.8 alpha) with opacity rather than colour.
+    // check.svg's #111 fill is baked into the <img>, so soften it with opacity
+    // rather than colour.
     > .minded-6622-ico {
-      opacity: 0.8;
-    }
-  }
-
-  // A response is personal writing, not a settings form. The field rests
-  // directly on the sky with one quiet baseline; the user's words inherit the
-  // same editorial voice they later carry in look-back.
-  &.reflective {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--btn-height);
-
-    &::after {
-      border-bottom: 1px solid var(--btn-outline-color);
-      bottom: 0;
-      content: "";
-      left: var(--space-sm);
-      pointer-events: none;
-      position: absolute;
-      right: var(--space-sm);
-      transition:
-        right var(--dur-quick) var(--ease-out),
-        border-color var(--dur-quick) var(--ease-out);
+      opacity: 0.7;
     }
 
-    &:focus-within::after {
-      border-bottom-color: var(--c-fg-full-emphasis);
-    }
-
-    &.submit-ready::after {
-      right: calc(var(--space-sm) + var(--btn-height));
-    }
-
-    textarea {
-      background: transparent;
-      border-radius: 0;
-      // The quiet baseline (::after above, emphasized on :focus-within) is
-      // this field's focus indicator - opt out of the mixin's ring, which
-      // would frame the app's most central mindful surface in hard chrome
-      // for the whole time the user writes.
-      &:focus-visible {
-        outline: none;
-      }
-
-      font-family: var(--font-display);
-      font-size: var(--fz-l) !important;
-      grid-column: 1;
-      grid-row: 1;
-      line-height: 1.45;
-      min-width: 0;
-      min-height: calc(4.5em + var(--space-lg));
-      max-height: min(42vh, 280px);
-      overflow-y: hidden;
-      padding: var(--space-sm) 0 var(--space-md);
-    }
-
-    .send-button {
-      align-self: end;
-      background: var(--btn-bg-not-selected);
-      bottom: auto;
-      border-radius: 50%;
-      grid-column: 2;
-      grid-row: 1;
-      left: auto;
-      opacity: 0;
-      position: relative;
-      right: auto;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateY(calc(50% + 4px)) scale(0.96);
-      transition:
-        opacity var(--dur-quick) var(--ease-out),
-        transform var(--dur-quick) var(--ease-out),
-        background var(--dur-quick) var(--ease-out),
-        visibility var(--dur-quick);
-
-      > .minded-6622-ico {
-        opacity: 0.7;
-      }
-
-      @media (hover: hover) {
-        &:hover {
-          background: var(--btn-bg);
-          box-shadow: none;
-        }
-      }
-    }
-
-    .send-button.is-ready {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateY(50%) scale(1);
-
-      &:active {
-        transform: translateY(50%) scale(0.96);
+    @media (hover: hover) {
+      &:hover {
+        background: var(--btn-bg);
+        box-shadow: none;
       }
     }
   }
 
-  // One line, centred under the words it belongs to (a kept moment, an edited
-  // reflection). Its surroundings do the spacing.
-  &.reflective.one-line {
-    margin-top: 0;
-    margin-bottom: 0;
+  .send-button.is-ready {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(50%) scale(1);
 
-    textarea {
-      min-height: 0;
-      text-align: center;
-      // As wide as the send button's column, so the line stays centred.
-      padding-left: var(--btn-height);
+    &:active {
+      transform: translateY(50%) scale(0.96);
     }
   }
 }
@@ -330,8 +286,8 @@
     transition: none;
   }
 
-  #minded-6622-inp.reflective::after,
-  #minded-6622-inp.reflective .send-button {
+  #minded-6622-inp::after,
+  #minded-6622-inp .send-button {
     transition: none;
   }
 }
