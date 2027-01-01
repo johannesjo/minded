@@ -592,8 +592,7 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         // singleTask: a re-tap of the widget while the app is alive arrives here,
         // not in onCreate. Set the live WebView's hash so the shell opens the sun
-        // interaction. The resume → maybeTriggerSleepWindDown redirect only fires
-        // from root, so it won't clobber this.
+        // interaction.
         setIntent(intent)
         val hash = launchHash(intent) ?: return
         if (this::webView.isInitialized) {

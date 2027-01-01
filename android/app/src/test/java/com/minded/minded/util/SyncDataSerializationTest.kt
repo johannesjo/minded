@@ -66,10 +66,7 @@ class SyncDataSerializationTest {
                 "intent": {
                   "id": "check_one_thing"
                 }
-              },
-              "sleepWindDownBrainDumpDraft": "brain",
-              "sleepWindDownGratitudeDraft": "gratitude",
-              "sleepWindDownTomorrowDraft": "tomorrow"
+              }
             }
             """.trimIndent()
         )
@@ -90,9 +87,6 @@ class SyncDataSerializationTest {
         assertEquals("com.example.app", target.getString("id"))
         assertEquals("android", timer.getString("platform"))
         assertFalse(timer.has("intent"))
-        assertEquals("brain", serialized.getString("sleepWindDownBrainDumpDraft"))
-        assertEquals("gratitude", serialized.getString("sleepWindDownGratitudeDraft"))
-        assertEquals("tomorrow", serialized.getString("sleepWindDownTomorrowDraft"))
     }
 
     @Test

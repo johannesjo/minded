@@ -451,10 +451,9 @@ export const setIsDarkModeIfApplies = (
 // recomposes --background-gradient via _variables.scss; the composed sunset
 // gradient keeps the drag reveal and the grounding stage pixel-identical (both
 // read the same var); the bluesky pair feeds the up-drag layer at its use
-// site, so route-local overrides (SleepWindDown) still win over this
-// wrapper-level value. Night's live values (NIGHT_VAR_NAMES) are deliberately
-// not in this list: they are set in the dark branch and cleared in the light
-// one, the mirror image of these.
+// site. Night's live values (NIGHT_VAR_NAMES) are deliberately not in this list:
+// they are set in the dark branch and cleared in the light one, the mirror image
+// of these.
 const SKY_VAR_NAMES = [
   "--day-sky-base",
   "--day-zenith-rgb",

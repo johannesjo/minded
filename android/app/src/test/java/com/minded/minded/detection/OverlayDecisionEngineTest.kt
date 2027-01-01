@@ -84,76 +84,6 @@ class OverlayDecisionEngineTest {
     }
 
     @Test
-    fun `legacy wind down state does not change standard routing`() {
-        val currentTime = 1_000_000L
-        val baseState = createState(blockedApps = blockedApps, currentTime = currentTime)
-        val baselines: List<Triple<String, OverlayState, OverlayDecision>> = listOf(
-            Triple(
-                "no session",
-                baseState,
-                OverlayDecision.ShowIntervention
-            ),
-            Triple(
-                "app session",
-                baseState.copy(appSessionEndTime = currentTime + 60_000),
-                OverlayDecision.ShowLittleSun
-            ),
-            Triple(
-                "active timer",
-                baseState.copy(activeTimerEndTime = currentTime + 60_000),
-                OverlayDecision.ShowLittleSun
-            ),
-            Triple(
-                "session grace",
-                baseState.copy(
-                    sessionGraceEnabled = true,
-                    sessionGraceMinutes = 5,
-                    currentUnlockedSessionS = 60
-                ),
-                OverlayDecision.ShowLittleSunUntilPause(300)
-            ),
-            Triple(
-                "rest of day",
-                baseState.copy(
-                    activeTimerEndTime = currentTime + 60_000,
-                    activeTimerDurationS = -1
-                ),
-                OverlayDecision.HideAll
-            ),
-            Triple(
-                "existing overlay",
-                baseState.copy(isAnyOverlayShowing = true),
-                OverlayDecision.Skip(SkipReason.OVERLAY_ALREADY_SHOWING)
-            ),
-            Triple(
-                "recent app switch",
-                baseState.copy(lastGoToAppTimestamp = currentTime - 100),
-                OverlayDecision.Skip(SkipReason.RECENT_APP_SWITCH)
-            )
-        )
-        val legacyStates = listOf<Pair<String, (OverlayState) -> OverlayState>>(
-            "active" to { it.copy(isWindDownActive = true) },
-            "snoozed" to { it.copy(isWindDownSnoozed = true) },
-            "old overlay visible" to {
-                it.copy(
-                    isWindDownActive = true,
-                    isSleepWindDownOverlayShowing = true
-                )
-            }
-        )
-
-        baselines.forEach { (baselineLabel, baseline, expected) ->
-            legacyStates.forEach { (legacyLabel, applyLegacyState) ->
-                assertEquals(
-                    expected,
-                    engine.decide(youtubePackage, applyLegacyState(baseline)),
-                    "$baselineLabel / $legacyLabel"
-                )
-            }
-        }
-    }
-
-    @Test
     fun `should show little sun for blocked app with active session`() {
         val currentTime = System.currentTimeMillis()
         val state = createState(
@@ -874,12 +804,9 @@ class OverlayDecisionEngineTest {
         lastHideAllTimestamp: Long = 0L,
         lastGoToAppTimestamp: Long = 0L,
         isAnyOverlayShowing: Boolean = false,
-        isSleepWindDownOverlayShowing: Boolean = false,
         appSessionEndTime: Long? = null,
         activeTimerEndTime: Long? = null,
         activeTimerDurationS: Int? = null,
-        isWindDownActive: Boolean = false,
-        isWindDownSnoozed: Boolean = false,
         detectionTimestamp: Long = 0L,
         freshestForegroundPackage: String? = null,
         freshestForegroundTimestamp: Long = 0L
@@ -891,12 +818,9 @@ class OverlayDecisionEngineTest {
             lastHideAllTimestamp = lastHideAllTimestamp,
             lastGoToAppTimestamp = lastGoToAppTimestamp,
             isAnyOverlayShowing = isAnyOverlayShowing,
-            isSleepWindDownOverlayShowing = isSleepWindDownOverlayShowing,
             appSessionEndTime = appSessionEndTime,
             activeTimerEndTime = activeTimerEndTime,
             activeTimerDurationS = activeTimerDurationS,
-            isWindDownActive = isWindDownActive,
-            isWindDownSnoozed = isWindDownSnoozed,
             detectionTimestamp = detectionTimestamp,
             freshestForegroundPackage = freshestForegroundPackage,
             freshestForegroundTimestamp = freshestForegroundTimestamp

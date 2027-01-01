@@ -23,7 +23,7 @@ class ApplySyncDataUpdateTest {
           "answers": [],
           "sunTaps": {"2026-11-03": 2},
           "attempts": {},
-          "sleepWindDownSnoozeUntilTS": 0,
+          "sleepWindDownDismissedNightId": "",
           ${unmodeled.entries.joinToString(",\n") { (k, v) -> "\"$k\": $v" }}
         }
     """.trimIndent()
@@ -57,10 +57,10 @@ class ApplySyncDataUpdateTest {
 
     @Test
     fun `an update writes only the keys it changed`() {
-        val result = JSONObject(applySyncDataUpdate(stored) { copy(sleepWindDownSnoozeUntilTS = 42L) })
+        val result = JSONObject(applySyncDataUpdate(stored) { copy(sleepWindDownDismissedNightId = "2026-11-03") })
 
         assertUnmodeledSurvive(result)
-        assertEquals(42L, result.getLong("sleepWindDownSnoozeUntilTS"))
+        assertEquals("2026-11-03", result.getString("sleepWindDownDismissedNightId"))
         // Untouched modelled keys keep their stored shape instead of being
         // re-normalised from the model (no defaults filled in).
         assertEquals(JSONObject(stored).getJSONObject("cfg").toString(), result.getJSONObject("cfg").toString())

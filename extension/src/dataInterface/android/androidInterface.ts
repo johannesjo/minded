@@ -23,7 +23,6 @@ interface InteractionWindowJavaScriptInterface {
    */
   triggerSoftTick?: () => void;
   setSessionLimit: (payloadJson: string) => void;
-  snoozeWindDown: (seconds: number) => void;
   getSafeAreaInsets: () => string;
   /**
    * Real per-app foreground usage, read from the OS (UsageStatsManager).

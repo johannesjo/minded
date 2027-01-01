@@ -222,14 +222,11 @@ export const getInteractionModeDecision = (
   // lock-screen close there).
   const isBedtimeIntervention =
     context.isBedtimeWindow && canApplyInterventionFriction;
-  // One thing quiets it: once the user has already dealt with sleep tonight
-  // through the guided wind-down flow (completing or skipping it records
-  // tonight's night id, `sleepWindDownDismissedNightId`), the interrupt stops
-  // re-serving the identical wordless moon this night - repeating it after the
-  // user consciously wound down read as nagging (the very thing the settle must
-  // not do). The blocked-app moon itself never writes this now (a tap continues,
-  // a drag settles to sleep), so absent the guided flow the settle simply returns
-  // on the next interrupt. The comparison is against the night id, so a stale
+  // One thing would quiet it: tonight's night id in
+  // `sleepWindDownDismissedNightId`. Only the guided wind-down flow ever wrote
+  // that, and the flow is gone; the settle itself never does (a tap continues, a
+  // drag settles to sleep), so it returns on every interrupt. The guard stays
+  // for a future "done for tonight". It compares the night id, so a stale
   // value from a previous night can never suppress tonight. This gate is
   // intentionally normal-tier only: a genuinely strong late-night pull still
   // reaches the wordless settle via the strong branch below (quiet-the-night is

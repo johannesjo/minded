@@ -13,9 +13,8 @@ Platform scoping beyond iOS: **sleep wind-down is deliberately Android-only.**
 The phone in bed is where evening doom-scrolling actually happens, so Android is
 where the feature earns its keep - and it's still half-experimental, so the
 extra desktop effort isn't warranted while the extension has almost no users.
-The view itself is shared code (`src/shared/components/sleepWindDown/`); only
-the trigger, settings entry, and dashboard card are Android-gated, so widening
-later stays cheap. Don't port it to the extension or iOS without an explicit
+It is one wordless pause in the normal flow (`WIND_DOWN_SETTLE`), shared code;
+only its settings entry is Android-gated, so widening later stays cheap. Don't port it to the extension or iOS without an explicit
 product decision.
 The opt-in **mindfulness bell** (#298) is Android-only for the same kind of
 reason: it rides an unlock and draws the sun over another app, which only the

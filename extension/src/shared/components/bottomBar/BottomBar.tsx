@@ -5,7 +5,6 @@ import { createEffect, createSignal } from "solid-js";
 import { Ico } from "@src/shared/components/ui/Ico";
 import Btn from "@src/shared/components/ui/Btn";
 import { IS_IOS } from "@src/dataInterface/commonSyncDataInterface";
-import { shouldUseWindDownHistoryBackForBottomBar } from "@src/shared/components/sleepWindDown/sleepWindDownBackNavigation";
 import { fadeOutCurrentPage } from "@src/util/animation";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
 
@@ -25,14 +24,6 @@ const BottomBar = (props: { inert?: boolean }) => {
   const goBack = () => {
     if (getIsOnDashboard()) return;
 
-    // Wind-down owns its own back semantics: history.back() swaps an *internal*
-    // view (the route stays mounted), so it keeps its existing transition.
-    // Fading the page node here would strand that same node at opacity 0.
-    if (shouldUseWindDownHistoryBackForBottomBar(location.pathname)) {
-      window.history.back();
-      return;
-    }
-
     // A sub-page steps back through history rather than pushing its parent
     // again - a push would leave the sub-page as the parent's "back", so the
     // hardware back / edge swipe would bounce into it instead of going home.
@@ -49,9 +40,7 @@ const BottomBar = (props: { inert?: boolean }) => {
     navigate("/");
   };
 
-  const isBackNotHome = () =>
-    shouldUseWindDownHistoryBackForBottomBar(location.pathname) ||
-    SUB_PAGES.has(location.pathname);
+  const isBackNotHome = () => SUB_PAGES.has(location.pathname);
 
   return (
     <div

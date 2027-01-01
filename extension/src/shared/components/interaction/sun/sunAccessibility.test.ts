@@ -144,9 +144,6 @@ describe("interactive sun accessibility", () => {
     const letGo = source(
       "src/shared/components/interaction/letGo/LetGoOverlay.tsx",
     );
-    const windDown = source(
-      "src/shared/components/sleepWindDown/SleepWindDownView.tsx",
-    );
     const webOnboarding = source(
       "src/pages/newtab/components/onboardingWeb/OnboardingWeb.tsx",
     );
@@ -226,11 +223,6 @@ describe("interactive sun accessibility", () => {
     expect(onboarding).toContain("onAccessibleActionEnabledChange");
     expect(onboarding).toContain("props.onPauseVisibilityChange");
     expect(onboarding).toContain("focusRequest={getSunFocusRequest()}");
-    expect(windDown).toContain("aria-label={getGoodnightMoonLabel()}");
-    expect(windDown).toContain(
-      "onKeyboardActivate={handleGoodnightMoonAction}",
-    );
-    expect(windDown).toContain("a11yAlternateAction");
     for (const host of [androidOnboarding, iosOnboarding]) {
       expect(host).toContain("getIsPauseOpen()");
       expect(host).toContain("onPauseVisibilityChange={setIsPauseOpen}");

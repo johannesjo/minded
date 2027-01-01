@@ -316,8 +316,7 @@ components. One mechanical pass:
   `34px/12px` and toggle-selected `16px` → nearest scale values
 - `FingerRest.scss:39` `border-radius: 40px` → `--radius-xl`
 - One-off font sizes: `SessionGraceSettings.module.scss:15,27` `14px` →
-  `--fz-s`; `DailyQuestions.module.scss:36` `1.5rem` → `--fz-l`;
-  `SleepWindDownRoute.module.scss:133` `1.05em` → drop or tokenize
+  `--fz-s`; `DailyQuestions.module.scss:36` `1.5rem` → `--fz-l`
 
 ### 5.3 Complete the motion ladder
 
@@ -345,9 +344,6 @@ switching to the token curve makes exits match entrances.
   surface that snaps to near-black in light mode. Tokenize (e.g.
   `--c-screen-rest`) and consider easing to it through the existing sunset
   ramp rather than a straight fade to black.
-- `SleepWindDownRoute.module.scss:157-165` carries a bespoke night palette
-  (`#101b3f`, `#1a2455`, `#25305d`…) parallel to the dark-theme gradient
-  tokens. Fold into the token system so night stays one color story.
 - Sky gradient stop positions are duplicated between `_variables.scss` and
   `skyTimeline.ts` with sync-by-comment. Generate one from the other (build
   step or shared const) to remove the drift risk.

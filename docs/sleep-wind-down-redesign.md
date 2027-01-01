@@ -1,7 +1,7 @@
 # Sleep wind-down - dissolve the mini-app into a single bedtime settle
 
-Status: **design of record (v3); core implemented, cleanup pending.** Supersedes
-the current wind-down implementation (`src/shared/components/sleepWindDown/`, the
+Status: **design of record (v3); implemented, the old mini-app is gone.** Superseded
+the earlier wind-down implementation (`src/shared/components/sleepWindDown/`, the
 Android overlay branch, the dashboard card, and most of the settings section).
 Written against the *Conceptual Fundamentals* in `CLAUDE.md` and the analysis in
 `docs/conceptual-analysis-2026-07.md`. v3 incorporates **six** adversarial UX
@@ -92,18 +92,14 @@ Where the sections below say *fling = skip*, *once per night / full stop*, or
   (The Kotlin edits are compile-unverified - no Android SDK in the authoring
   environment.)
 
-**Pending (native-coupled dead-code cleanup - do where the Android build runs):**
-- Delete the old mini-app view dir (`src/shared/components/sleepWindDown/` except
-  `sleepWindDown.util.ts`, which feeds the engine) together with its native entry
-  (`indexSleepWindDownAndroid`, the vite `sleepWindDown` entry) and the native
-  overlay classes (`SleepWindDownOverlayWindow.kt`, `…JavaScriptInterface.kt`,
-  `SleepWindDownWindow.kt`).
-- Remove the now-unused `OverlayDecision.ShowSleepWindDown` / `ShowWindDownSnoozeTimer`
-  variants + `OverlayState` wind-down fields + their `OverlayControllerService`
-  dispatch/computation.
-- Drop the dead sync fields (`sleepWindDownSnoozeUntilTS`, `…ProgressNightId`,
-  `…Completed`, the three drafts); `sleepWindDownDismissedNightId` is reused as the
-  settle guard.
+**Cleaned up since:** the old mini-app view, its texts, its Android entry and
+overlay window, the snooze and the dead sync fields are deleted. Kept:
+`SleepWindDownWindow.kt` (the skip check-in and the bell still read the bedtime
+window) and `sleepWindDownDismissedNightId`, the settle guard - which nothing
+writes any more since the guided flow went, so the settle returns on every
+bedtime interrupt.
+
+**Still open:**
 - Optional polish: a soft fade-in for the fresh bedtime interrupt (T3 / #118), and
   a new in-settings preview for the settle (decision 3a - the old route-based one
   was removed).

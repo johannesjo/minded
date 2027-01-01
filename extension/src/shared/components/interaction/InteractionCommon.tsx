@@ -537,8 +537,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   // rest a wordless "Sleep well" beat on screen, then run the real close - on
   // Android that closes the app and locks the screen, so the phone eases into the
   // dark rather than snapping to the OS lock. The settle is offered on every
-  // bedtime interrupt - there is no once-per-night guard here; the guided
-  // wind-down flow is what quiets it for the night (sleepWindDownDismissedNightId).
+  // bedtime interrupt - there is no once-per-night guard here.
   //
   // Fired from handleStartBackgroundAnimation at the drag's *release* (not from
   // the terminal onDragComplete, which lands only after the sun's ~3s off-screen

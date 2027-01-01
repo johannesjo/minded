@@ -120,11 +120,8 @@ describe("the loading sky (public/loading-sky.js)", () => {
     expect(at).toBeLessThan(html.indexOf("</head>"));
   });
 
-  it.each([
-    "src/android/interaction/index.html",
-    "src/android/sleepWindDown/index.html",
-  ])("runs below the wrapper whose sky it sets in %s", (page) => {
-    const html = source(page);
+  it("runs below the wrapper whose sky it sets in the Android pause", () => {
+    const html = source("src/android/interaction/index.html");
     const at = html.indexOf('<script src="/loading-sky.js"></script>');
     expect(at).toBeGreaterThan(html.indexOf('<div id="minded-6622">'));
     expect(at).toBeLessThan(html.indexOf('type="module"'));

@@ -1,45 +1,50 @@
 package com.minded.minded.sleepwinddown
 
+import com.minded.minded.data.defaultSyncData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.util.Calendar
 
+/** The same nights as sleepWindDown.util.test.ts: both sides must agree. */
 class SleepWindDownWindowTest {
-    private val now = 1_800_000_000_000L
-    private val tonight = "2027-01-15"
-
-    @Test
-    fun `a lapsed snooze no longer stands - it must not end every Little Sun at once`() {
-        assertNull(SleepWindDownWindow.activeSnoozeEndMs(tonight, "", now - 60_000, now))
-    }
-
-    @Test
-    fun `a snooze left over from an earlier night is ignored`() {
-        val weeksAgo = now - 21L * 24 * 3600 * 1000
-        assertNull(SleepWindDownWindow.activeSnoozeEndMs(tonight, "2026-12-01", weeksAgo, now))
-    }
-
-    @Test
-    fun `a snooze still running inside the bedtime window stands`() {
-        assertEquals(
-            now + 60_000,
-            SleepWindDownWindow.activeSnoozeEndMs(tonight, "", now + 60_000, now),
+    private fun cfg(start: String, end: String, enabled: Boolean = true) = defaultSyncData.cfg.copy(
+        sleepWindDown = mapOf(
+            "enabled" to enabled,
+            "days" to (0..6).associate { it.toString() to mapOf("start" to start, "end" to end) },
         )
+    )
+
+    private fun at(day: Int, hour: Int, minute: Int = 0): Long =
+        Calendar.getInstance().apply {
+            clear()
+            set(2024, Calendar.JANUARY, day, hour, minute)
+        }.timeInMillis
+
+    private val nightly = cfg("22:00", "07:00")
+
+    @Test
+    fun `an evening after bedtime is tonight`() {
+        assertEquals("2024-01-15", SleepWindDownWindow.resolveNightId(nightly, at(15, 23)))
+        assertEquals("2024-01-15", SleepWindDownWindow.resolveNightId(nightly, at(15, 22)))
     }
 
     @Test
-    fun `no snooze outside the bedtime window or once tonight is dismissed`() {
-        assertNull(SleepWindDownWindow.activeSnoozeEndMs(null, "", now + 60_000, now))
-        assertNull(SleepWindDownWindow.activeSnoozeEndMs(tonight, tonight, now + 60_000, now))
+    fun `the small hours still belong to the evening before`() {
+        assertEquals("2024-01-15", SleepWindDownWindow.resolveNightId(nightly, at(16, 0, 5)))
     }
 
     @Test
-    fun `an unset snooze is none`() {
-        assertNull(SleepWindDownWindow.activeSnoozeEndMs(tonight, "", 0L, now))
+    fun `daytime and wake time are no night`() {
+        assertNull(SleepWindDownWindow.resolveNightId(nightly, at(15, 12)))
+        assertNull(SleepWindDownWindow.resolveNightId(nightly, at(16, 7)))
     }
 
     @Test
-    fun `a snooze ending exactly now no longer stands`() {
-        assertNull(SleepWindDownWindow.activeSnoozeEndMs(tonight, "", now, now))
+    fun `off, missing or malformed is no night`() {
+        assertNull(SleepWindDownWindow.resolveNightId(cfg("22:00", "07:00", enabled = false), at(15, 23)))
+        assertNull(SleepWindDownWindow.resolveNightId(defaultSyncData.cfg.copy(sleepWindDown = null), at(15, 23)))
+        assertNull(SleepWindDownWindow.resolveNightId(cfg("25:00", "07:00"), at(15, 23)))
+        assertNull(SleepWindDownWindow.resolveNightId(cfg("22:00", "22:00"), at(15, 23)))
     }
 }

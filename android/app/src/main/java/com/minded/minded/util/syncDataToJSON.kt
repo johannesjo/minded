@@ -174,12 +174,6 @@ fun syncDataToJson(syncData: SyncData): String {
     jsonObject.put("dailyUsage", dailyUsageObj)
 
     jsonObject.put("sleepWindDownDismissedNightId", syncData.sleepWindDownDismissedNightId)
-    jsonObject.put("sleepWindDownSnoozeUntilTS", syncData.sleepWindDownSnoozeUntilTS)
-    jsonObject.put("sleepWindDownProgressNightId", syncData.sleepWindDownProgressNightId)
-    jsonObject.put("sleepWindDownCompleted", JSONArray(syncData.sleepWindDownCompleted))
-    jsonObject.put("sleepWindDownBrainDumpDraft", syncData.sleepWindDownBrainDumpDraft)
-    jsonObject.put("sleepWindDownGratitudeDraft", syncData.sleepWindDownGratitudeDraft)
-    jsonObject.put("sleepWindDownTomorrowDraft", syncData.sleepWindDownTomorrowDraft)
 
     jsonObject.put("skipStreak", syncData.skipStreak)
     jsonObject.put("lastSkipTS", syncData.lastSkipTS)

@@ -4,7 +4,6 @@ import {
   createSignal,
   onCleanup,
   onMount,
-  Show,
 } from "solid-js";
 import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import { setLivingSkyLean } from "@src/shared/sky/livingSky/livingSkyEngine";
@@ -26,11 +25,6 @@ interface BackgroundTransitionProps {
   dragThreshold?: number; // Percentage (0-1) of drag needed to trigger completion
   shadowRoot?: ShadowRoot;
   isSunGradientAttached?: boolean;
-  // Pin the stars' variant instead of deriving it from the theme. The sleep
-  // wind-down's goodnight gesture passes "night": its sky is always the deep
-  // night wash (route-local var overrides), even when the app is still in the
-  // light theme (wind-down can start before the sky turns to night).
-  starsVariant?: "night" | "day";
 }
 
 export const BackgroundTransition: Component<BackgroundTransitionProps> = (
@@ -49,13 +43,10 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
   };
 
   // By day the lit sky leans toward the drag itself (livingSkyEngine.ts), and the flat
-  // washes below only stand in where it can't be drawn. A pinned night sky has
-  // no day to light.
+  // washes below only stand in where it can't be drawn.
   const getUpward = () => Math.max(0, -getProgress()) * UP_SHARE;
-  const hasLivingSky = () => props.starsVariant !== "night";
   createEffect(() => {
-    if (hasLivingSky())
-      setLivingSkyLean(getProgress() > 0 ? getProgress() : -getUpward());
+    setLivingSkyLean(getProgress() > 0 ? getProgress() : -getUpward());
   });
   onCleanup(() => setLivingSkyLean(0));
 
@@ -235,13 +226,10 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
           "sun-gradient-attached": getIsSunGradientAttached(),
         }}
       >
-        <Show when={hasLivingSky()}>
-          <LivingSky />
-        </Show>
+        <LivingSky />
       </div>
       <div
         class="background-transition background-overlay background-blue"
-        classList={{ "has-living-sky": hasLivingSky() }}
         style={{
           opacity: getUpward(),
         }}
@@ -250,7 +238,6 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
         class="background-transition background-overlay background-sunset"
         classList={{
           "sun-gradient-attached": getIsSunGradientAttached(),
-          "has-living-sky": hasLivingSky(),
         }}
         style={{
           opacity: Math.max(0, getProgress() * 0.8),
@@ -260,7 +247,7 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     </>,
     <Stars
       intensity={getStarsIntensity()}
-      variant={props.starsVariant ?? (getIsDarkMode() ? "night" : "day")}
+      variant={getIsDarkMode() ? "night" : "day"}
     />,
   ];
 };

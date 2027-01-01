@@ -100,7 +100,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
     private lateinit var littleSunOverlayWindow: LittleSunWindow
     private lateinit var smallMsgOverlayWindow: SmallMsgWindow
     private lateinit var successSunOverlayWindow: SuccessSunWindow
-    private lateinit var sleepWindDownOverlayWindow: SleepWindDownOverlayWindow
     private lateinit var bellSunOverlayWindow: BellSunWindow
     private lateinit var sharedPreferenceService: SharedPreferenceService
     private lateinit var mindfulnessBell: MindfulnessBell
@@ -119,7 +118,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
                     Log.d(logTag, "Screen turned OFF - saving overlay state")
                     // Save which overlay was showing
                     overlayStateBeforeScreenOff = when {
-                        sleepWindDownOverlayWindow.isWindowShown() -> OverlayName.SLEEP_WIND_DOWN_OVERLAY
                         littleSunOverlayWindow.isWindowShown() -> OverlayName.LITTLE_SUN_OVERLAY
                         interactionOverlayWindow.isWindowShown() -> OverlayName.INTERACTION_OVERLAY
                         else -> null
@@ -189,7 +187,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
                     interactionOverlayWindow.isWindowShown() ||
                         smallMsgOverlayWindow.isWindowShown() ||
                         successSunOverlayWindow.isWindowShown() ||
-                        sleepWindDownOverlayWindow.isWindowShown() ||
                         bellSunOverlayWindow.isWindowShown()
                 },
                 littleSun = { littleSunOverlayWindow.bellHost() },
@@ -276,9 +273,9 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
             interactionOverlayWindow.hideWindow()
             goToHomeScreen()
         } else if (isOnBlockedApp) {
-            // For Little Sun (active timer) or wind-down, the user explicitly
-            // opted into that state - keep restoring it via the normal flow,
-            // which also handles timer expiry while screen was off.
+            // For Little Sun (active timer) the user explicitly opted into that
+            // state - keep restoring it via the normal flow, which also handles
+            // timer expiry while screen was off.
             val appToRestore = freshForegroundApp ?: savedApp
             Log.d(logTag, "Restoring overlay after unlock: savedOverlay=$savedOverlay app=$appToRestore")
             checkToShowOverlay(appToRestore)
@@ -311,8 +308,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
         littleSunOverlayWindow = LittleSunWindow(this, sharedOverlayViewModel, windowManager)
         smallMsgOverlayWindow = SmallMsgWindow(this, sharedOverlayViewModel, windowManager)
         successSunOverlayWindow = SuccessSunWindow(this, sharedOverlayViewModel, windowManager)
-        sleepWindDownOverlayWindow =
-            SleepWindDownOverlayWindow(this, sharedOverlayViewModel, windowManager)
         bellSunOverlayWindow = BellSunWindow(this, sharedOverlayViewModel, windowManager)
         mindfulnessBell = MindfulnessBell(this, sharedPreferenceService)
 
@@ -476,11 +471,11 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
 
 
     private fun isAnyWindowShown(): Boolean {
-        return interactionOverlayWindow.isWindowShown() || littleSunOverlayWindow.isWindowShown() || smallMsgOverlayWindow.isWindowShown() || successSunOverlayWindow.isWindowShown() || sleepWindDownOverlayWindow.isWindowShown() || bellSunOverlayWindow.isWindowShown()
+        return interactionOverlayWindow.isWindowShown() || littleSunOverlayWindow.isWindowShown() || smallMsgOverlayWindow.isWindowShown() || successSunOverlayWindow.isWindowShown() || bellSunOverlayWindow.isWindowShown()
     }
 
     private fun isNoWindowShown(): Boolean {
-        return !interactionOverlayWindow.isWindowShown() && !littleSunOverlayWindow.isWindowShown() && !smallMsgOverlayWindow.isWindowShown() && !successSunOverlayWindow.isWindowShown() && !sleepWindDownOverlayWindow.isWindowShown() && !bellSunOverlayWindow.isWindowShown()
+        return !interactionOverlayWindow.isWindowShown() && !littleSunOverlayWindow.isWindowShown() && !smallMsgOverlayWindow.isWindowShown() && !successSunOverlayWindow.isWindowShown() && !bellSunOverlayWindow.isWindowShown()
     }
 
     private fun showOverlay(
@@ -581,15 +576,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
                 OverlayName.SMALL_MSG_OVERLAY -> {
                     smallMsgOverlayWindow.showWindow()
                 }
-
-                OverlayName.SLEEP_WIND_DOWN_OVERLAY -> {
-                    if (appName != null) {
-                        sharedOverlayViewModel.resetAll(appName)
-                    }
-                    sharedOverlayViewModel.updateLastAppUsage()
-                    sleepWindDownOverlayWindow.showWindow()
-                    hideAllBut(OverlayName.SLEEP_WIND_DOWN_OVERLAY)
-                }
             }
             
             // Clear retry count on successful show
@@ -664,8 +650,7 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
         // Guard lateinit: instance is published before windows exist only if
         // onCreate ordering changes; be defensive
         if (!::interactionOverlayWindow.isInitialized) return false
-        return interactionOverlayWindow.isWindowShown() ||
-            sleepWindDownOverlayWindow.isWindowShown()
+        return interactionOverlayWindow.isWindowShown()
     }
     
     private fun scheduleOverlayRetry(
@@ -707,7 +692,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
             OverlayName.SUCCESS_SUN_OVERLAY -> successSunOverlayWindow.hideWindow()
             OverlayName.LITTLE_SUN_OVERLAY -> littleSunOverlayWindow.hideWindow()
             OverlayName.SMALL_MSG_OVERLAY -> smallMsgOverlayWindow.hideWindow()
-            OverlayName.SLEEP_WIND_DOWN_OVERLAY -> sleepWindDownOverlayWindow.hideWindow()
             OverlayName.MINDFULNESS_BELL_OVERLAY -> bellSunOverlayWindow.hideWindow()
         }
         if (isNoWindowShown() && !wasNoOverlaysBefore) {
@@ -723,101 +707,21 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
 
     internal fun getSharedPreferenceService(): SharedPreferenceService = sharedPreferenceService
 
-    /**
-     * True when the user is inside their configured bedtime window AND the
-     * snooze deadline is still in the future. Distinct from [isWindDownActive],
-     * which excludes the snooze period - during snooze we show the regular
-     * little-sun countdown instead of the full wind-down overlay.
-     */
-    private fun isWindDownSnoozed(syncData: SyncData): Boolean =
-        activeWindDownSnoozeEndMs(syncData) != null
-
-    private fun activeWindDownSnoozeEndMs(syncData: SyncData): Long? {
-        val now = System.currentTimeMillis()
-        return SleepWindDownWindow.activeSnoozeEndMs(
-            nightId = SleepWindDownWindow.resolveNightId(syncData.cfg, now),
-            dismissedNightId = syncData.sleepWindDownDismissedNightId,
-            snoozeUntilTS = syncData.sleepWindDownSnoozeUntilTS,
-            nowMs = now,
-        )
-    }
-
-    private fun isWindDownActive(syncData: SyncData): Boolean {
-        val nightId = SleepWindDownWindow.resolveNightId(syncData.cfg) ?: return false
-        if (syncData.sleepWindDownDismissedNightId == nightId) return false
-        if (syncData.sleepWindDownSnoozeUntilTS > System.currentTimeMillis()) return false
-        return true
-    }
-
-    internal fun getWindDownSnoozeTimerEndTime(): Instant? =
-        activeWindDownSnoozeEndMs(sharedPreferenceService.getSyncData())
-            ?.let { Instant.ofEpochMilli(it) }
-
-    private fun showWindDownSnoozeTimer(currentPackageName: String, syncData: SyncData) {
-        val snoozeEndTS = syncData.sleepWindDownSnoozeUntilTS
-        val snoozeEndTime = Instant.ofEpochMilli(snoozeEndTS)
-
-        sharedOverlayViewModel.updateSharedData(currentPackageName)
-        sharedOverlayViewModel.updateCurrentAppSessionEndTime(snoozeEndTime)
-
-        if (!littleSunOverlayWindow.isWindowShown()) {
-            showOverlay(OverlayName.LITTLE_SUN_OVERLAY, null, currentPackageName)
-        }
-        hideAllBut(OverlayName.LITTLE_SUN_OVERLAY)
-    }
-
-    fun snoozeWindDown(seconds: Int) {
-        if (Looper.myLooper() != Looper.getMainLooper()) {
-            Handler(Looper.getMainLooper()).post {
-                snoozeWindDown(seconds)
-            }
-            return
-        }
-
-        Log.d(logTag, "snoozeWindDown($seconds) called")
-        val currentApp = sharedOverlayViewModel.sharedData.value.currentApp
-        if (currentApp == null) {
-            Log.e(logTag, "snoozeWindDown - currentApp is null, cannot start snooze timer")
-            return
-        }
-
-        val now = System.currentTimeMillis()
-        var syncData = sharedPreferenceService.getSyncData()
-        val snoozeEndTS = if (syncData.sleepWindDownSnoozeUntilTS > now) {
-            syncData.sleepWindDownSnoozeUntilTS
-        } else {
-            now + seconds * 1000L
-        }
-
-        if (syncData.sleepWindDownSnoozeUntilTS != snoozeEndTS) {
-            sharedPreferenceService.updateSyncData {
-                copy(sleepWindDownSnoozeUntilTS = snoozeEndTS)
-            }
-            syncData = syncData.copy(sleepWindDownSnoozeUntilTS = snoozeEndTS)
-        }
-
-        showWindDownSnoozeTimer(currentApp, syncData)
-    }
-
     /** The Little Sun saw a blocked app other than its own in front: decide it. */
     internal fun recheckForegroundApp(packageName: String) {
         checkToShowOverlay(packageName)
     }
 
-    fun onLittleSunTimerExpired(currentApp: String, wasWindDownSnooze: Boolean) {
+    fun onLittleSunTimerExpired(currentApp: String) {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             Handler(Looper.getMainLooper()).post {
-                onLittleSunTimerExpired(currentApp, wasWindDownSnooze)
+                onLittleSunTimerExpired(currentApp)
             }
             return
         }
 
-        Log.d(logTag, "onLittleSunTimerExpired($currentApp, wasWindDownSnooze=$wasWindDownSnooze)")
-        if (!wasWindDownSnooze) {
-            clearSession()
-        } else {
-            sharedOverlayViewModel.updateCurrentAppSessionEndTime(null)
-        }
+        Log.d(logTag, "onLittleSunTimerExpired($currentApp)")
+        clearSession()
         // The Little Sun bubble just timed out and faded from its corner; if this
         // leads to a fresh intervention, let its sun glide back out of that same
         // corner - the reverse of the depart hand-off - instead of popping in.
@@ -911,7 +815,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
                         smallMsgOverlayWindow.isWindowShown() ||
                         successSunOverlayWindow.isWindowShown()
                     ),
-                isSleepWindDownOverlayShowing = sleepWindDownOverlayWindow.isWindowShown(),
                 appSessionEndTime = entryForCurrentApp?.sessionEndTime?.toEpochMilli(),
                 activeTimerEndTime = activeTimer?.endTS,
                 activeTimerDurationS = activeTimer?.durationS,
@@ -923,8 +826,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
                     syncData.interventionPause,
                     currentTimeMs,
                 ),
-                isWindDownActive = isWindDownActive(syncData),
-                isWindDownSnoozed = isWindDownSnoozed(syncData),
                 detectionTimestamp = detectionTimestampMs,
                 freshestForegroundPackage = freshestForeground?.packageName,
                 freshestForegroundTimestamp = freshestForeground?.timestampMs ?: 0L,
@@ -951,16 +852,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
 
         when (decision) {
             OverlayDecision.HideAll -> hideAllBut()
-
-            OverlayDecision.ShowSleepWindDown -> {
-                Log.v(logTag, "Wind-down active for blocked app, showing wind-down overlay: $currentPackageName")
-                showOverlay(OverlayName.SLEEP_WIND_DOWN_OVERLAY, null, currentPackageName)
-            }
-
-            OverlayDecision.ShowWindDownSnoozeTimer -> {
-                Log.v(logTag, "Wind-down snoozed, showing little sun timer for: $currentPackageName")
-                showWindDownSnoozeTimer(currentPackageName, syncData)
-            }
 
             OverlayDecision.ShowLittleSun -> {
                 resetStaleSessionDurationIfNeeded()
@@ -1013,7 +904,6 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
         if (exclude != OverlayName.SUCCESS_SUN_OVERLAY) hideOverlay(OverlayName.SUCCESS_SUN_OVERLAY);
         if (exclude != OverlayName.SMALL_MSG_OVERLAY) hideOverlay(OverlayName.SMALL_MSG_OVERLAY);
         if (exclude != OverlayName.LITTLE_SUN_OVERLAY) hideOverlay(OverlayName.LITTLE_SUN_OVERLAY);
-        if (exclude != OverlayName.SLEEP_WIND_DOWN_OVERLAY) hideOverlay(OverlayName.SLEEP_WIND_DOWN_OVERLAY);
         // A plain "hide everything" is about the app in front (it went to the
         // background, isn't guarded, the session ended) - and the bell belongs
         // to no app. It used to go too, which cut a fresh bell off within a
@@ -1358,7 +1248,7 @@ class OverlayControllerService : Service(), LifecycleOwner, SavedStateRegistryOw
         }
 
         public enum class OverlayName {
-            INTERACTION_OVERLAY, LITTLE_SUN_OVERLAY, SMALL_MSG_OVERLAY, SUCCESS_SUN_OVERLAY, SLEEP_WIND_DOWN_OVERLAY, MINDFULNESS_BELL_OVERLAY
+            INTERACTION_OVERLAY, LITTLE_SUN_OVERLAY, SMALL_MSG_OVERLAY, SUCCESS_SUN_OVERLAY, MINDFULNESS_BELL_OVERLAY
         }
 
         public enum class OverlayMode {

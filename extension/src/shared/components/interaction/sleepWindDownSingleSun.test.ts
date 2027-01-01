@@ -5,18 +5,13 @@ const readSource = (relativePath: string): string =>
   readFileSync(resolve(process.cwd(), relativePath), "utf8");
 
 describe("the live Android wind-down keeps one continuous sun", () => {
-  it("keeps the WebView entry on the standard interaction instead of the legacy mini-app", () => {
-    const routes = readSource("src/shared/RouteCmp.tsx");
+  it("keeps the WebView entry on the standard interaction", () => {
     const androidInteraction = readSource(
       "src/android/interaction/InteractionAndroid.tsx",
     );
 
-    expect(routes).not.toContain("SleepWindDownRoute");
-    expect(routes).not.toContain('path="/sleepWindDown"');
     expect(androidInteraction).toContain("<InteractionCommon");
-    expect(androidInteraction).not.toMatch(
-      /SleepWindDownView|BreathingExercise|BreathSun|<Sun/,
-    );
+    expect(androidInteraction).not.toMatch(/BreathingExercise|BreathSun|<Sun/);
   });
 
   it("keeps the same InteractionCommon sun mounted for the goodnight settle", () => {

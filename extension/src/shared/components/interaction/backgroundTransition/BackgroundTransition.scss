@@ -108,7 +108,7 @@
 // By day the lit sky (sky/livingSky) leans toward the drag itself: a flat wash
 // over it would only hide its clouds. The night keeps its own.
 .minded-living-sky:not(.minded-6622-dark)
-  .background-transition.has-living-sky {
+  .background-transition.background-overlay {
   visibility: hidden;
 }
 
@@ -165,9 +165,5 @@
 
 // The dark down-drag sunset now comes from --background-sunset-gradient (it
 // flips to the deep-night wash under .minded-6622-dark), shared with the
-// grounding stage, so no separate dark override is needed here. The deleted
-// override was gated on .sun-gradient-attached; the var is not, so the one
-// unattached caller (SleepWindDown's goodnight moon-down gesture) now gets the
-// same proper deep-night wash in dark mode instead of the old degenerate
-// fallback (dark colors at light-mode stops, no horizon glow). That's
-// intentional - it unifies every "drag down" reveal on the real night sky.
+// grounding stage, so no separate dark override is needed here: every "drag
+// down" reveals the real night sky.

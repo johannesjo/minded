@@ -163,9 +163,7 @@ for you. That is exactly why it fits the product's soft approach where the iOS
   `updatePeriodMillis=0` (the alarm drives refreshes, not the host poll).
 - **`MainActivity.kt`**: reads `EXTRA_LAUNCH_ROUTE` (allow-listed to the sun
   hash). Cold start loads the WebView at `…/index.html#/?sun=open`; warm start
-  (`singleTask` → `onNewIntent`) sets `window.location.hash`. The existing
-  resume → `maybeTriggerSleepWindDown` only redirects from root, so it won't
-  clobber the flag.
+  (`singleTask` → `onNewIntent`) sets `window.location.hash`.
 - **`AndroidManifest.xml`**: uncomment + wire the `MyAppWidgetReceiver`.
 
 ### iOS (implemented - `extension/ios/App/MindedWidget/`)

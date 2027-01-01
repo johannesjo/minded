@@ -137,12 +137,6 @@ export const createMockSyncData = (
     dailyUsage: {},
     budgetPromptDismissedTS: DEFAULT_TS_VAL,
     sleepWindDownDismissedNightId: "",
-    sleepWindDownSnoozeUntilTS: 0,
-    sleepWindDownProgressNightId: "",
-    sleepWindDownCompleted: [],
-    sleepWindDownBrainDumpDraft: "",
-    sleepWindDownGratitudeDraft: "",
-    sleepWindDownTomorrowDraft: "",
   };
 
   return {

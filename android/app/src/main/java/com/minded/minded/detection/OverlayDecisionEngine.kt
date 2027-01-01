@@ -117,9 +117,8 @@ class OverlayDecisionEngine {
             return OverlayDecision.Skip(SkipReason.STALE_FOREGROUND)
         }
 
-        // Sleep wind-down is no longer a separate overlay that pre-empts the
-        // intervention here. It is now a register of the normal intervention
-        // flow: inside the user's bedtime window a blocked-app open falls through
+        // Sleep wind-down is a register of the normal intervention flow, never
+        // an overlay of its own that pre-empts it here: inside the user's bedtime window a blocked-app open falls through
         // to ShowIntervention below, and the WebView's getInteractionMode serves
         // the wordless WIND_DOWN_SETTLE (see docs/sleep-wind-down-redesign.md).
         // Consequence: bedtime is downstream of the active-session/grace checks,
@@ -233,9 +232,6 @@ data class OverlayState(
     /** Whether any overlay is currently showing */
     val isAnyOverlayShowing: Boolean = false,
 
-    /** Legacy input retained for native cleanup; ignored by decision routing. */
-    val isSleepWindDownOverlayShowing: Boolean = false,
-
     /** Session end time for current app (if any) */
     val appSessionEndTime: Long? = null,
 
@@ -266,12 +262,6 @@ data class OverlayState(
      * stands ("later" / "off"), else null. See util/InterventionPause.kt.
      */
     val interventionPauseKind: String? = null,
-
-    /** Legacy input retained for native cleanup; ignored by decision routing. */
-    val isWindDownActive: Boolean = false,
-
-    /** Legacy input retained for native cleanup; ignored by decision routing. */
-    val isWindDownSnoozed: Boolean = false,
 
     /**
      * Emit timestamp of the detection that triggered this check (guard 2a).
@@ -307,12 +297,6 @@ sealed class OverlayDecision {
      * from the skip check-in).
      */
     data class ShowLittleSunUntilPause(val pauseAtSessionS: Int) : OverlayDecision()
-
-    /** Show the sleep wind-down overlay */
-    object ShowSleepWindDown : OverlayDecision()
-
-    /** Show the little sun overlay for a wind-down snooze */
-    object ShowWindDownSnoozeTimer : OverlayDecision()
 
     /** Hide all overlays */
     object HideAll : OverlayDecision()

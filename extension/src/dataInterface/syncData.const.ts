@@ -105,12 +105,6 @@ export const DEFAULT_SYNC_DATA: SyncData = {
   dailyUsage: {},
   budgetPromptDismissedTS: DEFAULT_TS_VAL,
   sleepWindDownDismissedNightId: "",
-  sleepWindDownSnoozeUntilTS: 0,
-  sleepWindDownProgressNightId: "",
-  sleepWindDownCompleted: [],
-  sleepWindDownBrainDumpDraft: "",
-  sleepWindDownGratitudeDraft: "",
-  sleepWindDownTomorrowDraft: "",
 };
 
 export const STATIC_CFG: StaticCfg = {

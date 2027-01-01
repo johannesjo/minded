@@ -60,10 +60,9 @@ class LittleSunWindow(
     private var windowShownAt = 0L
     private var lastRecheckMs = 0L
     private var pendingExpiredApp: String? = null
-    private var pendingExpiredWasWindDownSnooze = false
 
     // True while a due hand-back waits for the next natural break, with the
-    // app it waits in, when it began and whether it was a wind-down snooze.
+    // app it waits in and when it began.
     private var isAwaitingBreak = false
     private var awaitingApp: String? = null
     private var awaitingSinceMs = 0L
@@ -187,20 +186,18 @@ class LittleSunWindow(
             val currentApp = sharedOverlayViewModel.sharedData.value.currentApp
             val activeTimer = sharedOverlayViewModel.sharedData.value.activeTimer
             val appEntry = if (currentApp != null) sharedOverlayViewModel.sharedData.value.appMap[currentApp] else null
-            val windDownSnoozeEndTime = ctrlSvc.getWindDownSnoozeTimerEndTime()
 
             if (endWaitIfDue()) return
             
             // Per-app end time first, as OverlayDecisionEngine reads it, so the
             // bubble never counts down a different timer than the one that
             // decided to show it.
-            val endTime = windDownSnoozeEndTime
-                ?: if (isGraceBubble) {
-                    null
-                } else {
-                    appEntry?.sessionEndTime
-                        ?: activeTimer?.let { Instant.ofEpochMilli(it.endTS) }
-                }
+            val endTime = if (isGraceBubble) {
+                null
+            } else {
+                appEntry?.sessionEndTime
+                    ?: activeTimer?.let { Instant.ofEpochMilli(it.endTS) }
+            }
             val now = Instant.now()
             val isUnlocked = powerManager.isInteractive &&
                 keyguardManager?.isKeyguardLocked != true
@@ -225,7 +222,7 @@ class LittleSunWindow(
                     // ticking below (re-validation still hides it if the user
                     // leaves).
                     elapsedSeconds = 0
-                    if (handBackAtNaturalBreak(currentApp, windDownSnoozeEndTime != null)) return
+                    if (handBackAtNaturalBreak(currentApp)) return
                 } else {
                     val remaining = java.time.Duration.between(now, endTime).seconds.toInt()
                     // If more than 12 hours (e.g. Rest of Day), show count-up timer
@@ -256,7 +253,7 @@ class LittleSunWindow(
                     // so the bubble hands back to the full pause exactly like a
                     // session timer running out - at the next natural break.
                     activePauseAtSessionS = null
-                    if (handBackAtNaturalBreak(currentApp, wasWindDownSnooze = false)) return
+                    if (handBackAtNaturalBreak(currentApp)) return
                 }
             }
 
@@ -349,8 +346,7 @@ class LittleSunWindow(
         isWindowShown() && !isFadingOut() &&
             boundApp != null && boundApp != app &&
             zoneView == null && !isLeaveCommitted &&
-            pendingExpiredApp == null &&
-            ctrlSvc.getWindDownSnoozeTimerEndTime() == null
+            pendingExpiredApp == null
 
     /**
      * The user went straight into another blocked app (already the view
@@ -695,17 +691,16 @@ class LittleSunWindow(
     /**
      * Hand back to the full pause - the sun glides back out of this corner -
      * once the user reaches a natural break (NaturalBreak.kt), never mid-message
-     * or mid-video. A wind-down snooze is bedtime's own timer and hands back at
-     * once, as before; so does everything when the accessibility service isn't
-     * running, since then no break could ever be seen.
+     * or mid-video. At once when the accessibility service isn't running, since
+     * then no break could ever be seen.
      *
      * Returns true when it handed back right away (the bubble is gone and its
      * timer stopped - the caller must not tick on).
      */
-    private fun handBackAtNaturalBreak(currentApp: String, wasWindDownSnooze: Boolean): Boolean {
+    private fun handBackAtNaturalBreak(currentApp: String): Boolean {
         if (isAwaitingBreak) return false
-        if (wasWindDownSnooze || !NaturalBreakGate.canWatch()) {
-            handBackNow(currentApp, wasWindDownSnooze)
+        if (!NaturalBreakGate.canWatch()) {
+            handBackNow(currentApp)
             return true
         }
         isAwaitingBreak = true
@@ -726,7 +721,7 @@ class LittleSunWindow(
                 ctrlSvc.recheckForegroundApp(appAtBreak)
             }
             // Not handed over (that decision was skipped): hand back as ever.
-            if (isAwaitingBreak && isWindowShown()) handBackNow(appAtBreak, false)
+            if (isAwaitingBreak && isWindowShown()) handBackNow(appAtBreak)
         }
         return false
     }
@@ -752,15 +747,14 @@ class LittleSunWindow(
             return false
         }
         cancelAwaitingBreak()
-        handBackNow(waitingFor, wasWindDownSnooze = false)
+        handBackNow(waitingFor)
         return true
     }
 
-    private fun handBackNow(app: String, wasWindDownSnooze: Boolean) {
+    private fun handBackNow(app: String) {
         isAwaitingBreak = false
         awaitingApp = null
         pendingExpiredApp = app
-        pendingExpiredWasWindDownSnooze = wasWindDownSnooze
         // Resting bubble → intervention hand-off: drop the bubble instantly
         // (no 300ms fade) so the intervention's shield covers the corner
         // ~300ms sooner, with no page-flash before the sun re-blooms there
@@ -798,12 +792,10 @@ class LittleSunWindow(
 
     override fun onWindowRemoved() {
         val expiredApp = pendingExpiredApp ?: return
-        val wasWindDownSnooze = pendingExpiredWasWindDownSnooze
         pendingExpiredApp = null
-        pendingExpiredWasWindDownSnooze = false
 
         Handler(Looper.getMainLooper()).post {
-            ctrlSvc.onLittleSunTimerExpired(expiredApp, wasWindDownSnooze)
+            ctrlSvc.onLittleSunTimerExpired(expiredApp)
         }
     }
 

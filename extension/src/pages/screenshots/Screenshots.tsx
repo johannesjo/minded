@@ -165,12 +165,6 @@ const createScreenshotSyncData = (target: ScreenshotTarget): SyncData => {
     dailyUsage: {},
     budgetPromptDismissedTS: 99,
     sleepWindDownDismissedNightId: "",
-    sleepWindDownSnoozeUntilTS: 0,
-    sleepWindDownProgressNightId: "",
-    sleepWindDownCompleted: [],
-    sleepWindDownBrainDumpDraft: "",
-    sleepWindDownGratitudeDraft: "",
-    sleepWindDownTomorrowDraft: "",
     answers: isEmptyDashboard
       ? []
       : [
