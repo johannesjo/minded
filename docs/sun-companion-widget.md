@@ -66,6 +66,16 @@ Android rasterises it over the moon vector at the size it's shown
 (`WidgetMoonBitmap`; at full moon the plain vector stays); iOS overlays it in
 `CompanionSun`. The glyph faces (Lock Screen, tinted) stay a plain hollow disc.
 
+### The night card has the app's stars
+
+Behind the moon stand the stars, and among them the constellation of the season
+(`sky/constellations.ts`): Orion over the home screen on the nights it is over the
+pause. `WidgetStars` (Kotlin and Swift) scatters them by the app's laws at the
+card's own size and sets the figure in an upper corner, as large as the moon
+leaves room for - so they are drawn over the baked sky, not in it, and a card of
+any shape stretches none of them. At nightfall only the first ones are out. The
+bare moon on the wallpaper has none: that sky isn't ours.
+
 ### The tap is the sun's morph, not a cut
 
 The widget's sun and the app's sun are the same sun, so a tap hands one to the

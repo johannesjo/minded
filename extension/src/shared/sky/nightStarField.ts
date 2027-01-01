@@ -134,6 +134,15 @@ const FIGURE_AT_WIDE = { x: 0.78, y: 0.24, scale: 1.35 };
 /** The height its scale is meant for. */
 const FIGURE_HEIGHT = 844;
 
+/** Its stars in degrees from its middle, lit by the field's own law. */
+export const figureStars = (constellation: Constellation) =>
+  starsOf(constellation).map(({ x, y, magnitude, bv }) => ({
+    x,
+    y,
+    brightness: brightnessOfMagnitude(magnitude - constellation.lift),
+    tint: TINT_UPTO.find(([upTo]) => bv <= upTo)![1],
+  }));
+
 export const placeFigure = (
   constellation: Constellation,
   { width, height }: Size,
@@ -143,16 +152,13 @@ export const placeFigure = (
   const scale =
     (constellation.scale * (isWide ? FIGURE_AT_WIDE.scale : 1) * height) /
     FIGURE_HEIGHT;
-  return starsOf(constellation).map(({ x, y, magnitude, bv }) => {
-    const brightness = brightnessOfMagnitude(magnitude - constellation.lift);
-    return {
-      x: Math.round(at.x * width + x * scale),
-      y: Math.round(at.y * height + y * scale),
-      brightness,
-      rank: rankOf(brightness),
-      tint: TINT_UPTO.find(([upTo]) => bv <= upTo)![1],
-    };
-  });
+  return figureStars(constellation).map(({ x, y, brightness, tint }) => ({
+    x: Math.round(at.x * width + x * scale),
+    y: Math.round(at.y * height + y * scale),
+    brightness,
+    rank: rankOf(brightness),
+    tint,
+  }));
 };
 
 const scatter = (

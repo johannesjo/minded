@@ -51,6 +51,8 @@ struct SunEntry: TimelineEntry {
     /// draws both faces so it can turn, and at dawn the leaving moon has to
     /// keep its phase all the way out instead of snapping full.
     let moon: WidgetMoon.Face?
+    /// The constellation of the season, among the stars of the night card.
+    let figure: WidgetStars.Figure
 }
 
 private func sunEntry(at date: Date) -> SunEntry {
@@ -65,6 +67,10 @@ private func sunEntry(at date: Date) -> SunEntry {
         prompt: WidgetPrompts.prompt(at: date),
         moon: WidgetMoon.face(
             WidgetMoon.phase(at: date),
+            isSouthernHemisphere: moment.isSouthernHemisphere
+        ),
+        figure: WidgetStars.figure(
+            at: date,
             isSouthernHemisphere: moment.isSouthernHemisphere
         )
     )
@@ -209,7 +215,7 @@ private struct PromptCard: View {
                     )
                 }
             }
-            .frame(width: 54, height: 54)
+            .frame(width: Self.sunSide, height: Self.sunSide)
         }
         // Matches Android's card padding (12dp); the system content margins are
         // disabled on the configuration so this is the whole inset.
@@ -218,7 +224,20 @@ private struct PromptCard: View {
         // Carry the exact line being shown so the tap lands on that same
         // interaction (nil at night → a plain sun-open).
         .widgetURL(openSunURL(line: entry.prompt))
-        .widgetSkyBackground(glyph ? nil : skyImageName(entry.sky))
+        .widgetSkyBackground(glyph ? nil : skyImageName(entry.sky), stars: stars)
+    }
+
+    private static let sunSide: CGFloat = 54
+
+    /// The night's stars, behind the moon in the card's middle.
+    private var stars: WidgetStarsView? {
+        guard entry.sky.isNight else { return nil }
+        return WidgetStarsView(
+            figure: entry.figure,
+            // The disc is two thirds of the moon's side; the rest is glow.
+            moonRadius: Double(Self.sunSide) / 3,
+            isNightfall: entry.sky == .nightfall
+        )
     }
 }
 
@@ -362,16 +381,25 @@ private extension View {
     /// The card's sky, edge to edge. The renders are vertical-only gradients, so
     /// stretching to the widget's aspect is the look (exactly how Android fills
     /// the card with FillBounds); the system's own shape mask rounds the corners
-    /// on both OS generations. Nil (a tinted / clear Home Screen) is no sky.
+    /// on both OS generations. Nil (a tinted / clear Home Screen) is no sky. The
+    /// stars lie over it at the card's own size, never stretched.
     @ViewBuilder
-    func widgetSkyBackground(_ imageName: String?) -> some View {
+    func widgetSkyBackground(_ imageName: String?, stars: WidgetStarsView?) -> some View {
         if let imageName = imageName {
             if #available(iOSApplicationExtension 17.0, *) {
                 self.containerBackground(for: .widget) {
-                    Image(imageName).resizable()
+                    ZStack {
+                        Image(imageName).resizable()
+                        stars
+                    }
                 }
             } else {
-                self.background { Image(imageName).resizable() }
+                self.background {
+                    ZStack {
+                        Image(imageName).resizable()
+                        stars
+                    }
+                }
             }
         } else {
             widgetTransparentContainerBackground()

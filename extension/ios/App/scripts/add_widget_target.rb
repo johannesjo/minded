@@ -33,6 +33,7 @@ SOURCE_FILES = %w[
   WidgetPrompts.swift
   WidgetSun.swift
   WidgetMoon.swift
+  WidgetStars.swift
   WidgetTimeZones.swift
 ].freeze
 # Bundled resources compiled into the .appex (asset catalogs go in the resources

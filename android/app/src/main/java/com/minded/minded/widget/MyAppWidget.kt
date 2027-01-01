@@ -97,7 +97,10 @@ class MyAppWidget : GlanceAppWidget() {
                 val prompt = WidgetPrompts.promptForMoment(
                     now.toLocalDate().toEpochDay(), now.hour, now.minute, moment.isNight,
                 )
-                PromptCard(context, phase, moon, WidgetSky.forMoment(moment), prompt, size)
+                val figure = WidgetStars.figureFor(now, moment.isSouthernHemisphere)
+                PromptCard(
+                    context, phase, moon, WidgetSky.forMoment(moment), figure, prompt, size,
+                )
             } else {
                 SunOnly(context, phase, moon, size)
             }
@@ -141,7 +144,8 @@ class MyAppWidget : GlanceAppWidget() {
      * follows the clock, not the system theme - and like the app's ambient
      * background it moves through the day's keyframes (WidgetSky, stepping
      * dawn → morning → midday → afternoon → dusk); at night the prompt is null
-     * and the moon carries the card alone (words at 2 a.m. read as a nudge).
+     * and the moon carries the card alone (words at 2 a.m. read as a nudge), in a
+     * sky with the stars of the season (WidgetStars).
      */
     @Composable
     private fun PromptCard(
@@ -149,6 +153,7 @@ class MyAppWidget : GlanceAppWidget() {
         phase: SunWidgetPhase,
         moon: WidgetMoon.Face?,
         sky: WidgetSky,
+        figure: WidgetStars.Figure,
         prompt: String?,
         size: DpSize,
     ) {
@@ -173,7 +178,7 @@ class MyAppWidget : GlanceAppWidget() {
                 // background(ImageProvider) stretches by default (FillBounds) -
                 // right for a vertical gradient: the full top-to-horizon sweep is
                 // the look, and distortion is invisible on a gradient.
-                .background(ImageProvider(skyFor(sky)))
+                .background(skyImage(context, sky, figure, size, sunSize))
                 // The launcher's own widget radius, so the card sits flush with
                 // every other widget on the screen and the launch transition
                 // (appWidgetBackground) expands from the same shape.
@@ -222,6 +227,29 @@ class MyAppWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.size(sunSize),
             )
         }
+    }
+
+    /** The card's sky: a baked face, and at night the stars over it. */
+    private fun skyImage(
+        context: Context,
+        sky: WidgetSky,
+        figure: WidgetStars.Figure,
+        size: DpSize,
+        moonSize: Dp,
+    ): ImageProvider {
+        if (sky.isNight) {
+            val stars = WidgetStars.starsFor(
+                width = size.width.value.toDouble(),
+                height = size.height.value.toDouble(),
+                // The moon's disc is two thirds of its image; the rest is glow.
+                moonRadius = moonSize.value / 3.0,
+                figure = figure,
+                isNightfall = sky == WidgetSky.NIGHTFALL,
+            )
+            WidgetCardSky.render(context, skyFor(sky), size, stars)
+                ?.let { return ImageProvider(it) }
+        }
+        return ImageProvider(skyFor(sky))
     }
 
     private fun skyFor(sky: WidgetSky): Int = when (sky) {

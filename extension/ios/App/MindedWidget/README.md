@@ -65,6 +65,10 @@ an unknown line falls through to the normal open.
   system colour scheme.
 - `WidgetSky.swift` - the card's time-of-day sky (the Swift twin of `WidgetSky.kt`),
   stepping through the app's ambient keyframes as the real sun moves.
+- `WidgetStars.swift` - the night card's stars, with the constellation of the season
+  among them (the Swift twin of `WidgetStars.kt`). Drawn at the card's own size over
+  the baked sky, so nothing is stretched; the figures come from the app's
+  `sky/constellations.ts` and `widgetSolarMirror.test.ts` pins them.
 - `WidgetSun.swift` - the true sky: the Swift port of the app's `solarSky.ts`, so the
   moon, the dark sky and the wordless card arrive at the real dusk, like the app.
   `WidgetTimeZones.swift` is its generated time zone → place table (regenerate with

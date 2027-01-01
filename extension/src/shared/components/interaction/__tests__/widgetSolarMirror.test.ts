@@ -1,3 +1,4 @@
+import { packWidgetConstellations } from "@src/shared/sky/widgetConstellations";
 import { existsSync, readdirSync, readFileSync } from "fs";
 import { resolve } from "path";
 import {
@@ -219,6 +220,55 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
       expect(phase.illumination).toBeCloseTo(Number(illumination), 5);
       expect(phase.isWaxing).toBe(isWaxing === "true");
     }
+  });
+
+  it("the night card's stars are the app's (nightStarField, constellations)", () => {
+    const kotlin = read(`${ANDROID_WIDGET}/WidgetStars.kt`);
+    const swift = read(`${IOS_WIDGET}/WidgetStars.swift`);
+    const app = read("src/shared/sky/nightStarField.ts");
+
+    // Every quoted string between the brackets, its broken lines joined up.
+    const figuresIn = (source: string, from: string, to: string): string[] => {
+      const list = source.slice(source.indexOf(from) + from.length);
+      return list
+        .slice(0, list.indexOf(to))
+        .replace(/"\s*\+\s*"/g, "")
+        .split("\n")
+        .flatMap((line) => line.match(/"([^"]+)"/)?.[1] ?? []);
+    };
+    const { figures, months } = packWidgetConstellations();
+    expect(figuresIn(kotlin, "FIGURES = listOf(", "\n    )")).toEqual(figures);
+    expect(figuresIn(swift, "figures: [String] = [", "\n    ]")).toEqual(
+      figures,
+    );
+    expect(kotlin).toContain(`MONTHS = "${months}"`);
+    expect(swift).toContain(`months = "${months}"`);
+
+    for (const [name, swiftName] of [
+      ["AREA_PER_STAR", "areaPerStar"],
+      ["HORIZON", "horizon"],
+      ["THINNING", "thinning"],
+      ["GLOW_FROM", "glowFrom"],
+      ["STAR_FADE_SPAN", "starFadeSpan"],
+      ["SCATTERED_FROM", "scatteredFrom"],
+      ["SCATTERED_SHARE", "scatteredShare"],
+      ["BESIDE_FIGURE", "besideFigure"],
+      ["FIGURE_BERTH", "figureBerth"],
+    ]) {
+      const value = nativeNumber(app, name);
+      expect(nativeNumber(kotlin, name)).toBe(value);
+      expect(nativeNumber(swift, swiftName)).toBe(value);
+    }
+    // … and what has no twin in the app is at least alike on both.
+    for (const [name, swiftName] of [
+      ["NIGHT_DEPTH", "nightDepth"],
+      ["NIGHTFALL_DEPTH", "nightfallDepth"],
+      ["MARGIN", "margin"],
+      ["MOON_BERTH_RADII", "moonBerthRadii"],
+      ["MOON_BERTH_MIN", "moonBerthMin"],
+      ["SEED", "seed: UInt32"],
+    ])
+      expect(nativeNumber(swift, swiftName)).toBe(nativeNumber(kotlin, name));
   });
 
   it("every widget Swift source and resource is wired into the iOS target", () => {
