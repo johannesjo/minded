@@ -40,7 +40,7 @@ type Size = { width: number; height: number };
 type FieldStar = {
   x: number;
   y: number;
-  /** 0.64 = the faintest star of a resting night; the brightest are 8 and up. */
+  /** 0.6 = the faintest star of a resting night; the brightest are 8 and up. */
   brightness: number;
   /** When it comes out: its place in the order, 1 = last of a resting night. */
   rank: number;
@@ -51,7 +51,7 @@ type FieldStar = {
  * One star of a resting night per this many px² of open sky, on a phone. A large
  * screen's pixels are coarser and lose the finest ones, so it gets by on fewer.
  */
-const AREA_PER_STAR = 320;
+const AREA_PER_STAR = 235;
 const PHONE_AREA = 300_000;
 /** Larger screens stretch the field instead of growing it without end. */
 const MAX_AREA = 1920 * 1080;
@@ -84,7 +84,7 @@ const createRandom = (seed: number) => () => {
 };
 
 /** The star counts' power law, read backwards: how bright the rank-th star is. */
-const brightnessOf = (rank: number): number => (3 * rank) ** -0.4;
+const brightnessOf = (rank: number): number => (3.6 * rank) ** -0.4;
 
 /** The Milky Way: it climbs from the horizon to the upper right. */
 const BAND_WIDTH = 0.16;
@@ -93,7 +93,7 @@ const bandX = (y: number): number => 0.86 - 0.5 * y;
 /** How likely a spot is to hold a faint star: most along a slanting band. */
 const bandAt = (x: number, y: number): number => {
   const across = (x - bandX(y)) / BAND_WIDTH;
-  return 0.24 + 0.76 * Math.exp(-across * across);
+  return 0.42 + 0.58 * Math.exp(-across * across);
 };
 
 /** 0 among the words → 1 clear of them. */
@@ -122,7 +122,7 @@ const scatter = ({ width, height }: Size): FieldStar[] => {
       const isGlowing = brightnessOf(rank) > GLOW_FROM;
       const spot = isGlowing
         ? clear * (y < 0.05 ? 0 : 1)
-        : bandAt(x, y) * (0.4 + 0.6 * clear);
+        : bandAt(x, y) * (0.65 + 0.35 * clear);
       isPlaced = random() < thin * spot;
     }
     const own = brightnessOf(rank);
@@ -194,8 +194,7 @@ export const nightStarsLayerAt = (
       bright += `<circle cx='${star.x}' cy='${star.y}' r='${r}' fill='url(%23g${TINTS.indexOf(star.tint)})' opacity='${round2(Math.min(1, 0.45 + 0.1 * b) * visible)}'/>`;
       continue;
     }
-    const opacity =
-      Math.round(Math.min(1, 0.34 * b ** 1.3) * visible * 50) / 50;
+    const opacity = Math.round(Math.min(1, 0.4 * b ** 1.3) * visible * 50) / 50;
     if (opacity <= 0) continue;
     const width = Math.round(Math.min(1.6, 0.7 + 0.35 * (b - 0.65)) * 10) / 10;
     const look = `stroke='${star.tint}' stroke-width='${width}' opacity='${opacity}'`;

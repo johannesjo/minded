@@ -116,7 +116,7 @@ describe("the stars", () => {
   });
 
   it("stay a few kilobytes of style", () => {
-    expect(nightStarsLayerAt(1, PHONE).length).toBeLessThan(18_000);
+    expect(nightStarsLayerAt(1, PHONE).length).toBeLessThan(20_000);
     expect(
       nightStarsLayerAt(DARKEST, { width: 1920, height: 1080 }).length,
     ).toBeLessThan(90_000);
