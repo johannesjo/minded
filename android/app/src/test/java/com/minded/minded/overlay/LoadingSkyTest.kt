@@ -82,6 +82,35 @@ class LoadingSkyTest {
     }
 
     @Test
+    fun `the blue hour is blended over the dark sky`() {
+        fun nightAt(atMs: Long, json: String = withTwilight) =
+            loadingSkyBlendFrom(json, atMs)
+        fun blue(progress: Float) =
+            LoadingSkyBlend(LoadingSkyFrame.DARK, LoadingSkyFrame.BLUE_HOUR, progress)
+        assertEquals(blue(0f), nightAt(from))
+        assertEquals(blue(0.5f), nightAt(from + 4 * hour))
+        assertEquals(blue(0.75f), nightAt(from + 4 * hour + hour / 2))
+        // Day comes an hour after the last answer: its light holds until then.
+        assertEquals(blue(1f), nightAt(from + 5 * hour + hour / 2))
+        assertEquals(loadingSkyBlendAt(7.0), nightAt(from + 7 * hour))
+        // An older version's answer has none of it.
+        assertEquals(blue(0f), nightAt(from + 4 * hour, cache))
+        assertNull(nightAt(from - 1))
+    }
+
+    // Light in the last two of the night's six hours.
+    private val withTwilight = cache.replace(
+        "\"hours\":",
+        "\"twilights\": [" + (0..48).joinToString(",") {
+            when (it % 24) {
+                4 -> "0.5"
+                5 -> "1.0"
+                else -> "0"
+            }
+        } + "], \"hours\":",
+    )
+
+    @Test
     fun `nothing to read leaves it to the clock`() {
         assertNull(paletteHourFrom(null, from))
         assertNull(paletteHourFrom("", from))

@@ -7,8 +7,8 @@ import type { LatLon } from "./timeZoneLocation";
  * The loading skies - public/loading-sky.js on every page of the app, and the
  * native one behind Android's WebViews (LoadingSky.kt) - stand on screen before
  * any bundle loads. They can't run the solar maths, so the live app leaves them
- * its answer for the next two days: the night windows, and the day sky's hour
- * on the palette's clock. The pages find it in localStorage under this key;
+ * its answer for the next two days: the night windows, the day sky's hour on the
+ * palette's clock, and how much of the blue hour is in the night's. The pages find it in localStorage under this key;
  * Android is handed a copy. Later than that they read it at the same time of
  * day, and with nothing to read they go by the fixed 19:00/06:00 clock - so the
  * loading sky and the app mounted over it agree, and the hand-off is not a pop
@@ -26,6 +26,8 @@ export type SkyNightCache = {
   nights: Array<[number, number]>;
   /** The palette hour every `hoursStepMs` from `from` (only read by day). */
   hours: number[];
+  /** What is left of the daylight at the same moments (only read by night). */
+  twilights: number[];
   hoursStepMs: number;
 };
 
@@ -42,7 +44,7 @@ export const buildSkyNightCache = (
     from: now.getTime(),
     to: now.getTime() + hours * 3_600_000,
     nights: nightWindowsFrom(now, location, hours),
-    hours: skyHoursFrom(now, location, hours),
+    ...skyHoursFrom(now, location, hours),
     hoursStepMs: SKY_HOURS_STEP_MS,
   };
 };

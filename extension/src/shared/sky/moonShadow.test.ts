@@ -79,6 +79,21 @@ describe("moonShadowLayerFor", () => {
   });
 });
 
+describe("the moon's night side", () => {
+  const fill = (layer: string) =>
+    layer
+      .match(/fill='rgb\((\d+),(\d+),(\d+)\)'/)!
+      .slice(1)
+      .map(Number);
+
+  it("is the night sky's blue, and lighter while the sky still is", () => {
+    const night = fill(moonShadowLayerFor(phase(0.3)));
+    const blueHour = fill(moonShadowLayerFor(phase(0.3), false, 1));
+    expect(night).toEqual([0x1b, 0x2e, 0x55]);
+    blueHour.forEach((v, i) => expect(v).toBeGreaterThan(night[i]));
+  });
+});
+
 describe("moonHaloLeanFor", () => {
   it("leans the glow to the lit side, and down toward the sun", () => {
     const waxing = moonHaloLeanFor(phase(0.25));

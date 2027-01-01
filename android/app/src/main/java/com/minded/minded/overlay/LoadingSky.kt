@@ -10,12 +10,17 @@ import androidx.compose.ui.res.painterResource
 import com.minded.minded.R
 import com.minded.minded.data.SharedPreferenceService
 import java.util.Calendar
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import org.json.JSONObject
 
 /** Pre-dithered native frames mirroring the WebView ambient-sky keyframes. */
 internal enum class LoadingSkyFrame {
     DARK,
+
+    /** The night sky while the twilight still lights it: blended over [DARK]. */
+    BLUE_HOUR,
     DAWN,
     MORNING,
     MIDDAY,
@@ -45,10 +50,21 @@ internal data class LoadingSkyBlend(
  * real sun by what the web app last left here, or to the clock before it has
  * ever run.
  */
-internal fun loadingSkyBlendNow(context: Context): LoadingSkyBlend = loadingSkyBlendAt(
-    paletteHourFrom(SharedPreferenceService(context).getSkyCache(), System.currentTimeMillis())
-        ?: currentLocalHour()
-)
+internal fun loadingSkyBlendNow(context: Context): LoadingSkyBlend = loadingSkyBlendFrom(
+    SharedPreferenceService(context).getSkyCache(),
+    System.currentTimeMillis(),
+) ?: loadingSkyBlendAt(currentLocalHour())
+
+/** The sky at [nowMs] by the web app's cache, or null without a usable one. */
+internal fun loadingSkyBlendFrom(cacheJson: String?, nowMs: Long): LoadingSkyBlend? {
+    val hour = paletteHourFrom(cacheJson, nowMs) ?: return null
+    if (hour != NIGHT_HOUR) return loadingSkyBlendAt(hour)
+    return LoadingSkyBlend(
+        from = LoadingSkyFrame.DARK,
+        to = LoadingSkyFrame.BLUE_HOUR,
+        progress = twilightFrom(cacheJson, nowMs),
+    )
+}
 
 /** How long the sun's hours stay good enough to read at the same time of day. */
 private const val SKY_CACHE_MAX_AGE_MS = 30L * 24 * 60 * 60 * 1000
@@ -83,6 +99,27 @@ internal fun paletteHourFrom(cacheJson: String?, nowMs: Long): Double? {
         // Cosmetic only: an unreadable answer is no answer.
         null
     }
+}
+
+/** How much of the blue hour is in the night sky at [nowMs]: 0 in deep night. */
+private fun twilightFrom(cacheJson: String?, nowMs: Long): Float = try {
+    val cache = JSONObject(cacheJson.orEmpty())
+    val from = cache.getLong("from")
+    val since = (nowMs - from) % (cache.getLong("to") - from)
+    val at = since.toDouble() / cache.getLong("hoursStepMs")
+    val twilights = cache.getJSONArray("twilights")
+    val before = twilights.getDouble(floor(at).toInt())
+    val after = twilights.getDouble(ceil(at).toInt())
+    // Across the turn itself there is only the night's side of it to go by.
+    val twilight = if (before > 0 && after > 0) {
+        before + (after - before) * (at - floor(at))
+    } else {
+        maxOf(before, after)
+    }
+    twilight.toFloat()
+} catch (e: Exception) {
+    // An older answer, from before the web app left this here.
+    0f
 }
 
 /**
@@ -139,6 +176,7 @@ private fun blend(
 
 internal fun LoadingSkyFrame.drawableResource(): Int = when (this) {
     LoadingSkyFrame.DARK -> R.drawable.loading_sky_dark
+    LoadingSkyFrame.BLUE_HOUR -> R.drawable.loading_sky_blue_hour
     LoadingSkyFrame.DAWN -> R.drawable.loading_sky_dawn
     LoadingSkyFrame.MORNING -> R.drawable.loading_sky_light
     LoadingSkyFrame.MIDDAY -> R.drawable.loading_sky_midday

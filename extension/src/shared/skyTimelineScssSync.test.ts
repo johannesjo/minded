@@ -140,13 +140,51 @@ describe("the night sky's warmth is a fading layer, not a fixed colour", () => {
     expect(firstVarValue(css, "--night-afterglow")).toBe("0");
   });
 
-  it("scales every warm layer of the dark sky by --night-afterglow", () => {
+  it("fades every layer over the dark sky with the twilight, the warm ones as its afterglow", () => {
     const gradient = darkVarValue(css, "--background-gradient");
-    const tinted = gradient.match(/rgba\(/g) ?? [];
-    const faded = gradient.match(/var\(--night-afterglow\)/g) ?? [];
+    const layers = [
+      ...gradient.matchAll(/rgba\((\d+), \d+, (\d+), ([^)]+\))\)/g),
+    ];
+    expect(layers).toHaveLength(gradient.match(/rgba\(/g)!.length);
+    const faded = layers.map(([, r, b, alpha]) => {
+      const isWarm = Number(r) > Number(b);
+      expect(alpha).toMatch(
+        isWarm
+          ? /^calc\([\d.]+ \* var\(--night-afterglow\)$/
+          : /^calc\([\d.]+ \* var\(--night-twilight\)$/,
+      );
+      return isWarm;
+    });
+    expect(new Set(faded).size).toBe(2);
+    expect(firstVarValue(css, "--night-twilight")).toBe("0");
+  });
 
-    expect(tinted.length).toBeGreaterThan(0);
-    expect(faded.length).toBe(tinted.length);
+  it("paints the same blue hour before the app has loaded", () => {
+    const blueHour = [
+      ...darkVarValue(css, "--background-gradient").matchAll(
+        /rgba\((\d+, \d+, \d+), calc\(([\d.]+) \* var\(--night-twilight\)\)\) (\d+)%/g,
+      ),
+    ].map(([, rgb, alpha, at]) => ({ rgb, alpha, at: Number(at) }));
+    expect(blueHour).toHaveLength(4);
+    const read = (path: string) =>
+      readFileSync(resolve(process.cwd(), path), "utf8");
+    for (const page of [
+      "src/pages/newtab/index.html",
+      "src/pages/options/index.html",
+      "src/android/main/index.html",
+      "src/ios/main/index.html",
+    ]) {
+      const html = read(page);
+      for (const { rgb, alpha, at } of blueHour)
+        expect(html).toContain(
+          `rgba(${rgb}, calc(${alpha} * var(--night-twilight, 0))) ${at}%`,
+        );
+    }
+    const generator = read("../android/tools/gen_loading_sky.py");
+    for (const { rgb, alpha, at } of blueHour)
+      expect(generator).toContain(
+        `(${(at / 100).toFixed(2)}, (${rgb}), ${alpha}),`,
+      );
   });
 
   it("keeps every stop of the base night gradient cool", () => {

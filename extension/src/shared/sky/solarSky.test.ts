@@ -168,6 +168,25 @@ describe("skyMomentAt - the afterglow", () => {
   });
 });
 
+describe("skyMomentAt - the blue hour", () => {
+  it("lights both ends of the night, and none of its middle", () => {
+    const [[start, end]] = nightWindowsFrom(
+      at("2026-12-21T12:00:00Z"),
+      BERLIN,
+      24,
+    );
+    const lightAt = (t: number) => skyMomentAt(new Date(t), BERLIN).twilight;
+    for (const edge of [start, end - MIN])
+      expect(lightAt(edge)).toBeGreaterThan(0.95);
+    for (const hourIn of [start + 60 * MIN, end - 60 * MIN]) {
+      expect(lightAt(hourIn)).toBeGreaterThan(0.05);
+      expect(lightAt(hourIn)).toBeLessThan(0.35);
+    }
+    expect(lightAt((start + end) / 2)).toBe(0);
+    expect(lightAt(start - MIN)).toBe(0);
+  });
+});
+
 describe("nightWindowsFrom", () => {
   it("finds each edge to the minute", () => {
     const [[start, end]] = nightWindowsFrom(

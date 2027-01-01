@@ -1,7 +1,7 @@
 // The loading sky: what stands on screen before the app's JS and CSS are in.
 //
 // A classic, render-blocking script, so the right sky is there on the very
-// first frame: dawn at dawn, night at night, and nothing left to jump when the
+// first frame: dawn at dawn, blue in the blue hour, night at night, and nothing left to jump when the
 // app mounts over it.
 //
 // - In the <head> (the app's own pages) it paints <html>.
@@ -49,6 +49,7 @@
   // The first launch: no sun to go by yet, just the clock.
   var hour = now.getHours() + now.getMinutes() / 60;
   var night = hour >= 19 || hour < 6;
+  var twilight = 0;
   try {
     var c = JSON.parse(localStorage.getItem("minded-sky-night") || "null");
     var since = c ? now.getTime() - c.from : -1;
@@ -59,7 +60,18 @@
       night = c.nights.some(function (n) {
         return c.from + since >= n[0] && c.from + since < n[1];
       });
-      hour = c.hours[Math.round(since / c.hoursStepMs)];
+      var at = since / c.hoursStepMs;
+      hour = c.hours[Math.round(at)];
+      if (night && c.twilights) {
+        // Read between two answers: the light goes quickly. Across the turn
+        // itself there is only the night's side of it to go by.
+        var before = c.twilights[Math.floor(at)];
+        var after = c.twilights[Math.ceil(at)];
+        twilight =
+          before && after
+            ? before + (after - before) * (at % 1)
+            : Math.max(before, after);
+      }
     }
   } catch (e) {
     /* no storage, or an older app's answer: what we have by now will do */
@@ -71,6 +83,7 @@
     (wrapper || root).classList.add(
       wrapper ? "minded-6622-dark" : "minded-loading-dark",
     );
+    (wrapper || root).style.setProperty("--night-twilight", twilight);
   } else {
     var i = 1;
     while (i < DAY.length - 1 && hour > DAY[i][0]) i++;

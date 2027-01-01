@@ -469,7 +469,11 @@ const SKY_VAR_NAMES = [
 // Night's live values, set in the dark branch and cleared in the light one -
 // the mirror image of SKY_VAR_NAMES. Each falls back to the stylesheet's
 // plain night when absent: no afterglow, no stars.
-const NIGHT_VAR_NAMES = ["--night-afterglow", "--night-stars"] as const;
+const NIGHT_VAR_NAMES = [
+  "--night-afterglow",
+  "--night-twilight",
+  "--night-stars",
+] as const;
 
 /** Set an inline var only when it changes - the star/moon layers are SVGs. */
 const setVar = (el: HTMLElement, name: string, value: string | null) => {
@@ -499,7 +503,11 @@ export const applySkyMoment = (
   setVar(
     el,
     "--moon-shadow",
-    moonShadowLayerFor(moment.moon, moment.isSouthernHemisphere),
+    moonShadowLayerFor(
+      moment.moon,
+      moment.isSouthernHemisphere,
+      moment.twilight,
+    ),
   );
   const halo = moonHaloLeanFor(moment.moon, moment.isSouthernHemisphere);
   setVar(el, "--moon-halo-x", `${halo.x}px`);
@@ -509,11 +517,11 @@ export const applySkyMoment = (
       el.style.removeProperty(name);
     }
     setLivingSkyDay(null);
-    setVar(
-      el,
-      "--night-afterglow",
-      String(Math.round(moment.afterglow * 1000) / 1000),
-    );
+    for (const [name, left] of [
+      ["--night-afterglow", moment.afterglow],
+      ["--night-twilight", moment.twilight],
+    ] as const)
+      setVar(el, name, String(Math.round(left * 1000) / 1000));
     setVar(el, "--night-stars", nightStarsLayerAt(moment.starDepth));
     return;
   }

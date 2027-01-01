@@ -366,8 +366,6 @@
     // addWrapperClasses.ts. A warm horizon reads as "the sun just went
     // down" - true at 19:30, a permanent brown smudge at 3am, which is why it
     // no longer lives in the base gradient's horizon stop.
-    // At --night-afterglow: 1 the pair reproduces the old warm horizon
-    // (bottom edge #49313b), just spread a little softer up the band.
     // The 0 fallback is load-bearing: the static skies that copy this gradient
     // with no JS behind it (the loading <style> blocks, the baked loading PNGs
     // and the widget's deep-night face) get the plain deep-night sky, the same
@@ -375,23 +373,37 @@
     // face, which bakes these two layers at a fixed afterglow
     // (gen_loading_sky.py NIGHTFALL_AFTERGLOW_LEVEL) - keep them in step.
     //
-    // Layer order (top → bottom): horizon glow, warm horizon band, stars,
-    // night gradient - so any low star sits under the warm layers rather than
-    // punching through them.
+    // THE BLUE HOUR lies under them: --night-twilight is the daylight the sky
+    // still holds just after nightfall and just before dawn, 1 → 0 within about
+    // the hour. Without it a glowing dusk turned straight into black. The
+    // loading skies do carry this one (loading-sky.js, LoadingSky.kt), or the app
+    // would mount over them with a flash of blue.
+    //
+    // Layer order (top → bottom): horizon glow, warm horizon band, stars, blue
+    // hour, night gradient - so any low star sits under the warm layers rather
+    // than punching through them.
     --night-afterglow: 0;
+    --night-twilight: 0;
     --background-gradient:
       radial-gradient(
         ellipse 116vmin 32vmin at 50% 112% var(--sky-interpolation,),
-        rgba(206, 124, 78, calc(0.24 * var(--night-afterglow))) 0%,
-        rgba(176, 112, 88, calc(0.1 * var(--night-afterglow))) 46%,
+        rgba(246, 156, 96, calc(0.24 * var(--night-afterglow))) 0%,
+        rgba(232, 142, 104, calc(0.12 * var(--night-afterglow))) 46%,
         transparent 78%
       ),
       linear-gradient(
         to bottom var(--sky-interpolation,),
-        transparent 72%,
-        rgba(190, 122, 88, calc(0.36 * var(--night-afterglow))) 100%
+        transparent 62%,
+        rgba(236, 116, 62, calc(0.46 * var(--night-afterglow))) 100%
       ),
       var(--night-stars),
+      linear-gradient(
+        to bottom var(--sky-interpolation,),
+        rgba(38, 66, 136, calc(0.72 * var(--night-twilight))) 0%,
+        rgba(64, 98, 170, calc(0.7 * var(--night-twilight))) 45%,
+        rgba(112, 134, 186, calc(0.66 * var(--night-twilight))) 78%,
+        rgba(116, 116, 154, calc(0.6 * var(--night-twilight))) 100%
+      ),
       linear-gradient(
         to bottom var(--sky-interpolation,),
         var(--c-gradient-1) 0%,

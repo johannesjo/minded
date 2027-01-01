@@ -161,6 +161,10 @@ describe("the loading sky (public/loading-sky.js)", () => {
         if (app === "night") {
           expect(root.classes).toEqual(["minded-loading-dark"]);
           expect(root.style.background).toBeUndefined();
+          const twilight = root.style["--night-twilight"] as number;
+          expect(
+            Math.abs(twilight - skyMomentAt(at, BERLIN).twilight),
+          ).toBeLessThanOrEqual(0.2);
         } else {
           expect(root.classes).toEqual([]);
           // Of 255, at the fastest minute of dusk - and it is eased over.

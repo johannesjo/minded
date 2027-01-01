@@ -144,15 +144,25 @@ DARK_STOPS = [
 # --background-gradient), each alpha scaled by --night-afterglow - verbatim, so
 # widgetSolarMirror.test.ts can pin them to the stylesheet. The horizon glow is
 # an `ellipse 116vmin 32vmin at 50% 112%` radial with these (rgb, alpha, stop)
-# stops, fading to transparent at 78%; the band runs from transparent at 72% of
+# stops, fading to transparent at 78%; the band runs from transparent at 62% of
 # the height to its colour at the bottom edge.
-AFTERGLOW_GLOW = [((206, 124, 78), 0.24, 0.00), ((176, 112, 88), 0.1, 0.46)]
+AFTERGLOW_GLOW = [((246, 156, 96), 0.24, 0.00), ((232, 142, 104), 0.12, 0.46)]
 AFTERGLOW_GLOW_END = 0.78
 AFTERGLOW_GLOW_RX_VMIN = 1.16
 AFTERGLOW_GLOW_RY_VMIN = 0.32
 AFTERGLOW_GLOW_CY = 1.12
-AFTERGLOW_BAND = ((190, 122, 88), 0.36)
-AFTERGLOW_BAND_START = 0.72
+AFTERGLOW_BAND = ((236, 116, 62), 0.46)
+AFTERGLOW_BAND_START = 0.62
+
+# The blue hour (_variables.scss, the same composite, scaled by --night-twilight):
+# the daylight still in the sky just after nightfall and just before dawn, as
+# (stop, rgb, alpha) over the night gradient.
+TWILIGHT = [
+    (0.00, (38, 66, 136), 0.72),
+    (0.45, (64, 98, 170), 0.7),
+    (0.78, (112, 134, 186), 0.66),
+    (1.00, (116, 116, 154), 0.6),
+]
 
 # The card's nightfall face: the night sky at this --night-afterglow. The card
 # shows it while the live afterglow is >= WidgetSky NIGHTFALL_MIN_AFTERGLOW
@@ -190,6 +200,18 @@ def over(dst, rgb, alpha):
     """Source-over a straight-alpha layer (alpha: (H, W) or broadcastable)."""
     a = np.clip(alpha, 0.0, 1.0)[..., None]
     return np.asarray(rgb, dtype=float) * a + dst * (1.0 - a)
+
+
+def twilight_layer(img, twilight):
+    """The blue hour over `img`, interpolated premultiplied like the browser."""
+    ys = np.linspace(0.0, 1.0, img.shape[0])
+    at = [p for p, _, _ in TWILIGHT]
+    alpha = np.interp(ys, at, [a for _, _, a in TWILIGHT])
+    premul = np.stack(
+        [np.interp(ys, at, [c[ch] * a for _, c, a in TWILIGHT]) for ch in range(3)],
+        axis=1,
+    )
+    return premul[:, None, :] * twilight + img * (1 - alpha * twilight)[:, None, None]
 
 
 def afterglow_layers(img, afterglow):
@@ -246,9 +268,13 @@ def afterglow_layers(img, afterglow):
     return rgb * a + img * (1 - a)
 
 
-def render(stops, width=WIDTH, height=HEIGHT, afterglow=0.0):
+def render(stops, width=WIDTH, height=HEIGHT, afterglow=0.0, twilight=None):
+    if twilight is None:
+        twilight = afterglow**2  # how the blue hour drains (sky/solarSky.ts)
     rows = gradient_columns(stops, height)  # (H, 3)
     img = np.repeat(rows[:, None, :], width, axis=1)  # (H, W, 3)
+    if twilight > 0:
+        img = twilight_layer(img, twilight)
     if afterglow > 0:
         img = afterglow_layers(img, afterglow)
     # Triangular PDF dither: sum of two uniforms => triangular on [-1, 1] LSB.
@@ -326,6 +352,9 @@ def main():
         (name, stops, WIDTH, HEIGHT) for name, stops in FULL_SCREEN_DAY_FACES
     ] + [(name, stops, CARD_WIDTH, CARD_HEIGHT) for name, stops, _ in CARD_FACES]
     afterglows = {name: afterglow for name, _, afterglow in CARD_FACES}
+    # The full blue hour, for the app to blend over the dark one (LoadingSky.kt).
+    path = os.path.join(OUT_DIR, "loading_sky_blue_hour.png")
+    write_png(path, render(DARK_STOPS, twilight=1.0))
     for name, stops, width, height in outputs:
         path = os.path.join(OUT_DIR, name + ".png")
         write_png(path, render(stops, width, height, afterglows.get(name, 0.0)))

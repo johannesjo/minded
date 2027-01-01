@@ -31,10 +31,11 @@ import type { LatLon } from "./timeZoneLocation";
  *   today's noon height: dawn and dusk at the night boundary, midday at solar
  *   noon, morning/afternoon in between. A low winter sun therefore spends
  *   longer in the warm keyframes - which is what a low winter sun looks like.
- * - The early-night afterglow and the stars both follow the twilight's depth,
- *   -4° → -18° (astronomical night): the afterglow drains as the stars come
- *   out, and the full field only shows in true night - which a Berlin
- *   midsummer never reaches.
+ * - The early-night afterglow, the blue hour and the stars all follow the
+ *   twilight's depth, -4° → -18° (astronomical night): the light drains as the
+ *   stars come out, and the full field only shows in true night - which a
+ *   Berlin midsummer never reaches. The morning runs it backwards, without the
+ *   warmth.
  *
  * Polar cases stay calm by construction: a sun that never sets below -4°
  * simply never makes night (the light sky crossfades from its dusk side to its
@@ -61,6 +62,8 @@ export type SkyMoment = {
   blend: { hour: number; weight: number } | null;
   /** The sunset's warmth left in the night sky, 1 → 0 (--night-afterglow). */
   afterglow: number;
+  /** The blue hour: daylight left in the night sky, 1 → 0 (--night-twilight). */
+  twilight: number;
   /** How far the stars have come out, 0 → 1 (nightStarField.ts). */
   starDepth: number;
   moon: MoonPhase;
@@ -135,6 +138,7 @@ export const clockSkyMoment = (hour: number, date: Date): SkyMoment => {
     hour,
     blend: null,
     afterglow: nightAfterglowAt(hour),
+    twilight: 0,
     starDepth: isNight ? 1 : 0,
     moon: moonPhaseAt(date),
     isSouthernHemisphere: false,
@@ -184,6 +188,7 @@ export const skyMomentAt = (date: Date, location: LatLon | null): SkyMoment => {
     hour,
     blend,
     afterglow: isNight ? (1 - starDepth) * eveningWeight(hourAngle) : 0,
+    twilight: isNight ? (1 - starDepth) ** 2 : 0,
     starDepth,
     moon: moonPhaseAt(date),
     isSouthernHemisphere: lat < 0,
@@ -196,23 +201,27 @@ export const SKY_HOURS_STEP_MS = 10 * 60_000;
 
 /**
  * The palette hour over the next `hours`, one every SKY_HOURS_STEP_MS, to a
- * tenth - what the loading pages colour a day sky by (see skyNightCache.ts).
+ * tenth, and the blue hour's light - what the loading pages colour a day sky and
+ * a night sky by (see skyNightCache.ts).
  */
 export const skyHoursFrom = (
   from: Date,
   location: LatLon,
   hours = 48,
-): number[] =>
-  Array.from(
+): { hours: number[]; twilights: number[] } => {
+  const moments = Array.from(
     { length: (hours * 3_600_000) / SKY_HOURS_STEP_MS + 1 },
-    (_, i) => {
-      const t = new Date(from.getTime() + i * SKY_HOURS_STEP_MS);
-      const { hour, blend } = skyMomentAt(t, location);
-      return (
-        Math.round((blend && blend.weight > 0.5 ? blend.hour : hour) * 10) / 10
-      );
-    },
+    (_, i) =>
+      skyMomentAt(new Date(from.getTime() + i * SKY_HOURS_STEP_MS), location),
   );
+  return {
+    hours: moments.map(
+      ({ hour, blend }) =>
+        Math.round((blend && blend.weight > 0.5 ? blend.hour : hour) * 10) / 10,
+    ),
+    twilights: moments.map(({ twilight }) => Math.round(twilight * 100) / 100),
+  };
+};
 
 /**
  * The night windows (start/end epoch ms) over the next `hours`, sampled every

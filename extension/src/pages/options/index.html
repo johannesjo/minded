@@ -54,14 +54,22 @@
         );
       }
       html.minded-loading-dark {
-        background: linear-gradient(
-          to bottom var(--sky-interpolation,),
-          #040917 0%,
-          #081128 30%,
-          #0f2145 64%,
-          #18315a 84%,
-          #2a4468 100%
-        );
+        background:
+          linear-gradient(
+            to bottom var(--sky-interpolation,),
+            rgba(38, 66, 136, calc(0.72 * var(--night-twilight, 0))) 0%,
+            rgba(64, 98, 170, calc(0.7 * var(--night-twilight, 0))) 45%,
+            rgba(112, 134, 186, calc(0.66 * var(--night-twilight, 0))) 78%,
+            rgba(116, 116, 154, calc(0.6 * var(--night-twilight, 0))) 100%
+          ),
+          linear-gradient(
+            to bottom var(--sky-interpolation,),
+            #040917 0%,
+            #081128 30%,
+            #0f2145 64%,
+            #18315a 84%,
+            #2a4468 100%
+          );
       }
     </style>
     <!--

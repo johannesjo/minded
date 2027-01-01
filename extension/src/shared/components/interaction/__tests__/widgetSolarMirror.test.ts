@@ -179,8 +179,8 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     const full = Number(tsConst("FULL_MOON_ILLUMINATION"));
     expect(nativeNumber(kotlin, "FULL_MOON_ILLUMINATION")).toBe(full);
     expect(nativeNumber(swift, "fullMoonIllumination")).toBe(full);
-    // The earthshine colour (#1b2e55, URL-escaped in the TS) and the blur σ.
-    expect(tsConst("EARTHSHINE_FILL")).toBe('"%231b2e55"');
+    // The earthshine colour (#1b2e55, a full night's) and the blur σ.
+    expect(tsConst("EARTHSHINE_RGB")).toBe("[0x1b, 0x2e, 0x55]");
     expect(kotlin).toContain("EARTHSHINE_RGB = 0x1B2E55");
     expect(swift).toContain("(r: 0x1B, g: 0x2E, b: 0x55)");
     expect(shadowTs).toContain("stdDeviation='5'");

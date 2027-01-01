@@ -266,7 +266,8 @@ Path aliases change based on build mode to load platform-specific code.
 - Nothing in its sky outshines the sun's face, and the words above the clouds
   stand in open air.
 - At night none of this runs: the night sky stays the plain deep blue with its
-  stars, almost black overhead and lighter toward the horizon. Settled - don't
+  stars, almost black overhead and lighter toward the horizon - and lit by a
+  blue hour where it meets the day (`--night-twilight`). Settled - don't
   bring clouds into it, or a painted Milky Way (it reads as a beam of light; the
   faint stars gathering along its band are enough).
 - The stars stand still, and there is one field of them

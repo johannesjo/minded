@@ -26,9 +26,11 @@ import type { MoonPhase } from "./lunarPhase";
 /**
  * The earthshine: the dark side's colour and how much of the face it veils.
  * Nearly the night sky's own blue - the sky lies in front of the moon too. A
- * grey dark side reads as a coin, one darker than the sky as a hole.
+ * grey dark side reads as a coin, one darker than the sky as a hole. So it is
+ * lighter in the blue hour, as the sky is.
  */
-const EARTHSHINE_FILL = "%231b2e55"; // #1b2e55, URL-escaped
+const EARTHSHINE_RGB = [0x1b, 0x2e, 0x55];
+const EARTHSHINE_TWILIGHT_RGB = [0x50, 0x60, 0x90];
 const EARTHSHINE_OPACITY = 0.89;
 /**
  * How far past the lit limb the light may reach before the blur, at most. The
@@ -72,6 +74,8 @@ export const moonHaloLeanFor = (
 export const moonShadowLayerFor = (
   phase: MoonPhase,
   isSouthernHemisphere = false,
+  /** SkyMoment.twilight: how light the sky around it still is. */
+  twilight = 0,
 ): string => {
   if (phase.illumination >= FULL_MOON_ILLUMINATION) return "none";
   // Drawn lit-on-the-right (waxing, as seen from the north), shadow on the
@@ -92,11 +96,14 @@ export const moonShadowLayerFor = (
   const path =
     `M-20,-20 H120 V120 H-20 Z ` +
     `M50,0 A${rLimb},50 0 0 1 50,100 A${rx},50 0 0 ${sweep} 50,0 Z`;
+  const fill = EARTHSHINE_RGB.map((night, i) =>
+    Math.round(night + (EARTHSHINE_TWILIGHT_RGB[i] - night) * twilight),
+  ).join(",");
   const svg =
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" +
     "<filter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'>" +
     "<feGaussianBlur stdDeviation='5'/></filter>" +
-    `<path d='${path}' fill-rule='evenodd' fill='${EARTHSHINE_FILL}' opacity='${EARTHSHINE_OPACITY}' filter='url(%23s)'` +
+    `<path d='${path}' fill-rule='evenodd' fill='rgb(${fill})' opacity='${EARTHSHINE_OPACITY}' filter='url(%23s)'` +
     ` transform='${mirror ? "matrix(-1 0 0 1 100 0) " : ""}rotate(${TILT_DEGREES} 50 50)'/></svg>`;
   return `url("data:image/svg+xml;utf8,${svg}")`;
 };
