@@ -109,17 +109,17 @@
     content: "";
     position: fixed;
     left: 50vw;
-    // Sit the glow's floor on the content bottom (above any safe-area nav inset),
-    // so its brightest band lands at the disc's base - the disc rests half a bar
-    // height above this floor.
-    bottom: var(--safe-area-inset-bottom);
+    // Brightest at the disc's base, half a bar below its centre, and on down to
+    // the screen's edge: ending it above the nav inset drew a seam there.
+    bottom: 0;
     transform: translateX(-50%);
     width: clamp(300px, 90vw, 560px);
-    height: clamp(120px, 20vh, 176px);
+    --glow-rise: clamp(120px, 20vh, 176px);
+    height: calc(var(--glow-rise) + var(--safe-area-inset-bottom));
     // A wide, bottom-weighted ellipse, soft by construction - a gradient needs no
     // blur filter, so it's cheap: rasterised once, no per-frame work.
     background: radial-gradient(
-      ellipse 55% 100% at 50% 100%,
+      ellipse 55% var(--glow-rise) at 50% var(--glow-rise),
       rgba(var(--horizon-reflection-rgb), var(--horizon-reflection-alpha)) 0%,
       transparent 70%
     );

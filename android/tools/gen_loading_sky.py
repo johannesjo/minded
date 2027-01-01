@@ -133,27 +133,26 @@ FULL_SCREEN_DAY_FACES = [
 # card is the exception - it steps through faces anyway, so it gets a second
 # night face with the afterglow baked in (NIGHTFALL below).
 DARK_STOPS = [
-    (0.00, "#02091f"),
-    (0.28, "#041238"),
-    (0.68, "#0a2860"),
-    (0.82, "#123262"),
-    (0.92, "#233053"),
-    (1.00, "#2b3a63"),
+    (0.00, "#040917"),
+    (0.30, "#081128"),
+    (0.64, "#0f2145"),
+    (0.84, "#18315a"),
+    (1.00, "#2a4468"),
 ]
 
 # The night composite's two warm layers (_variables.scss, the dark
 # --background-gradient), each alpha scaled by --night-afterglow - verbatim, so
 # widgetSolarMirror.test.ts can pin them to the stylesheet. The horizon glow is
 # an `ellipse 116vmin 32vmin at 50% 112%` radial with these (rgb, alpha, stop)
-# stops, fading to transparent at 78%; the band runs from transparent at 88% of
+# stops, fading to transparent at 78%; the band runs from transparent at 72% of
 # the height to its colour at the bottom edge.
-AFTERGLOW_GLOW = [((117, 54, 44), 0.34, 0.00), ((76, 43, 58), 0.2, 0.46)]
+AFTERGLOW_GLOW = [((206, 124, 78), 0.24, 0.00), ((176, 112, 88), 0.1, 0.46)]
 AFTERGLOW_GLOW_END = 0.78
 AFTERGLOW_GLOW_RX_VMIN = 1.16
 AFTERGLOW_GLOW_RY_VMIN = 0.32
 AFTERGLOW_GLOW_CY = 1.12
-AFTERGLOW_BAND = ((93, 43, 32), 0.6)
-AFTERGLOW_BAND_START = 0.88
+AFTERGLOW_BAND = ((190, 122, 88), 0.36)
+AFTERGLOW_BAND_START = 0.72
 
 # The card's nightfall face: the night sky at this --night-afterglow. The card
 # shows it while the live afterglow is >= WidgetSky NIGHTFALL_MIN_AFTERGLOW

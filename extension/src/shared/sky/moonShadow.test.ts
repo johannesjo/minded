@@ -1,5 +1,5 @@
 import { moonPhaseAt, type MoonPhase } from "./lunarPhase";
-import { moonShadowLayerFor } from "./moonShadow";
+import { moonHaloLeanFor, moonShadowLayerFor } from "./moonShadow";
 
 const phase = (cycle: number): MoonPhase => ({
   cycle,
@@ -23,7 +23,7 @@ describe("moonShadowLayerFor", () => {
 
   it("keeps the new moon a visible, earthshine-lit disc - never a hole", () => {
     const layer = moonShadowLayerFor(phase(0));
-    expect(layer).toContain("opacity='0.7'");
+    expect(layer).toContain("opacity='0.89'");
     // The terminator spans the whole disc: rx 50, bulging into the lit side.
     expect(terminator(layer)).toEqual([50, 0]);
   });
@@ -76,5 +76,24 @@ describe("moonShadowLayerFor", () => {
     expect(layer.startsWith('url("data:image/svg+xml;utf8,<svg')).toBe(true);
     expect(layer.endsWith('</svg>")')).toBe(true);
     expect(layer).not.toContain("#");
+  });
+});
+
+describe("moonHaloLeanFor", () => {
+  it("leans the glow to the lit side, and down toward the sun", () => {
+    const waxing = moonHaloLeanFor(phase(0.25));
+    const waning = moonHaloLeanFor(phase(0.75));
+    expect(waxing.x).toBeGreaterThan(4);
+    expect(waxing.y).toBeGreaterThan(0);
+    expect(waning).toEqual({ x: -waxing.x, y: waxing.y });
+    expect(moonHaloLeanFor(phase(0.25), true)).toEqual(waning);
+  });
+
+  it("rings the disc evenly when it is all lit, or not lit at all", () => {
+    for (const cycle of [0, 0.5]) {
+      const { x, y } = moonHaloLeanFor(phase(cycle));
+      expect(Math.abs(x)).toBe(0);
+      expect(Math.abs(y)).toBe(0);
+    }
   });
 });

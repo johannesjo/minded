@@ -223,7 +223,7 @@ Path aliases change based on build mode to load platform-specific code.
   own. Build from `txtBig interaction-heading` (the prompt), `interaction-sub`
   (one quieter line beneath it) and `interaction-choices` (several answers).
 - What follows a pause (the time choice, `PostSunChoice`) keeps the same air, so
-  the sun just tapped stays put. The way back is always `<BackArrow>`, bottom left.
+  the sun just tapped stays put - and can still be dragged or flung to let go. The way back is always `<BackArrow>`, bottom left.
 
 **Typography - serif is the voice we speak in, sans is chrome:**
 - Two typefaces, one rule: **Inter (sans)** is the app's chrome - buttons,
@@ -266,7 +266,9 @@ Path aliases change based on build mode to load platform-specific code.
 - Nothing in its sky outshines the sun's face, and the words above the clouds
   stand in open air.
 - At night none of this runs: the night sky stays the plain deep blue with its
-  stars. Settled - don't bring clouds into it.
+  stars, almost black overhead and lighter toward the horizon. Settled - don't
+  bring clouds into it, or a painted Milky Way (it reads as a beam of light; the
+  faint stars gathering along its band are enough).
 - The stars stand still, and there is one field of them
   (`src/shared/sky/nightStarField.ts`): every surface shows the same stars in the
   same places, a pulled-down moon only brings out fainter ones between them. No

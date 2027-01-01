@@ -344,12 +344,14 @@
   );
 
   &.minded-6622-dark {
-    --c-gradient-1: #02091f;
-    --c-gradient-2: #0a2860;
+    // One blue all the way down, as a clear night has it: nearly black overhead,
+    // thinning to a pale, greyer blue where the air is thickest. No second hue.
+    --c-gradient-1: #040917;
+    --c-gradient-2: #0f2145;
     // The horizon stop: a cool lift, not a warm one. The sunset's warmth is a
     // separate, fading layer in the composite below (--night-afterglow), so
     // the deep night keeps the sky one continuous blue from zenith to horizon.
-    --c-gradient-3: #2b3a63;
+    --c-gradient-3: #2a4468;
     // The stars: sky/nightStarField.ts draws them for this screen and
     // addWrapperClasses.ts sets them here, as the twilight brings them out. None
     // without it - the loading skies and widget cards carry none either.
@@ -380,33 +382,32 @@
     --background-gradient:
       radial-gradient(
         ellipse 116vmin 32vmin at 50% 112% var(--sky-interpolation,),
-        rgba(117, 54, 44, calc(0.34 * var(--night-afterglow))) 0%,
-        rgba(76, 43, 58, calc(0.2 * var(--night-afterglow))) 46%,
+        rgba(206, 124, 78, calc(0.24 * var(--night-afterglow))) 0%,
+        rgba(176, 112, 88, calc(0.1 * var(--night-afterglow))) 46%,
         transparent 78%
       ),
       linear-gradient(
         to bottom var(--sky-interpolation,),
-        transparent 88%,
-        rgba(93, 43, 32, calc(0.6 * var(--night-afterglow))) 100%
+        transparent 72%,
+        rgba(190, 122, 88, calc(0.36 * var(--night-afterglow))) 100%
       ),
       var(--night-stars),
       linear-gradient(
         to bottom var(--sky-interpolation,),
         var(--c-gradient-1) 0%,
-        #041238 28%,
-        var(--c-gradient-2) 68%,
-        #123262 82%,
-        #233053 92%,
+        #081128 30%,
+        var(--c-gradient-2) 64%,
+        #18315a 84%,
         var(--c-gradient-3) 100%
       );
 
     // Background transition target colors (dark mode)
-    --bg-transition-sunset-top: #020c25;
-    --bg-transition-sunset-mid: #041735;
-    --bg-transition-sunset-horizon: #07244f;
-    --bg-transition-sunset-bottom: #05214e;
-    --bg-transition-bluesky-top: #020c25;
-    --bg-transition-bluesky-bottom: #05214e;
+    --bg-transition-sunset-top: #02050d;
+    --bg-transition-sunset-mid: #060d1e;
+    --bg-transition-sunset-horizon: #0c1a36;
+    --bg-transition-sunset-bottom: #142747;
+    --bg-transition-bluesky-top: #02050d;
+    --bg-transition-bluesky-bottom: #142747;
 
     // Dark sky carries a faint warm horizon glow over the deep-night gradient
     // (matches BackgroundTransition's dark down-drag layer).
@@ -415,8 +416,8 @@
         to bottom var(--sky-interpolation,),
         transparent 0%,
         transparent 80%,
-        rgba(121, 45, 86, 0.12) 91%,
-        rgba(196, 72, 58, 0.24) 100%
+        rgba(150, 110, 104, 0.1) 91%,
+        rgba(190, 122, 88, 0.2) 100%
       ),
       linear-gradient(
         to bottom var(--sky-interpolation,),

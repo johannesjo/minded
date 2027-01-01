@@ -23,13 +23,13 @@ const SCREENS = [
 const starsIn = (layer: string): Map<string, number> => {
   const stars = new Map<string, number>();
   for (const [, opacity, dots] of layer.matchAll(
-    /<path stroke-width='[\d.]+' opacity='([\d.]+)' d='([^']+)'/g,
+    /<path stroke='[^']+' stroke-width='[\d.]+' opacity='([\d.]+)' d='([^']+)'/g,
   )) {
     for (const [, x, y] of dots.matchAll(/M([\d.]+) ([\d.]+)h/g))
       stars.set(`${x} ${y}`, Number(opacity));
   }
   for (const [, x, y, opacity] of layer.matchAll(
-    /cx='([\d.]+)' cy='([\d.]+)' r='[\d.]+' fill='%23[0-9a-f]+' opacity='([\d.]+)'/g,
+    /cx='([\d.]+)' cy='([\d.]+)' r='[\d.]+' fill='url\(%23g\d\)' opacity='([\d.]+)'/g,
   ))
     stars.set(`${x} ${y}`, Number(opacity));
   return stars;
@@ -42,7 +42,7 @@ describe("the stars", () => {
     const darkest = starsIn(nightStarsLayerAt(DARKEST, PHONE));
     expect(dusk.size).toBeGreaterThan(20);
     expect(resting.size).toBeGreaterThan(dusk.size * 2);
-    expect(darkest.size).toBeGreaterThan(resting.size * 1.4);
+    expect(darkest.size).toBeGreaterThan(resting.size * 1.25);
     for (const at of dusk.keys()) expect(resting.has(at)).toBe(true);
     for (const at of resting.keys()) expect(darkest.has(at)).toBe(true);
   });
@@ -67,7 +67,7 @@ describe("the stars", () => {
       expect(glowing.length).toBeGreaterThanOrEqual(3);
       expect(glowing.length / stars.length).toBeLessThan(0.08);
       const faint = stars.filter(({ brightness }) => brightness < 1.5);
-      expect(faint.length / stars.length).toBeGreaterThan(0.55);
+      expect(faint.length / stars.length).toBeGreaterThan(0.75);
     },
   );
 
@@ -116,10 +116,10 @@ describe("the stars", () => {
   });
 
   it("stay a few kilobytes of style", () => {
-    expect(nightStarsLayerAt(1, PHONE).length).toBeLessThan(12_000);
+    expect(nightStarsLayerAt(1, PHONE).length).toBeLessThan(18_000);
     expect(
       nightStarsLayerAt(DARKEST, { width: 1920, height: 1080 }).length,
-    ).toBeLessThan(80_000);
+    ).toBeLessThan(90_000);
   });
 
   // The layer is drawn for the whole screen from its top edge, so this is what

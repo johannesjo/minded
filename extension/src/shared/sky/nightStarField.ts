@@ -30,8 +30,8 @@
  * in below leaves the stars where they are.
  */
 
-/** The moon pulled all the way down: twice the stars a resting night shows. */
-export const DARKEST = 2;
+/** The moon pulled all the way down: half as many stars again. */
+export const DARKEST = 1.6;
 /** Dusk: only the first few are out. */
 export const FIRST_STARS = 0.3;
 
@@ -40,15 +40,19 @@ type Size = { width: number; height: number };
 type FieldStar = {
   x: number;
   y: number;
-  /** 1 = the faintest star of a resting night; the brightest are 10 and up. */
+  /** 0.64 = the faintest star of a resting night; the brightest are 8 and up. */
   brightness: number;
   /** When it comes out: its place in the order, 1 = last of a resting night. */
   rank: number;
   tint: string;
 };
 
-/** One star of a resting night per this many px² of open sky. */
-const AREA_PER_STAR = 950;
+/**
+ * One star of a resting night per this many px² of open sky, on a phone. A large
+ * screen's pixels are coarser and lose the finest ones, so it gets by on fewer.
+ */
+const AREA_PER_STAR = 320;
+const PHONE_AREA = 300_000;
 /** Larger screens stretch the field instead of growing it without end. */
 const MAX_AREA = 1920 * 1080;
 /** The stars end here (of the height), thinning out from THINNING on. */
@@ -61,9 +65,10 @@ const WORDS_RY = 0.27;
 /** No star in the middle of the words is brighter than this. */
 export const WORDS_BRIGHTNESS = 1.1;
 
-/** Cool white, as the moon; the brightest have a colour of their own. */
-const STAR_TINT = "%23eef2ff";
-const BRIGHT_TINTS = ["%23dbe6ff", "%23ffffff", "%23ffecd6", STAR_TINT];
+/** Most are cool white; those bright enough to show one have a colour. */
+const STAR_TINT = "%23e6edff";
+const TINTS = [STAR_TINT, "%23cfdeff", "%23ffffff", "%23fff1dc", "%23ffdcb8"];
+const TINTED_FROM = 1.5;
 /** From this bright on a star glows. */
 const GLOW_FROM = 3.2;
 
@@ -79,12 +84,16 @@ const createRandom = (seed: number) => () => {
 };
 
 /** The star counts' power law, read backwards: how bright the rank-th star is. */
-const brightnessOf = (rank: number): number => rank ** -0.4;
+const brightnessOf = (rank: number): number => (3 * rank) ** -0.4;
+
+/** The Milky Way: it climbs from the horizon to the upper right. */
+const BAND_WIDTH = 0.16;
+const bandX = (y: number): number => 0.86 - 0.5 * y;
 
 /** How likely a spot is to hold a faint star: most along a slanting band. */
 const bandAt = (x: number, y: number): number => {
-  const across = (x - 0.72 + (y - 0.1) * 0.9) / 0.2;
-  return 0.45 + 0.55 * Math.exp(-across * across);
+  const across = (x - bandX(y)) / BAND_WIDTH;
+  return 0.24 + 0.76 * Math.exp(-across * across);
 };
 
 /** 0 among the words → 1 clear of them. */
@@ -94,7 +103,9 @@ const clearOfWords = (dx: number, dy: number): number =>
 
 const scatter = ({ width, height }: Size): FieldStar[] => {
   const random = createRandom(29);
-  const perRest = (width * height * HORIZON) / AREA_PER_STAR;
+  const area = width * height;
+  const perStar = AREA_PER_STAR * Math.max(1, area / PHONE_AREA) ** 0.25;
+  const perRest = (area * HORIZON) / perStar;
   const stars: FieldStar[] = [];
   for (let i = 0; i < Math.round(perRest * DARKEST); i++) {
     const rank = (i + 0.5) / perRest;
@@ -118,14 +129,14 @@ const scatter = ({ width, height }: Size): FieldStar[] => {
     const quiet = Math.min(own, WORDS_BRIGHTNESS);
     const brightness = quiet + (own - quiet) * clear;
     stars.push({
-      x: Math.round(x * width * 10) / 10,
-      y: Math.round(y * height * 10) / 10,
+      x: Math.round(x * width),
+      y: Math.round(y * height),
       brightness,
       rank,
       tint:
-        brightness < GLOW_FROM
+        brightness < TINTED_FROM
           ? STAR_TINT
-          : BRIGHT_TINTS[Math.floor(random() * BRIGHT_TINTS.length)],
+          : TINTS[Math.floor(random() * TINTS.length)],
     });
   }
   return stars;
@@ -177,33 +188,44 @@ export const nightStarsLayerAt = (
     const visible = starVisibilityAt(star.rank, depth);
     if (visible <= 0) continue;
     const b = star.brightness;
-    const opacity = Math.round(Math.min(1, 0.3 * b) * visible * 50) / 50;
-    if (opacity <= 0) continue;
-    const width = Math.round(Math.min(2.2, 0.9 + 0.2 * (b - 1)) * 10) / 10;
-    if (b < GLOW_FROM) {
-      const look = `stroke-width='${width}' opacity='${opacity}'`;
-      alike.set(look, `${alike.get(look) ?? ""}M${star.x} ${star.y}h.01`);
+    if (b >= GLOW_FROM) {
+      // A point of light has no edge: all of it is the one falloff below.
+      const r = round2(Math.min(9, 2.4 + 0.75 * b));
+      bright += `<circle cx='${star.x}' cy='${star.y}' r='${r}' fill='url(%23g${TINTS.indexOf(star.tint)})' opacity='${round2(Math.min(1, 0.45 + 0.1 * b) * visible)}'/>`;
       continue;
     }
-    const glow = `fill='url(%23g${BRIGHT_TINTS.indexOf(star.tint)})'`;
-    const glowRadius = round2(Math.min(8, 1.5 + 0.7 * b));
-    const glowOpacity = round2(Math.min(0.55, 0.11 * (b - 2)) * visible);
-    const at = `cx='${star.x}' cy='${star.y}'`;
-    bright +=
-      `<circle ${at} r='${glowRadius}' ${glow} opacity='${glowOpacity}'/>` +
-      `<circle ${at} r='${round2(width / 2)}' fill='${star.tint}' opacity='${opacity}'/>`;
+    const opacity =
+      Math.round(Math.min(1, 0.34 * b ** 1.3) * visible * 50) / 50;
+    if (opacity <= 0) continue;
+    const width = Math.round(Math.min(1.6, 0.7 + 0.35 * (b - 0.65)) * 10) / 10;
+    const look = `stroke='${star.tint}' stroke-width='${width}' opacity='${opacity}'`;
+    alike.set(look, `${alike.get(look) ?? ""}M${star.x} ${star.y}h0`);
   }
   if (!alike.size && !bright) return "none";
   const faint = [...alike]
     .map(([look, dots]) => `<path ${look} d='${dots}'/>`)
     .join("");
-  const glows = BRIGHT_TINTS.map(
+  const glows = TINTS.map(
     (tint, i) =>
-      `<radialGradient id='g${i}'><stop stop-color='${tint}'/><stop offset='.25' stop-color='${tint}' stop-opacity='.4'/><stop offset='.55' stop-color='${tint}' stop-opacity='.1'/><stop offset='1' stop-color='${tint}' stop-opacity='0'/></radialGradient>`,
+      `<radialGradient id='g${i}'>` +
+      [
+        [0, 1],
+        [0.1, 0.95],
+        [0.18, 0.45],
+        [0.3, 0.16],
+        [0.55, 0.05],
+        [1, 0],
+      ]
+        .map(
+          ([at, light]) =>
+            `<stop offset='${at}' stop-color='${tint}' stop-opacity='${light}'/>`,
+        )
+        .join("") +
+      `</radialGradient>`,
   ).join("");
   const { width, height } = size;
   return (
     `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'>` +
-    `<defs>${glows}</defs><g fill='none' stroke='${STAR_TINT}' stroke-linecap='round'>${faint}</g>${bright}</svg>")`
+    `<defs>${glows}</defs><g fill='none' stroke-linecap='round'>${faint}</g>${bright}</svg>")`
   );
 };

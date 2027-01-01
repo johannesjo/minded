@@ -25,9 +25,9 @@ enum WidgetMoon {
     /// The new moon of 2000-01-06 18:14 UTC - lunarPhase.ts's reference epoch.
     private static let referenceNewMoon = Date(timeIntervalSince1970: 947_182_440)
 
-    /// The earthshine: the dark side's colour (#141e3d) and how much it veils.
-    static let earthshineRGB = (r: 0x14, g: 0x1E, b: 0x3D)
-    static let earthshineOpacity = 0.7
+    /// The earthshine: the dark side's colour (#1b2e55) and how much it veils.
+    static let earthshineRGB = (r: 0x1B, g: 0x2E, b: 0x55)
+    static let earthshineOpacity = 0.89
 
     /// The terminator's softness: a gaussian of this σ, in disc units (of 100).
     static let blurStdDeviation: CGFloat = 5

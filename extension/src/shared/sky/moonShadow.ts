@@ -23,9 +23,13 @@ import type { MoonPhase } from "./lunarPhase";
  * from the left there.
  */
 
-/** The earthshine: the dark side's colour and how much of the face it veils. */
-const EARTHSHINE_FILL = "%23141e3d"; // #141e3d, URL-escaped
-const EARTHSHINE_OPACITY = 0.7;
+/**
+ * The earthshine: the dark side's colour and how much of the face it veils.
+ * Nearly the night sky's own blue - the sky lies in front of the moon too. A
+ * grey dark side reads as a coin, one darker than the sky as a hole.
+ */
+const EARTHSHINE_FILL = "%231b2e55"; // #1b2e55, URL-escaped
+const EARTHSHINE_OPACITY = 0.89;
 /**
  * How far past the lit limb the light may reach before the blur, at most. The
  * lit side's clear area is a lune that hugs the limb and is no wider than the
@@ -44,6 +48,25 @@ const FULL_MOON_ILLUMINATION = 0.99;
 const TILT_DEGREES = 22;
 
 const round = (v: number): number => Math.round(v * 10) / 10;
+
+/**
+ * How far the moon's glow leans toward its lit side, in px on a full-size disc:
+ * the light comes from there, and the dark limb casts none. Nothing at full
+ * moon, and nothing at new moon either, where the halo is all there is to find.
+ */
+export const moonHaloLeanFor = (
+  phase: MoonPhase,
+  isSouthernHemisphere = false,
+): { x: number; y: number } => {
+  const lit = phase.illumination;
+  const lean = 11 * Math.max(0, lit * (1 - lit)) ** 0.35;
+  const tilt = (TILT_DEGREES * Math.PI) / 180;
+  const side = phase.isWaxing === isSouthernHemisphere ? -1 : 1;
+  return {
+    x: round(side * lean * Math.cos(tilt)),
+    y: round(lean * Math.sin(tilt)),
+  };
+};
 
 /** A CSS background value for the moon's night side, or `none` at full. */
 export const moonShadowLayerFor = (

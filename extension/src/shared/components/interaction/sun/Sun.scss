@@ -409,12 +409,19 @@
     // on the bottom bar, where the far plume would be clipped - #106), so its
     // halo tightens too, matching the sun companion; every other moon state
     // (interactive, breath, surf, rest) keeps the broad default reach.
+    //
+    // All of it leans toward the lit side (moonHaloLeanFor in moonShadow.ts): a
+    // dark limb ringed with light reads as a button, not a moon.
+    --halo-x: var(--moon-halo-x, 0px);
+    --halo-y: var(--moon-halo-y, 0px);
     box-shadow:
-      0 0 1px 0 rgba(255, 255, 255, 0.9),
-      0 0 18px 2px rgba(255, 255, 255, 0.12),
-      0 0 calc(13px * var(--glow-intensity))
-        rgba(var(--glow-color), calc(0.55 * var(--glow-intensity))),
-      0 0 calc(32px * var(--glow-reach) * var(--glow-intensity))
+      calc(var(--halo-x) / 12) calc(var(--halo-y) / 12) 1px 0
+        rgba(255, 255, 255, 0.5),
+      var(--halo-x) var(--halo-y) 18px 0 rgba(255, 255, 255, 0.14),
+      var(--halo-x) var(--halo-y) calc(13px * var(--glow-intensity))
+        rgba(var(--glow-color), calc(0.5 * var(--glow-intensity))),
+      var(--halo-x) var(--halo-y)
+        calc(32px * var(--glow-reach) * var(--glow-intensity))
         rgba(
           190,
           210,
@@ -434,9 +441,11 @@
     // a fast, heavy arrival.
     &::after {
       box-shadow:
-        0 0 12px 1px rgba(216, 229, 255, 0.26),
-        0 0 calc(30px * var(--glow-reach)) 5px rgba(178, 202, 255, 0.13),
-        0 0 calc(52px * var(--glow-reach)) 9px rgba(150, 182, 246, 0.07);
+        var(--halo-x) var(--halo-y) 12px 1px rgba(216, 229, 255, 0.26),
+        var(--halo-x) var(--halo-y) calc(30px * var(--glow-reach)) 5px
+          rgba(178, 202, 255, 0.13),
+        var(--halo-x) var(--halo-y) calc(52px * var(--glow-reach)) 9px
+          rgba(150, 182, 246, 0.07);
     }
   }
 

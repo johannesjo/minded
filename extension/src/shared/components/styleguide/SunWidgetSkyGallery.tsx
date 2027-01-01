@@ -37,7 +37,7 @@ const WIDGET_SKY_HOURS: Record<string, string> = {
 // note rather than a shared constant. Like the baked PNG it is the plain base
 // gradient - the deep night, once the sunset's afterglow has drained.
 const WIDGET_NIGHT_SKY =
-  "linear-gradient(to bottom, #02091f 0%, #041238 28%, #0a2860 68%, #123262 82%, #233053 92%, #2b3a63 100%)";
+  "linear-gradient(to bottom, #040917 0%, #081128 30%, #0f2145 64%, #18315a 84%, #2a4468 100%)";
 
 // The night's first stretch (widget_sky_nightfall): the same sky with the
 // night composite's warm layers (_variables.scss) at gen_loading_sky.py's

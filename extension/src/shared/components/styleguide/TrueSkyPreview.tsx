@@ -108,7 +108,7 @@ const TrueSkyPreview = (): JSX.Element => {
                 <div
                   class={styles.skyStripSample}
                   style={{
-                    "background-image": `${nightStarsLayerAt(depth)}, linear-gradient(#02091f, #0a2860)`,
+                    "background-image": `${nightStarsLayerAt(depth)}, linear-gradient(#040917, #0f2145)`,
                     "background-size": "cover",
                   }}
                 />
