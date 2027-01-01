@@ -80,6 +80,7 @@ describe("the sky on a surface", () => {
     getBoundingClientRect: () => ({ x: sun.x, y: 780, width: 40, height: 40 }),
   };
   let draws: number;
+  let powers: number[];
   let hasWebGl: boolean;
   let root: ReturnType<typeof makeRoot>;
   let stops: (() => void)[];
@@ -92,7 +93,14 @@ describe("the sky on a surface", () => {
     removeEventListener: () => {},
   });
   const gl = new Proxy(
-    { drawArrays: () => draws++, getExtension: () => null },
+    {
+      drawArrays: () => draws++,
+      getExtension: () => null,
+      getUniformLocation: (_program: unknown, name: string) => name,
+      uniform1f: (name: string, value: number) => {
+        if (name === "uPower") powers.push(value);
+      },
+    },
     {
       get: (target, name) =>
         Reflect.has(target, name) ? Reflect.get(target, name) : () => ({}),
@@ -129,8 +137,9 @@ describe("the sky on a surface", () => {
       removeEventListener: () => {},
     },
     getComputedStyle: () => ({ opacity: "1" }),
+    // A frame is stamped with when it began, a little before its callbacks run.
     requestAnimationFrame: (run: (now: number) => void) =>
-      setTimeout(() => run(performance.now()), 16),
+      setTimeout(() => run(performance.now() - 5), 16),
     cancelAnimationFrame: (id: NodeJS.Timeout) => clearTimeout(id),
     MutationObserver: class {
       constructor(callback: typeof report) {
@@ -151,6 +160,7 @@ describe("the sky on a surface", () => {
       Object.defineProperty(globalThis, name, { value, configurable: true });
     }
     draws = 0;
+    powers = [];
     hasWebGl = true;
     stops = [];
     root = makeRoot();
@@ -193,6 +203,24 @@ describe("the sky on a surface", () => {
     settle();
     expect(draws).toBeGreaterThan(atRest);
     expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it("only ever lights up while the disc moves ahead of it in the same frame", () => {
+    // Each move wakes the sky just before the frame that draws it; the clock
+    // once ran backwards there, and the light eased down into deep blue.
+    let moves = 60;
+    const move = () => {
+      sun.x += 1;
+      report([{ target: sun }]);
+      if (--moves > 0) requestAnimationFrame(move);
+    };
+    requestAnimationFrame(move);
+    show();
+    settle();
+    expect(powers.length).toBeGreaterThan(30);
+    expect(powers).toEqual([...powers].sort((a, b) => a - b));
+    expect(powers[0]).toBeGreaterThanOrEqual(0);
+    expect(powers[powers.length - 1]).toBe(1);
   });
 
   it("does not wake for anything but the sun", () => {

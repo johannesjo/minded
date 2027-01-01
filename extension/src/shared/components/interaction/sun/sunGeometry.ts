@@ -16,7 +16,9 @@ export const DEFAULT_REST_SCALE = 0.82;
 
 /** The `translate(x, y)` a previous frame wrote, or null if none is set. */
 export const parseRenderedTranslate = (transform: string): SunPoint | null => {
-  const match = /translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(transform);
+  // Tiny offsets are written with an exponent: a sun flung straight up sits at
+  // `translate(7.6e-06px, …)`.
+  const match = /translate\(([-+\d.e]+)px,\s*([-+\d.e]+)px\)/.exec(transform);
   return match ? { x: parseFloat(match[1]), y: parseFloat(match[2]) } : null;
 };
 

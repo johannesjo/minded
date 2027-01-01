@@ -249,7 +249,7 @@ Path aliases change based on build mode to load platform-specific code.
 **The day sky is lit by the sun; the night sky is the stars':**
 - By day the sun rests in a sea of clouds and lights them
   (`src/shared/sky/livingSky/`). Drag it and the light moves across the clouds;
-  drag down and the evening gathers in, up and the blue clears.
+  drag down and the evening gathers in, up and the blue clears a little.
 - **The sky only moves when the sun does.** No drifting clouds, no clock in the
   shader: a resting sun means a finished picture and no further frames.
 - It takes its colours from `skyTimeline.ts` and lies over the plain gradient of

@@ -472,10 +472,8 @@ export const Sun: Component<SunProps> = (props) => {
   ): SunPosition | undefined =>
     sunEl ? discCentreAt(sunEl, offset, getDragOffset()) : undefined;
 
-  // Returning home *after a fling* doesn't glide - the disc is off-screen, so a
-  // glide would streak it across the whole screen. It fades in at the rest over
-  // this instead (see settleInAtRest).
-  const COMPANION_FADE_IN_MS = 500;
+  // The way home after a fling: a short path, taken slowly (see riseToRest).
+  const HORIZON_RISE_MS = 1700;
   // The halo eases with the settle glide it travels with (sunGlideTiming).
   // The settle, read once per change: a host may build it fresh on every read
   // (props are getters), and both the settle effect and the halo's "landed"
@@ -729,43 +727,26 @@ export const Sun: Component<SunProps> = (props) => {
     setTapCount(0);
   };
 
-  // Bring a disc that was flung off-screen home *without* streaking it across the
-  // whole screen: place it straight on its rest and gently fade (with a touch of
-  // scale) it in there. Used when a disc a terminal gesture flung off-screen
-  // returns to the bottom bar - e.g. after the let-go line (flung all the way
-  // up): a glide from that off-screen position would zip back unpleasantly fast.
-  // (A still-on-screen disc glides instead - see enterSettle.)
-  const settleInAtRest = (
-    target: SunPosition,
+  // A sun that was flung over the top comes back the way a sun does: whole, from
+  // below the horizon. (Gliding it home from up there would streak it across the
+  // screen, and fading it in on the spot showed the clouds through it. A disc
+  // that is still on screen glides instead - see enterSettle.)
+  const riseToRest = (
+    settle: SunSettle,
     restScale: number,
-    onDone?: () => void,
+    onDone: () => void,
   ) => {
-    cancelSettleFrame();
-    // The fling that flung this disc off-screen may still be animating (it runs
-    // 3s); kill it so it can't fight the fade-in below and drag the disc back out.
-    cancelCompletionFrame();
-    setIsAnimating(true);
-    setDragOffset(target); // snap home - no cross-screen glide
-    const startScale = restScale * 0.6;
-    setScale(startScale);
-    setOpacity(0);
-    const startTime = Date.now();
-    const step = () => {
-      const eased = easeInOut(
-        Math.min((Date.now() - startTime) / COMPANION_FADE_IN_MS, 1),
-      );
-      setOpacity(eased);
-      setScale(startScale + (restScale - startScale) * eased);
-      if (eased < 1) {
-        settleFrame = requestAnimationFrame(step);
-      } else {
-        settleFrame = undefined;
-        // The rest is recorded by the caller's onDone (enterSettle's
-        // onSettled sets restingSettle).
-        onDone?.();
-      }
-    };
-    settleFrame = requestAnimationFrame(step);
+    const rest = getAnchorOffset(settle);
+    const restY = getSunCenterForOffset(rest)?.y ?? window.innerHeight;
+    const below = window.innerHeight - restY + sunSize.size * restScale;
+    setScale(restScale);
+    animateOffsetScaleTo(
+      () => getAnchorOffset(settle),
+      restScale,
+      HORIZON_RISE_MS,
+      onDone,
+      { x: rest.x, y: rest.y + below },
+    );
   };
 
   // Whether the disc's centre is still within the viewport right now. A terminal
@@ -865,8 +846,8 @@ export const Sun: Component<SunProps> = (props) => {
     // getIsSettlingIntoRole) so a tap can't strand it mid-glide.
     setIsSettlingIntoRole(true);
     // A terminal gesture can leave the disc flung off-screen (the let-go fling
-    // runs a full 3s). Only then must the return home fade in at the rest rather
-    // than glide - a glide from off-screen would streak across the whole screen.
+    // runs a full 3s). Only then must it rise home from below rather than glide -
+    // a glide from up there would streak across the whole screen.
     // When the disc is still on-screen (the down-drag-to-ground hands to the
     // companion settle the instant its completion starts, before it has moved),
     // a glide to the bottom is the cleaner morph and avoids a hard cut. Capture
@@ -919,16 +900,15 @@ export const Sun: Component<SunProps> = (props) => {
       return;
     }
 
-    if (wasFlungOffScreen) {
-      settleInAtRest(target, restScale, onSettled);
-      return;
-    }
-
     // A terminal completion may still be mid-flight when we glide instead (the
     // down-drag-to-ground that opened a dashboard offer settles to the companion
     // the instant its completion starts): cancel it so its per-frame writes don't
     // fight the glide below and drag the disc off the bottom edge.
     cancelCompletionFrame();
+    if (wasFlungOffScreen) {
+      riseToRest(settle, restScale, onSettled);
+      return;
+    }
     // Live resolver: the anchor offset is re-derived from the layout each frame,
     // so a reflow mid-glide can't strand the landing off the anchor.
     animateOffsetScaleTo(

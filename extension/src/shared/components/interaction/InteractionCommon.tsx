@@ -1031,9 +1031,8 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     // was. Let the fling actually play out first - the sun should visibly fly off
     // the top before the line appears, so the gesture
     // reads as a release, not an instant swap. So here we only calm the stage for
-    // the flight: (a) reset the background to its neutral default rather than
-    // completing to the cold "night" extreme the up-drag was heading toward - the
-    // transparent let-go overlay shows that standard background through - and
+    // the flight: ease the background home from wherever the up-drag had taken
+    // it - the transparent let-go overlay shows it through - and
     // ease the interaction sky out to reveal the dashboard the sun flies over.
     // Hiding the shell sun and revealing the line is deferred to
     // openLetGo, fired once the disc has cleared the viewport (onFlungOffscreen)
@@ -1042,14 +1041,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     if (props.isFromDashboard && direction === "up") {
       runFadeAnimation(ANIMATION_TIMING.fadeOut.standard, () => undefined);
       interactionEventTarget.dispatchEvent(
-        new CustomEvent("dragProgress", {
-          detail: {
-            direction: "none",
-            intensity: 0,
-            isDragging: false,
-            resetToInitial: true,
-          },
-        }),
+        new CustomEvent("resetBackgroundTransition"),
       );
       // Prefer the tight reveal the instant the disc clears the top
       // (onFlungOffscreen); this only backs it up for a release that stalls
@@ -1206,10 +1198,8 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
       setInteractionOpacity(0);
     } else if (resetToInitial && !getIsFinalAnimation()) {
       // resetToInitial normally means a sub-threshold drag snapped back, so the
-      // dimmed content returns to full opacity. But the let-go open *also*
-      // dispatches resetToInitial (to reset the sky to neutral) while it is
-      // deliberately fading the content out - guard on isFinalAnimation so this
-      // listener doesn't fight that fade by popping the content back to opaque.
+      // dimmed content returns to full opacity - unless it is already being
+      // faded out for good.
       setInteractionOpacity(1);
     }
   };

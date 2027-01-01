@@ -18,6 +18,10 @@ type DragProgressEventDetail = {
   resetToInitial?: boolean;
 };
 
+// How far an upward drag clears the sky. Only a hint: a flick is over in a blink,
+// so at full strength a pink morning flashed blue and back behind it.
+const UP_SHARE = 0.3;
+
 interface BackgroundTransitionProps {
   dragThreshold?: number; // Percentage (0-1) of drag needed to trigger completion
   shadowRoot?: ShadowRoot;
@@ -57,9 +61,11 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
   // By day the lit sky leans toward the drag itself (livingSkyEngine.ts), and the flat
   // washes below only stand in where it can't be drawn. A pinned night sky has
   // no day to light.
+  const getUpward = () => Math.max(0, -getProgress()) * UP_SHARE;
   const hasLivingSky = () => props.starsVariant !== "night";
   createEffect(() => {
-    if (hasLivingSky()) setLivingSkyLean(getProgress());
+    if (hasLivingSky())
+      setLivingSkyLean(getProgress() > 0 ? getProgress() : -getUpward());
   });
   onCleanup(() => setLivingSkyLean(0));
 
@@ -116,9 +122,8 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
     // rather than warming to night - otherwise that warmed sky (stars and all)
     // flashes when the offer fades out on close. Background-only: unlike the
     // dragProgress reset, it must not touch the interaction content's opacity.
-    // The evening it gathered in leaves unhurried, on the stay screen's beat.
-    const handleResetBackground = () =>
-      animateToDefault(getProgress() > 0 ? SKY_SETTLE_MS : undefined);
+    // Whatever the drag did to it leaves unhurried, on the stay screen's beat.
+    const handleResetBackground = () => animateToDefault(SKY_SETTLE_MS);
 
     const eventTarget = props.shadowRoot ?? window;
 
@@ -248,7 +253,7 @@ export const BackgroundTransition: Component<BackgroundTransitionProps> = (
         class="background-transition background-overlay background-blue"
         classList={{ "has-living-sky": hasLivingSky() }}
         style={{
-          opacity: Math.max(0, -getProgress() * 0.8),
+          opacity: getUpward(),
         }}
       />
       <div

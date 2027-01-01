@@ -355,7 +355,7 @@ const copyPicture = (surface: HTMLCanvasElement, from: Painter) => {
 const tick = (now: number) => {
   frame = undefined;
   if (!day || surfaces.size === 0 || isUnavailable) return;
-  const dt = Math.min(64, now - lastFrameAt);
+  const dt = Math.min(64, Math.max(0, now - lastFrameAt));
   lastFrameAt = now;
 
   painter ??= createPainter(onPainterLost);
@@ -409,9 +409,14 @@ const tick = (now: number) => {
 
 /** Look again: draw until the sun rests, then stop. */
 const wake = () => {
-  stillSince = lastFrameAt = performance.now();
+  stillSince = performance.now();
   if (!day || surfaces.size === 0 || isUnavailable) return;
-  frame ??= requestAnimationFrame(tick);
+  // A frame already on its way keeps its clock. The disc moves just before it in
+  // the same frame, so restarting it here would put the clock ahead of that
+  // frame: time ran backwards, and the light eased below zero into deep blue.
+  if (frame !== undefined) return;
+  lastFrameAt = stillSince;
+  frame = requestAnimationFrame(tick);
 };
 
 /** Coming back to the page: a context lost in the background gets another go. */

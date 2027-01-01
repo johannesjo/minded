@@ -17,6 +17,13 @@ describe("sunGeometry", () => {
         parseRenderedTranslate("translate(12.5px, -3px) scale(0.8)"),
       ).toEqual({ x: 12.5, y: -3 });
     });
+    it("reads the exponent a browser writes for a tiny offset", () => {
+      const { x, y } = parseRenderedTranslate(
+        "translate(7.62939e-06px, -771.139px) scale(0.44)",
+      )!;
+      expect(x).toBeCloseTo(0);
+      expect(y).toBe(-771.139);
+    });
     it("is null when no translate is set", () => {
       expect(parseRenderedTranslate("")).toBeNull();
       expect(parseRenderedTranslate("scale(1)")).toBeNull();
