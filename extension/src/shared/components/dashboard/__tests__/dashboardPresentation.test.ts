@@ -281,7 +281,7 @@ describe("collapsed dashboard presentation", () => {
     // Reading the clock a second time at render is how the card once showed
     // morning wording at night; the line must describe the same moment.
     expect(normalizedComponent).toContain(
-      "setQuickPauseOffer(getQuickPause(now, mode));",
+      "setQuickPauseOffer(getQuickPause(now, mode, getSkyCueNow));",
     );
   });
 

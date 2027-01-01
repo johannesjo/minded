@@ -79,6 +79,36 @@ describe("the daily-questions card's quick pause", () => {
     }
   });
 
+  it("lets the real sky speak now and then, never twice a day or two days running", () => {
+    const fromSky = { cue: "Look at the light right now.", done: "I see it" };
+    const isFromSky = (day: number, mode: "Morning" | "Evening") =>
+      getQuickPause(new Date(2027, 0, 1 + day, 8), mode, () => fromSky).cue ===
+      fromSky.cue;
+    const days = Array.from({ length: 300 }, (_, day) => ({
+      morning: isFromSky(day, "Morning"),
+      evening: isFromSky(day, "Evening"),
+    }));
+
+    expect(days.some((d) => d.morning && d.evening)).toBe(false);
+    for (const slot of ["morning", "evening"] as const) {
+      const hits = days.flatMap((d, day) => (d[slot] ? [day] : []));
+      const gaps = hits.slice(1).map((day, i) => day - hits[i]);
+      expect(hits).toHaveLength(75);
+      expect(Math.min(...gaps)).toBeGreaterThan(1);
+      // No fixed rhythm either.
+      expect(new Set(gaps).size).toBeGreaterThan(1);
+    }
+  });
+
+  it("keeps its own line when the sky has nothing to offer", () => {
+    for (let day = 1; day <= 30; day++) {
+      const date = new Date(2027, 0, day, 8);
+      expect(getQuickPause(date, "Morning", () => null)).toEqual(
+        getQuickPause(date, "Morning"),
+      );
+    }
+  });
+
   it("survives a device clock set before the epoch", () => {
     // `%` keeps the dividend's sign in JS; an unnormalised index would read off
     // the front of the array and render `undefined` on the card. Both modes,

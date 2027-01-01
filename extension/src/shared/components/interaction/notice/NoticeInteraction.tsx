@@ -1,5 +1,6 @@
 import { createSignal, JSX } from "solid-js";
 import { NOTICE_CUES } from "@src/shared/components/interaction/notice/notice.const";
+import { getSkyCueNow } from "@src/shared/addWrapperClasses";
 import { getRndEntry } from "@src/util/getRndEntry";
 import Btn from "@src/shared/components/ui/Btn";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
@@ -18,6 +19,15 @@ interface NoticeProps {
 }
 
 /**
+ * Now and then the cue comes from outside: something true of the real sky this
+ * very minute. Only now and then, or every winter evening would bring the same.
+ */
+const SKY_CUE_PROBABILITY = 1 / 3;
+const pickCue = (): (typeof NOTICE_CUES)[number] =>
+  (Math.random() < SKY_CUE_PROBABILITY && getSkyCueNow()) ||
+  getRndEntry(NOTICE_CUES);
+
+/**
  * A "notice → tap" micro-action: one embodied or sensory anchor in the present
  * moment ("Feel both feet on the floor"), confirmed with a single tap.
  *
@@ -30,7 +40,7 @@ interface NoticeProps {
 export const NoticeInteraction = (props: NoticeProps): JSX.Element => {
   // One cue per mount: the widget's exact line when opened from it, otherwise
   // varied across interventions and stable within this one.
-  const [cue] = createSignal(props.cue ?? getRndEntry(NOTICE_CUES));
+  const [cue] = createSignal(props.cue ?? pickCue());
 
   return (
     <div

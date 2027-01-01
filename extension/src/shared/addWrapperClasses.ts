@@ -21,6 +21,11 @@ import {
 } from "@src/shared/sky/timeZoneLocation";
 import { nightStarsLayerAt } from "@src/shared/sky/nightStarField";
 import { moonShadowLayerFor } from "@src/shared/sky/moonShadow";
+import {
+  isZoneTooWideForSkyCues,
+  skyCueAt,
+  type SkyCue,
+} from "@src/shared/sky/skyCues";
 import { writeSkyNightCache } from "@src/shared/sky/skyNightCache";
 import { setLivingSkyDay } from "@src/shared/sky/livingSky/livingSkyEngine";
 import {
@@ -133,6 +138,17 @@ export const getSkyMomentNow = (): SkyMoment => {
   const pinnedHour = getSkyHourOverride();
   if (pinnedHour !== null) return clockSkyMoment(pinnedHour, date);
   return skyMomentAt(date, locationForTimeZone(getSkyZoneNow()));
+};
+
+/** What the real sky has to offer right now (sky/skyCues.ts), if anything. */
+export const getSkyCueNow = (): SkyCue | null => {
+  const zone = getSkyZoneNow();
+  const location = locationForTimeZone(zone);
+  // A sky pinned to a palette hour is a picture of no real moment.
+  if (!zone || !location || getSkyHourOverride() !== null) return null;
+  return isZoneTooWideForSkyCues(zone)
+    ? null
+    : skyCueAt(getSkyDateNow(), location);
 };
 
 /**

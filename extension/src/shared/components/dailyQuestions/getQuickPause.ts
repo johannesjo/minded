@@ -1,4 +1,5 @@
 import { NOTICE_CUES } from "@src/shared/components/interaction/notice/notice.const";
+import type { SkyCue } from "@src/shared/sky/skyCues";
 import { DailyQuestionsMode } from "@src/shared/components/dailyQuestions/getDailyQuestionsMode";
 
 /**
@@ -80,9 +81,29 @@ export const QUICK_PAUSES: ReadonlyArray<QuickPause> = interleaved(
  */
 const DAILY_STRIDE = 1;
 
+/**
+ * Which days may bring a line from the real sky instead (sky/skyCues.ts): in
+ * every four days one morning and one evening, never both on one day and never
+ * two in a row - the moon is full for several nights, and a surprise repeated
+ * is a feature. Which of the four it is varies, so there is nothing to wait for.
+ */
+const SKY_CUE_EVERY_DAYS = 4;
+const isSkyCueSlot = (dayIndex: number, mode: DailyQuestionsMode): boolean => {
+  const round = Math.floor(dayIndex / SKY_CUE_EVERY_DAYS);
+  const morning = (Math.imul(round, 0x9e3779b1) >>> 0) % 3;
+  const day = dayIndex - round * SKY_CUE_EVERY_DAYS;
+  return day === (mode === "Evening" ? (morning + 1) % 3 : morning);
+};
+
+/**
+ * `getSkyCue` is only asked on those days. Its answer changes within the day,
+ * so unlike the rest of this function it can give a different line later on:
+ * whoever shows the line has to hold it still (see DashboardGroups).
+ */
 export const getQuickPause = (
   now: Date,
   mode: DailyQuestionsMode,
+  getSkyCue: () => SkyCue | null = () => null,
 ): QuickPause => {
   // Count calendar days off the *local* date parts via Date.UTC, so the day the
   // card turns over is the user's day - not UTC's, which for most of the world
@@ -96,6 +117,9 @@ export const getQuickPause = (
   // parts have no such gap: consecutive dates are always exactly one apart.
   const dayIndex =
     Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000;
+  const skyCue = isSkyCueSlot(dayIndex, mode) ? getSkyCue() : null;
+  if (skyCue) return { cue: skyCue.cue };
+
   const size = QUICK_PAUSES.length;
   // Evening sits half a pool away from that morning, so the two ends of a day
   // are never the same practice (and, from four entries up, never neighbours).

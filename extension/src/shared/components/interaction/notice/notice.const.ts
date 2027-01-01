@@ -32,6 +32,10 @@
  * line carries the screen on its own, and the minimalism principle says the
  * glyph must earn its place; it doesn't. (See #168, follow-up to #129.)
  *
+ * Now and then a cue the real sky answers takes the place of one of these
+ * (sky/skyCues.ts). Those stay out of this pool: they are only true for minutes
+ * at a time, and the widget shares this list.
+ *
  * - `cue`  the invitation - gentle, never an order
  * - `done` the confirming tap's label - a quiet acknowledgement of the doing
  */

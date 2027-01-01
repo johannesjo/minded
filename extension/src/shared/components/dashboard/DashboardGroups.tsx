@@ -46,7 +46,10 @@ import {
 } from "@src/shared/components/dailyQuestions/getDailyQuestionsMode";
 import { getQuickPause } from "@src/shared/components/dailyQuestions/getQuickPause";
 import { createDashboardCardInteractivity } from "@src/shared/components/dashboard/dashboardCardInteractivity";
-import { createCompanionWord } from "@src/shared/addWrapperClasses";
+import {
+  createCompanionWord,
+  getSkyCueNow,
+} from "@src/shared/addWrapperClasses";
 
 // These greetings simply reflect the moment back to the user. In the collapsed
 // arrival they can rest directly on the sky; the full look-back view still uses
@@ -59,6 +62,9 @@ const PASSIVE_HERO_TYPES: ReadonlySet<DashboardGroupType> = new Set([
 // Matches the --dur-soft fade-out on `.emptySky.isBeingRemoved`, so the words
 // stay mounted for the whole fade (same pairing as the banner's 480ms above).
 const EMPTY_SKY_FADE_MS = 480;
+
+// How long the daily card's line stays put whatever the sky does meanwhile.
+const QUICK_PAUSE_HOLD_MS = 10 * 60_000;
 
 // What the greeting slot says when no card may greet: "full" is the genuinely
 // empty dashboard (what this space is for, plus the way in), "wayIn" is the
@@ -103,6 +109,7 @@ export const DashboardGroups: (props: {
   const [getQuickPauseOffer, setQuickPauseOffer] = createSignal(
     getQuickPause(new Date(), "Morning"),
   );
+  let quickPausePickedTs = 0;
 
   const [
     getIsDailyQuestionsBannerBeingRemoved,
@@ -209,11 +216,18 @@ export const DashboardGroups: (props: {
       if (showDailyQuestionsBanner) {
         const now = new Date();
         const mode = getDailyQuestionsMode();
+        // A line from the real sky comes and goes with it, so a refresh while
+        // the card is on screen must not swap the invitation out from under
+        // whoever is reading it.
+        const isBeingRead =
+          getIsShowDailyQuestionsBanner() &&
+          mode === getDailyQuestionsBannerMode() &&
+          now.getTime() - quickPausePickedTs < QUICK_PAUSE_HOLD_MS;
+        if (!isBeingRead) {
+          quickPausePickedTs = now.getTime();
+          setQuickPauseOffer(getQuickPause(now, mode, getSkyCueNow));
+        }
         setDailyQuestionsBannerMode(mode);
-        // Deterministic per local day and mode, so re-running refresh() while
-        // the card is on screen re-derives the same line rather than swapping
-        // the invitation out from under whoever is reading it.
-        setQuickPauseOffer(getQuickPause(now, mode));
         scheduleDailyQuestionsBannerExpiry();
       } else {
         window.clearTimeout(bannerExpiry);
