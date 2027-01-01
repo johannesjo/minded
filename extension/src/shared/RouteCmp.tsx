@@ -334,7 +334,7 @@ const MainWrapper = (props: RouteSectionProps) => {
     // push, which sets the CSS var and dispatches `androidSafeAreaChanged` (which
     // nothing else listened to) - re-measure on that so the disc catches up; when
     // it moved while the disc was already resting home, the settle snaps it there
-    // in lockstep with the icons (see enterSettle's companion re-anchor branch).
+    // in lockstep with the icons (see sunRestFollow.ts).
     // `resize` keeps it in sync with the viewport. The probe is a permanent,
     // invisible element (unlike the tap target, which only exists while resting),
     // so a resize *during an interaction* is still captured - otherwise the disc

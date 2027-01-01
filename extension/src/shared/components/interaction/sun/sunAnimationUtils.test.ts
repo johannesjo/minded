@@ -5,15 +5,12 @@ import {
   GLOW_COOL_RGB,
   getSunReleaseAction,
   hasVerticalCompletionIntent,
-  isCompanionReanchorSettle,
   shouldAcceptSunPointerStart,
   shouldResetTerminalStateForSettle,
-  shouldSnapCompanionReanchor,
   triggerHaptic,
   triggerHapticPattern,
   triggerSoftTick,
 } from "./sunAnimationUtils";
-import { sunCompanionSettle } from "./sunSettle";
 
 describe("sun animation utils", () => {
   describe("hasVerticalCompletionIntent", () => {
@@ -190,56 +187,10 @@ describe("sun animation utils", () => {
     });
   });
 
-  describe("shouldSnapCompanionReanchor", () => {
-    const companionRest = (restScale: number) => ({
-      isCompanion: true,
-      restScale,
-    });
-
-    it("snaps an anchor-only companion correction", () => {
-      expect(
-        shouldSnapCompanionReanchor(
-          companionRest(0.52),
-          companionRest(0.52),
-          companionRest(0.52),
-        ),
-      ).toBe(true);
-    });
-
-    it("glides when a centred bottom-pinned rest also changes scale", () => {
-      expect(
-        shouldSnapCompanionReanchor(
-          companionRest(0.38),
-          companionRest(1),
-          companionRest(1),
-        ),
-      ).toBe(false);
-    });
-
-    it("does not classify a same-size onboarding hero as the companion", () => {
-      expect(
-        isCompanionReanchorSettle({
-          anchorYPxFromBottom: 240,
-          scale: 1,
-          breathe: false,
-        }),
-      ).toBe(false);
-    });
-
-    it("recognises only an explicitly identified companion settle", () => {
-      expect(isCompanionReanchorSettle(sunCompanionSettle(44))).toBe(true);
-    });
-
-    it("keeps terminal reset semantics for an onboarding rest without treating it as a reanchorable companion", () => {
-      const onboardingRest = {
-        anchorYPxFromBottom: 240,
-        scale: 1,
-        breathe: false,
-      };
-
-      expect(shouldResetTerminalStateForSettle(onboardingRest)).toBe(true);
-      expect(isCompanionReanchorSettle(onboardingRest)).toBe(false);
-    });
+  it("lets an onboarding rest reuse a disc a gesture has carried off", () => {
+    expect(
+      shouldResetTerminalStateForSettle({ anchorYPxFromBottom: 240 }),
+    ).toBe(true);
   });
 
   describe("haptics in the iOS app", () => {
