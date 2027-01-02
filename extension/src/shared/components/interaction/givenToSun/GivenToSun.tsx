@@ -1,5 +1,5 @@
 import { createMemo, For, type JSX, Show } from "solid-js";
-import type { Given } from "./givenToSun";
+import type { Given } from "./takeGiven";
 
 /**
  * What was just said goes into the sun: the words sink to it and dissolve in

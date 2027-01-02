@@ -26,7 +26,7 @@ import { GivenToSun } from "@src/shared/components/interaction/givenToSun/GivenT
 import {
   type Given,
   takeGiven,
-} from "@src/shared/components/interaction/givenToSun/givenToSun";
+} from "@src/shared/components/interaction/givenToSun/takeGiven";
 import { shouldIgnoreStaleSuccess } from "@src/shared/components/interaction/interactionSuccessGuard";
 import { LetGoOverlay } from "@src/shared/components/interaction/letGo/LetGoOverlay";
 import { LET_GO_REVEAL_MAX_MS } from "@src/shared/components/interaction/letGo/letGo.const";

@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { ANIMATION_TIMING } from "@src/shared/components/interaction/interactionAnimation.const";
-import { findGivenEls, scaleInto } from "./givenToSun";
+import { findGivenEls, scaleInto } from "./takeGiven";
 
 const read = (path: string): string =>
   readFileSync(join(__dirname, path), "utf8");
@@ -82,7 +82,7 @@ describe("its way into the sun", () => {
     expect(styles).toMatch(
       /\.given-to-sun \{\s*position: absolute;\s*left: 50%;\s*bottom: 0;/,
     );
-    expect(read("givenToSun.ts")).toContain("const fromY = boxRect.bottom;");
+    expect(read("takeGiven.ts")).toContain("const fromY = boxRect.bottom;");
   });
 
   it("makes a long line small enough to go in, and a dot no speck", () => {
@@ -91,7 +91,7 @@ describe("its way into the sun", () => {
   });
 
   it("asks for no motion where none is wanted", () => {
-    expect(read("givenToSun.ts")).toMatch(
+    expect(read("takeGiven.ts")).toMatch(
       /takeGiven = [^{]*\{\s*if \(prefersReducedMotion\(\)\) return undefined;/,
     );
   });
