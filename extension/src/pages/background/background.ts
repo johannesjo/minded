@@ -105,6 +105,17 @@ bro.runtime.onInstalled.addListener(({ reason }) => {
   void injectIntoOpenTabs();
 });
 
+// Letting go of a site is not closing the browser: a window's last tab leaves
+// a new one behind.
+const leaveTab = async (tabId: number, windowId?: number): Promise<void> => {
+  try {
+    const tabs = await bro.tabs.query({ windowId });
+    if (tabs.length === 1) await bro.tabs.create({ windowId });
+  } finally {
+    await bro.tabs.remove(tabId);
+  }
+};
+
 const isCloseTabMessage = (message: unknown): boolean =>
   typeof message === "object" &&
   message !== null &&
@@ -118,7 +129,7 @@ bro.runtime.onMessage.addListener(
       // return-loop insight - counting leaves would punish exactly the choice
       // the sun invites, and Android's leave path counts nothing either. Taps
       // are counted on completed interactions only (onInteractionSubmitted).
-      bro.tabs.remove(sender.tab.id);
+      void leaveTab(sender.tab.id, sender.tab.windowId);
       return undefined;
     }
 
