@@ -1,1 +1,0 @@
-import{a6 as n,bE as o,aj as r,Z as t}from"./Styleguide-BJ08eFH4.js";const e=document.getElementById("minded-6622");if(!e)throw new Error("Cannot find #minded-6622 root element");n();o(()=>r(t,{}),e);
