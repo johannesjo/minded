@@ -1,3 +1,15 @@
+// What a website sets for its own text (font, spacing, capitals, reading
+// direction, shadows) is inherited into our shadow root too. Start clean. Must
+// stay first: the sheet's own rules for the root follow.
+#minded-6622 {
+  all: initial;
+  // `all` leaves the direction alone.
+  direction: ltr;
+  display: block;
+  // The host lets clicks through to the page; only our controls catch them.
+  pointer-events: inherit;
+}
+
 @import "@src/styles/sharedInteractionOnly";
 
 // Note: Host element styles are applied inline in content-script.tsx
