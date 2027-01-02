@@ -214,11 +214,11 @@ verify.
     would collapse to a flat tinted blob. So they draw `SunGlyph`, a purpose-built
     alpha glyph: a solid disc in a faint ring by day, a hollow one at night.
 - **Deep link → `?sun=open`.** The `minded://` URL scheme is already registered
-  (`App/Info.plist`). On a **warm** re-tap `AppDelegate.application(open:)`
+  (`App/Info.plist`). On a **warm** re-tap `SceneDelegate` (`openURLContexts`)
   intercepts `minded://sun`, posts an `OPEN_SUN` notification, and
   `MainViewController` sets the live WebView's hash to `/?sun=open` (the exact same
   flag the shared shell already consumes), retrying across lifecycle beats. On a
-  **cold** launch the app delegate flags it from the launch options and
+  **cold** launch the scene delegate flags it from the connection options and
   `capacitorDidLoad` injects an `.atDocumentStart` user script that sets the hash
   *before* the bundle runs (guarded by a `sessionStorage` flag so a later WebView
   reload can't re-force the pause open) - so the pause is in the first paint, no

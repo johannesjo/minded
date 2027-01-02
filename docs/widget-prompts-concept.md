@@ -425,7 +425,7 @@ The shape mapped cleanly to WidgetKit, arguably more naturally than Android:
   `MindedWidget/Assets.xcassets`).
 - Tap routing mirrors Android's: the card's `widgetURL` carries its exact line
   (`minded://sun?line=…`); the native shell re-encodes it to alphanumerics+`%`
-  (`AppDelegate.encodedWidgetLine` - nothing that could break out of the JS
+  (`SceneDelegate.encodedWidgetLine` - nothing that could break out of the JS
   string can reach the WebView hash; the exact-pool match stays on the web,
   where an unknown line degrades to the normal open) and appends
   `&widgetLine=…` on both the cold (user script) and warm (notification) paths.
@@ -507,7 +507,7 @@ session can extend it without re-deriving any of this.
    degrades to a random pick. (`matchWidgetLine` in `InteractionCommon.tsx` does
    the reverse lookup; questions reuse the `questionForPrompt` open path.)
 3. Keep every line **≤ the char cap**, currently 70, kept in lockstep across
-   `WidgetPrompts.kt` `MAX_PROMPT_LENGTH`, `AppDelegate.encodedWidgetLine`'s
+   `WidgetPrompts.kt` `MAX_PROMPT_LENGTH`, `SceneDelegate.encodedWidgetLine`'s
    `line.utf8.count <= 70`, and the jest mirror test's cross-check. Raising it
    again means all three plus an on-device fit check.
 4. Run `npx jest widgetPromptsMirror` (parity/order/cap/ASCII) and the JVM

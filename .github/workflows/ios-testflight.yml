@@ -104,7 +104,9 @@ jobs:
   testflight:
     needs: freshness
     if: needs.freshness.outputs.fresh == 'true'
-    runs-on: macos-26
+    # The label names the Xcode, not the macOS: App Store Connect only accepts
+    # builds made with the iOS 27 SDK from April 2027.
+    runs-on: xcode-27
     environment: production
     timeout-minutes: 40
     steps:

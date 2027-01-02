@@ -22,7 +22,7 @@ and `docs/widget-prompts-concept.md` for the card's rationale and guardrails.
 ```
 [home-screen sun widget]  --tap (minded://sun)-->  app opens
         (this folder)                                   |
-   AppDelegate.application(open:) posts "OPEN_SUN"       |
+   SceneDelegate (openURLContexts) posts "OPEN_SUN"     |
                                                          v
    MainViewController sets WebView hash = "/?sun=open"   |
                                                          v
@@ -33,10 +33,10 @@ and `docs/widget-prompts-concept.md` for the card's rationale and guardrails.
 The web side already consumes `?sun=open` and `&widgetLine=…` (both ship on Android
 today), so the only iOS-specific parts are: this SwiftUI widget, the `minded://` URL
 scheme (already registered in `App/Info.plist`), and the small native edits in
-`App/AppDelegate.swift` + `App/MainViewController.swift`.
+`App/SceneDelegate.swift` + `App/MainViewController.swift`.
 
 The prompt card carries the exact line it is showing as `minded://sun?line=…`.
-`AppDelegate.encodedWidgetLine` re-encodes it to alphanumerics+`%` (the iOS twin of
+`SceneDelegate.encodedWidgetLine` re-encodes it to alphanumerics+`%` (the iOS twin of
 Android's intent-extra allow-list: `minded://` is open to any app and the hash is set
 via a JS string literal, so nothing that could break out of it may pass), and the
 shell appends it to the hash as `&widgetLine=…` on both the cold (user script) and
@@ -189,14 +189,14 @@ glyph, without the sky (the system removes it there anyway).
 ## Cold-start open + the launch fade
 
 A **cold** widget launch opens the sun **synchronously, in the first render**. The
-app delegate flags the launch (`minded://sun` in the launch options →
-`AppDelegate.launchedFromSunWidget`), and `MainViewController.capacitorDidLoad()`
+scene delegate flags the launch (`minded://sun` in the connection options →
+`MainViewController.launchedFromSunWidget`), and `MainViewController.capacitorDidLoad()`
 injects an `.atDocumentStart` user script that sets the `?sun=open` hash _before_ the
 web bundle evaluates - so `RouteCmp` reads it at mount and the interaction overlay is
-in the very first paint, with no dashboard frame flashing past first. The older
+in the very first paint, with no dashboard frame flashing past first. The
 `handleOpenSun`/`applyPendingOpenSun` retry (holding the flag across
-`willEnterForeground` / `didBecomeActive`) remains as the path for **warm re-taps**
-(app already running) and as a backstop if the launch flag is ever missed.
+`willEnterForeground` / `didBecomeActive`) is the path for **warm re-taps** (app
+already running); iOS never delivers a cold launch's URL that way.
 
 On top of that, every cold launch - the widget's and a plain one alike - **fades**
 in softly rather than hard-cutting. The launch screen is the app's own loading sky

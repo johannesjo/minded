@@ -320,7 +320,7 @@ private func skyImageName(_ sky: WidgetSky) -> String {
 
 /// The tap deep link. With a line, the native shell forwards it as
 /// `&widgetLine=…` (strictly re-encoded to ASCII alphanumerics+`%`, so nothing
-/// that could break out of the WebView hash can pass - see AppDelegate.swift)
+/// that could break out of the WebView hash can pass - see SceneDelegate.swift)
 /// and the shared flow opens that exact NOTICE/ACTION_ADVICE (RouteCmp's
 /// widgetLine).
 private func openSunURL(line: String?) -> URL? {

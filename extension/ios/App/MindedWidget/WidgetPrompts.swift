@@ -12,7 +12,7 @@
 //    invitation in the world's voice, never a metric, never about the user, never
 //    an open question left hanging on a semi-public surface. The tap carries the
 //    shown line to the web shell (`minded://sun?line=…` → `&widgetLine=…`), which
-//    reopens it as that NOTICE/ACTION_ADVICE (see AppDelegate + RouteCmp).
+//    reopens it as that NOTICE/ACTION_ADVICE (see SceneDelegate + RouteCmp).
 //  - The card is a mini-intervention, not wallpaper: the line steps every
 //    `slotMinutes` through the day, fresh across returns yet far too slow to
 //    reward re-checking within a session.
@@ -62,7 +62,7 @@ enum WidgetPrompts {
 
     // Every line is ≤70 UTF-8 bytes so it fits the card - enforced by the
     // Kotlin twin's MAX_PROMPT_LENGTH (JVM-tested) and pinned across platforms,
-    // including AppDelegate's forwarding cap, by widgetPromptsMirror.test.ts.
+    // including SceneDelegate's forwarding cap, by widgetPromptsMirror.test.ts.
 
     // Waking hours (06:00–19:00): embodied present-moment anchors and gentle
     // suggestions that complete on the spot - the NOTICE cues and short
