@@ -23,7 +23,6 @@ const BODY_LOCATION_QUESTION = "Where do you feel it?";
 // The way onward eases in with the first selection (and out with the last), its
 // room held throughout so nothing above it moves.
 const nextStepStyle = (isShown: boolean): JSX.CSSProperties => ({
-  "margin-top": "var(--space-lg)",
   opacity: isShown ? 1 : 0,
   visibility: isShown ? "visible" : "hidden",
   transition:
@@ -111,7 +110,10 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
               )}
             </For>
           </div>
-          <div style={nextStepStyle(getSelectedEmotions().size > 0)}>
+          <div
+            class="emotion-next"
+            style={nextStepStyle(getSelectedEmotions().size > 0)}
+          >
             <Btn
               variant="toggle"
               onClick={() => screenFade.toScreen(() => setStep(1))}
@@ -139,7 +141,10 @@ export const EmotionLabeling = (props: EmotionLabelingProps): JSX.Element => {
               )}
             </For>
           </div>
-          <div style={nextStepStyle(getBodyLocations().size > 0)}>
+          <div
+            class="emotion-next"
+            style={nextStepStyle(getBodyLocations().size > 0)}
+          >
             <Btn variant="toggle" onClick={handleComplete}>
               done
             </Btn>

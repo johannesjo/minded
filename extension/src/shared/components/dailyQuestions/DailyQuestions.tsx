@@ -18,6 +18,12 @@ import {
 import { getRndEntry } from "@src/util/getRndEntry";
 import { RE_GREET_DASHBOARD_HIDDEN_EV } from "@src/ev.const";
 import { Question } from "@src/shared/components/interaction/Question";
+import { GivenToSun } from "@src/shared/components/interaction/givenToSun/GivenToSun";
+import {
+  GIVEN_ARRIVES_MS,
+  type Given,
+  takeGiven,
+} from "@src/shared/components/interaction/givenToSun/takeGiven";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
 import { EnergyLvlInteraction } from "@src/shared/components/interaction/energyLvl/EnergyLvlInteraction";
 import { Answer } from "@src/dataInterface/syncData";
@@ -54,19 +60,34 @@ const DailyQuestions = () => {
   const navigate = useNavigate();
   const [getAnswers, setAnswers] = createSignal<Answer[]>([]);
   const [getStep, setStep] = createSignal(0);
+  const [getGiven, setGiven] = createSignal<Given>();
+  let interactionWrapperEl: HTMLDivElement | undefined;
+  let stepTimeout: number | undefined;
+  const showStep = (step: number) => {
+    if (interactionWrapperEl) interactionWrapperEl.inert = false;
+    setStep(step);
+    if (interactionWrapperEl) {
+      interactionWrapperEl.style.opacity = "";
+      interactionWrapperEl.style.transition = "";
+    }
+  };
   // Each answered step eases out before the next eases in (its own entrance
-  // below) - a plain setStep cut the leaving question out in one frame. The
+  // below) - a plain setStep cut the leaving question out in one frame. What was
+  // said goes into the sun meanwhile, and its dot lights as it arrives. The
   // wrapper's inline fade is cleared as the next step mounts at its first,
   // invisible keyframe, so nothing flashes back.
-  let interactionWrapperEl: HTMLDivElement | undefined;
-  const toStep = (step: number) =>
-    fadeOutThen(interactionWrapperEl ?? null, () => {
-      setStep(step);
-      if (interactionWrapperEl) {
-        interactionWrapperEl.style.opacity = "";
-        interactionWrapperEl.style.transition = "";
-      }
-    });
+  const toStep = (step: number) => {
+    const given = takeGiven(interactionWrapperEl);
+    setGiven(given);
+    // Once said is enough: no second tap while it is on its way.
+    if (interactionWrapperEl) interactionWrapperEl.inert = true;
+    if (!given) {
+      fadeOutThen(interactionWrapperEl ?? null, () => showStep(step));
+      return;
+    }
+    fadeOutThen(interactionWrapperEl ?? null, () => undefined);
+    stepTimeout = window.setTimeout(() => showStep(step), GIVEN_ARRIVES_MS);
+  };
 
   const today = new Date();
   const isMonday = today.getDay() === 1;
@@ -129,6 +150,7 @@ const DailyQuestions = () => {
 
   onCleanup(() => {
     window.clearTimeout(t0);
+    window.clearTimeout(stepTimeout);
     // Hand the disc back to its companion rest - from the success bloom it
     // glides down to the bottom bar of the dashboard we navigate to.
     setSunOrbit(null);
@@ -265,6 +287,10 @@ const DailyQuestions = () => {
             </Match>
           </Switch>
         )}
+      </div>
+      <div class={styles.givenLayer}>
+        {/* On the last step the sun itself sets off, to bloom under the closing. */}
+        <GivenToSun given={getGiven()} isSunAway={getStep() === lastStep} />
       </div>
     </div>
   );

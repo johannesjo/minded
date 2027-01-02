@@ -141,6 +141,11 @@
     transform: translateY(0);
     opacity: 1;
     visibility: visible;
+    // There at once, only its opacity eases in: a field still hidden in a frame
+    // that came late took no focus, and no keyboard opened.
+    transition:
+      transform 0.4s var(--ease-out),
+      opacity 0.4s var(--ease-out);
   }
 }
 
@@ -302,7 +307,8 @@
     opacity: 0.5;
   }
 
-  .question-input-container {
+  .question-input-container,
+  .question-input-container.show {
     transition: none;
   }
 

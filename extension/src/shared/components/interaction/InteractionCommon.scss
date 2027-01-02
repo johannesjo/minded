@@ -356,6 +356,29 @@
   margin: 0 auto;
 }
 
+// Wide but low (a phone on its side): one under the other, the words ran off
+// the top and the sun off the bottom. So they use the width instead.
+@media (max-height: $bpLow) and (min-width: 600px) {
+  .interaction-heading,
+  #minded-6622-question {
+    max-width: none;
+    padding-bottom: var(--space-md);
+  }
+
+  .interaction-sub {
+    max-width: none;
+    margin-top: 0;
+  }
+
+  .interaction-choices {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    justify-content: center;
+    max-width: none;
+  }
+}
+
 .interaction-caption {
   opacity: var(--quiet-text-opacity);
   font-size: 0.8em;

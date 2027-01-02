@@ -135,6 +135,32 @@ describe("interaction visual polish", () => {
     }
   });
 
+  // A field that is still hidden takes no focus, and no keyboard opens.
+  it("has the answer's field there at once, easing in only its opacity", () => {
+    const styles = readSource(
+      "src/shared/components/interaction/Question.scss",
+    );
+    const shown =
+      /\.question-input-container \{[\s\S]*?&\.show \{([\s\S]*?)\n {2}\}/.exec(
+        styles,
+      )?.[1];
+    expect(shown).toContain("visibility: visible;");
+    expect(shown).toMatch(/transition:[^;]*opacity/);
+    expect(shown).not.toMatch(/transition:[^;]*visibility/);
+  });
+
+  it("puts the answers side by side where there is width but no height", () => {
+    const styles = readSource(
+      "src/shared/components/interaction/InteractionCommon.scss",
+    );
+    const low = styles.slice(
+      styles.indexOf("@media (max-height: $bpLow) and (min-width: 600px)"),
+    );
+    expect(low).toMatch(
+      /^@media[\s\S]*?\.interaction-heading,[\s\S]*?max-width: none;[\s\S]*?\.interaction-choices \{[^}]*grid-auto-flow: column;/,
+    );
+  });
+
   it("lets quotation marks frame a reason without synthesized italics", () => {
     const styles = readSource(
       "src/shared/components/interaction/InteractionCommon.scss",

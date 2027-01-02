@@ -8,10 +8,8 @@
     // labels) keep Inter, and the Inter labels above stay the contrast.
     @include displayVoice;
 
-    // A reading block, not a prompt: keep the natural rag (displayVoice's
-    // `balance` would narrow every line of a multi-line reflection) and only
-    // avoid an orphan word on the last line.
-    text-wrap: pretty;
+    // Even lines for a line or two; browsers leave a long text its natural rag.
+    text-wrap: balance;
     font-size: calc(var(--fz-m) + 2px);
     line-height: 1.55;
     max-width: 34ch;

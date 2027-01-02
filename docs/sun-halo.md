@@ -95,6 +95,8 @@ it turns to a brown smudge):
   fades, and the sky around the disc brightens once as it arrives: white, by
   night the moon's cool. Brightness only, so it is no breath, and there is no word
   about it. None of it under reduced motion, or once the sun is taken hold of.
+  In the daily questions it goes to the resting sun, whose next dot lights as it
+  arrives.
 
 Where the living day sky is drawn (`sky/livingSky/`) the sky itself carries this
 light - across the clouds and the air around the disc - so the pool leaves

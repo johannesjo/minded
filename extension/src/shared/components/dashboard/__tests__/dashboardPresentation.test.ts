@@ -316,12 +316,12 @@ describe("collapsed dashboard presentation", () => {
     expect(styles).not.toContain(".revealChevron");
   });
 
-  it("centres short look-back collections while long histories keep scrolling from the top", () => {
+  it("centres look back while long histories keep scrolling from the top", () => {
     expect(component).toContain(
       "[styles.shortCollection]: getDashboardGroups().length <= 4",
     );
     expect(styles).toMatch(
-      /&\.shortCollection\s*\{[\s\S]*align-content:\s*safe center;/,
+      /\.DashboardGroups \{[^}]*align-content: start;\s*align-content: safe center;/,
     );
     expect(styles).toMatch(
       /&\.shortCollection\s*\{[\s\S]*display:\s*flex;[\s\S]*justify-content:\s*center;/,

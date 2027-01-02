@@ -7,3 +7,14 @@
   margin-top: var(--space-md);
   text-wrap: balance;
 }
+
+.emotion-next {
+  margin-top: var(--space-lg);
+}
+
+@media (max-height: $bpLow) and (min-width: 600px) {
+  .emotion-words,
+  .emotion-next {
+    margin-top: 0;
+  }
+}

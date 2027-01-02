@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import { join } from "path";
 import { ANIMATION_TIMING } from "@src/shared/components/interaction/interactionAnimation.const";
-import { findGivenEls, scaleInto } from "./takeGiven";
+import { findGivenEls, GIVEN_ARRIVES_MS, scaleInto } from "./takeGiven";
 
 const read = (path: string): string =>
   readFileSync(join(__dirname, path), "utf8");
@@ -119,6 +119,34 @@ describe("its way into the sun", () => {
     expect(styles).not.toContain("infinite");
     const light = styles.slice(styles.indexOf("@keyframes given-light"));
     expect(light).not.toMatch(/transform|width|scale/);
+  });
+});
+
+describe("the daily questions", () => {
+  const daily = read("../../dailyQuestions/DailyQuestions.tsx");
+  const styles = read("../../dailyQuestions/DailyQuestions.module.scss");
+
+  it("light the next dot as the answer arrives, never before", () => {
+    const [, runs, waits] =
+      /given-sink ([\d.]+)s .*?([\d.]+)s both/.exec(read("GivenToSun.scss")) ??
+      [];
+    const goneAt = (+waits + +runs * 0.84) * 1000;
+    expect(GIVEN_ARRIVES_MS).toBeGreaterThanOrEqual(goneAt - 50);
+    expect(GIVEN_ARRIVES_MS).toBeLessThan(goneAt + 200);
+    expect(daily).toContain(
+      "window.setTimeout(() => showStep(step), GIVEN_ARRIVES_MS);",
+    );
+    expect(daily).toContain("window.clearTimeout(stepTimeout);");
+  });
+
+  it("take an answer once, and the next question again", () => {
+    expect(daily).toContain("interactionWrapperEl.inert = true;");
+    expect(daily).toContain("interactionWrapperEl.inert = false;");
+  });
+
+  // The light is wider than the room left below the resting sun.
+  it("never grow the page", () => {
+    expect(styles).toMatch(/\.givenLayer \{[^}]*overflow: hidden;/);
   });
 });
 

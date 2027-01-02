@@ -1,11 +1,22 @@
 @import "../../../styles/mixins/mixins.scss";
 
 .wrapper {
+  // What is said leaves from here for the sun (GivenToSun).
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
   height: 100%;
+}
+
+// The light around the sun reaches past the page's foot: cut it there, or the
+// page would scroll.
+.givenLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 // Centred (no longer bottom-anchored): the progress indicator now lives on the

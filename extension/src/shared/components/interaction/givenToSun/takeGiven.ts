@@ -14,6 +14,9 @@ export interface Given {
   light: JSX.CSSProperties;
 }
 
+/** When the sun has the words (GivenToSun.scss): what follows waits for it. */
+export const GIVEN_ARRIVES_MS = 1550;
+
 /** Copied onto the travelling word, so it leaves looking as it stood. */
 const TYPE_PROPS = [
   "color",
