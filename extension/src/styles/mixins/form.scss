@@ -70,6 +70,12 @@
   padding-inline: 0;
   transition: box-shadow var(--dur-quick) var(--ease-out);
 
+  // The browser's own grey is lost on a blue sky.
+  &::placeholder {
+    color: var(--h4-c);
+    opacity: 0.85;
+  }
+
   &:placeholder-shown {
     box-shadow: inset 0 -1px 0 var(--btn-outline-color);
   }
