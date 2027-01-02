@@ -22,6 +22,11 @@ import { GroundingOverlay } from "@src/shared/components/interaction/grounding/G
 import { GROUNDING_FADE_MS } from "@src/shared/components/interaction/grounding/grounding.const";
 import { ANIMATION_TIMING } from "@src/shared/components/interaction/interactionAnimation.const";
 import type { FrictionLevel } from "@src/shared/components/interaction/interactionContext";
+import { GivenToSun } from "@src/shared/components/interaction/givenToSun/GivenToSun";
+import {
+  type Given,
+  takeGiven,
+} from "@src/shared/components/interaction/givenToSun/givenToSun";
 import { shouldIgnoreStaleSuccess } from "@src/shared/components/interaction/interactionSuccessGuard";
 import { LetGoOverlay } from "@src/shared/components/interaction/letGo/LetGoOverlay";
 import { LET_GO_REVEAL_MAX_MS } from "@src/shared/components/interaction/letGo/letGo.const";
@@ -225,6 +230,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     createSignal(false);
   const [getIsDragging, setIsDragging] = createSignal(false);
   const [getShowSunInstructions, setShowSunInstructions] = createSignal(false);
+  const [getGiven, setGiven] = createSignal<Given>();
   // True from the triple tap until the choices mount: the question is fading out
   // but no breath/choices screen has appeared yet. Keeps the persistent sun on
   // screen (and inert) through that gap instead of letting it blink out.
@@ -1114,6 +1120,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     }
 
     setHasAnswered(true);
+    setGiven(takeGiven(interactionContentEl));
     skipFlow.recordEngagedOrLeft();
     setIsTimeSelectionArmed(false);
     setShowBreathPause(false);
@@ -1165,7 +1172,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
 
           fadeInAnimationFrame = requestAnimationFrame(animateFadeIn);
         });
-      }, 1000);
+      }, ANIMATION_TIMING.delay.afterAnswer);
     });
   };
 
@@ -1214,8 +1221,10 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     } else if (resetToInitial && !getIsFinalAnimation()) {
       // resetToInitial normally means a sub-threshold drag snapped back, so the
       // dimmed content returns to full opacity - unless it is already being
-      // faded out for good.
-      setInteractionOpacity(1);
+      // faded out for good, or was answered: then what comes next fades in.
+      if (!getHasAnswered() || getShowSunInstructions()) {
+        setInteractionOpacity(1);
+      }
     }
   };
 
@@ -1869,6 +1878,15 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
             </p>
           </div>
         )}
+
+        <GivenToSun
+          given={getGiven()}
+          isSunAway={
+            getIsDragging() ||
+            getIsCompletionStarted() ||
+            getIsExitingInteraction()
+          }
+        />
 
         {getIsSunInFlow() && !props.useShellSun && (
           <div

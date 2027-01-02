@@ -90,6 +90,11 @@ it turns to a brown smudge):
   travels out with a fine front and a long trail, gone when the tone is (4.5s) -
   the in-app sibling of `BellSun.kt` below. Only ever outward, and once. The disc
   itself stays still. Without motion it holds just off the rim and fades.
+- **An answer** (`GivenToSun.tsx`): what was just said - the written line, the
+  chosen words, a rating's dot - sinks into the sun while the rest of the pause
+  fades, and the sky around the disc brightens once as it arrives: white, by
+  night the moon's cool. Brightness only, so it is no breath, and there is no word
+  about it. None of it under reduced motion, or once the sun is taken hold of.
 
 Where the living day sky is drawn (`sky/livingSky/`) the sky itself carries this
 light - across the clouds and the air around the disc - so the pool leaves

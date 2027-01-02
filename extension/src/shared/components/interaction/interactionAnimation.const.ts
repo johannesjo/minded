@@ -19,6 +19,8 @@ export const ANIMATION_TIMING = {
     initFadeOut: 200,
     contentReady: 100,
     sunInstructionsFadeIn: 600,
+    /** From an answer's words being gone to what comes next: the sun's moment. */
+    afterAnswer: 900,
     wrapperFadeStart: 2000,
     /**
      * Time option buttons are actionable as soon as they are visible.

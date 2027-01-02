@@ -1,4 +1,5 @@
 import { createSignal, type JSX, onMount, Show } from "solid-js";
+import { getSunRect } from "@src/shared/components/interaction/sun/sunOnScreen";
 import { BELL_RING_MS } from "./bell.const";
 
 /**
@@ -17,11 +18,10 @@ export const BellRing = (): JSX.Element => {
   const [getSun, setSun] = createSignal<{ x: number; y: number; d: number }>();
 
   onMount(() => {
-    const sun = holder
-      ?.closest("#minded-6622-interaction-wrapper-box")
-      ?.querySelector(".minded-sun")
-      ?.getBoundingClientRect();
-    if (!holder || !sun?.width) return;
+    const sun = getSunRect(
+      holder?.closest("#minded-6622-interaction-wrapper-box"),
+    );
+    if (!holder || !sun) return;
     const from = holder.getBoundingClientRect();
     setSun({
       x: sun.left + sun.width / 2 - from.left,

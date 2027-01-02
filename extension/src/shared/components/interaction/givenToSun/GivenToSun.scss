@@ -1,0 +1,87 @@
+// What was said, on its way into the sun (GivenToSun.tsx). Out of the flow and
+// under the sun, whose halo takes the words in before its rim does.
+.given-to-sun {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-quick) var(--ease-out);
+
+  &.is-lost {
+    opacity: 0;
+  }
+}
+
+.given-piece {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  // It rests where it stood until the words around it are nearly gone.
+  animation: given-sink 1.4s cubic-bezier(0.5, 0, 0.5, 1) 0.35s both;
+
+  &.is-dot {
+    border-radius: 50%;
+  }
+}
+
+// Brightness alone, and once: a light that grew and shrank would be a breath.
+.given-light {
+  --light-rgb: 255, 255, 255;
+  --light: 0.75;
+  --light-d: calc(var(--sun-d) * 5);
+  position: absolute;
+  width: var(--light-d);
+  height: var(--light-d);
+  margin: calc(var(--light-d) / -2) 0 0 calc(var(--light-d) / -2);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--light-rgb), var(--light)) 18%,
+    rgba(var(--light-rgb), calc(var(--light) * 0.62)) 30%,
+    rgba(var(--light-rgb), calc(var(--light) * 0.3)) 46%,
+    rgba(var(--light-rgb), calc(var(--light) * 0.1)) 68%,
+    rgba(var(--light-rgb), 0) 100%
+  );
+  opacity: 0;
+  animation: given-light 2s linear 1s both;
+}
+
+.minded-6622-dark .given-light {
+  --light-rgb: 200, 220, 255;
+  --light: 0.34;
+}
+
+@keyframes given-sink {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) scale(var(--to-scale));
+  }
+}
+
+@keyframes given-light {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  28% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
