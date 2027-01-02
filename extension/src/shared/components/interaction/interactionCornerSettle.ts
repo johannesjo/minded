@@ -10,7 +10,7 @@ import {
   type SunPhase,
 } from "./sun/sunSettle";
 import type { SunSettle } from "./sun/Sun";
-import { sunRestingSettle } from "./sun/sunSettle";
+import { sunRestingSettle, sunWaveSettle } from "./sun/sunSettle";
 import { createMemo, type Accessor } from "solid-js";
 import type { SessionPlatform } from "@src/dataInterface/syncData";
 
@@ -150,6 +150,8 @@ export const pickInteractionSunSettle = (state: {
   getRestingAnchor: () => { x: number; y: number } | null | undefined;
   corners: CornerSettles;
   platform: SessionPlatform | undefined;
+  /** How long the urge's wave runs, while it does. */
+  waveSeconds?: number;
 }): SunSettle | null => {
   // Arriving: hold the disc at the Little Sun's corner so it mounts exactly
   // where the timer rested; clearing the flag (post-mount) drops the settle to
@@ -165,5 +167,6 @@ export const pickInteractionSunSettle = (state: {
   // Departing: glide to the Little Sun's corner so the persistent timer reads
   // as the same sun settling in rather than a new element popping up.
   if (state.phase === "departing") return state.corners.depart();
+  if (state.phase === "surfing") return sunWaveSettle(state.waveSeconds);
   return getLocalSunSettleForPhase(state.phase, state.platform);
 };

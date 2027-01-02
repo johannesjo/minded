@@ -29,8 +29,16 @@ describe("urge surfing wiring", () => {
   it("settles the sun home at the swap to the close, then speaks", () => {
     expect(code).toContain('goToPhase("done", onSunWaveEnd);');
     expect(code).toMatch(
-      /getPhase\(\) === "done" \? VOICE_REVEAL\.SUN_GLIDE_LEAD_MS : 0/,
+      /getPhase\(\) === "done" \? VOICE_REVEAL\.WAVE_HOME_LEAD_MS : 0/,
     );
+  });
+
+  // The riding sun can't be tapped or flung, so this is the only way out.
+  it("can be left half way, back to the invitation", () => {
+    expect(code).toMatch(
+      /const leaveSurf = \(\): void => \{\s*stopTimer\(\);\s*props\.onCancelCountdown\(\);\s*props\.onSunWaveEnd\(\);\s*goToPhase\("intro", clearCueFade\);\s*\};/,
+    );
+    expect(code).toContain("<BackArrow onClick={leaveSurf} />");
   });
 
   it("ends every wave on one line that grades nothing", () => {

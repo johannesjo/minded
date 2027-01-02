@@ -38,8 +38,36 @@
   min-height: min(320px, 38vh);
   padding-bottom: min(var(--space-2xl), 5vh);
 
+  // Words that need more take it from the sky above them, not from the sun's
+  // place below - wherever the screen is tall enough to have it.
+  @media (min-height: 740px) {
+    height: min(320px, 38vh);
+    justify-content: flex-end;
+
+    // Centred while there is room; with none left, `flex-end` lets them rise.
+    &::before,
+    &::after {
+      content: "";
+      flex: 1 0 0;
+    }
+  }
+
   @media (max-height: $bpLow) {
     padding-bottom: var(--space-xs);
+  }
+}
+
+// A pause's words on the whole screen. The box around them is centred on the
+// screen but only as tall as the pause, and holds even what is `fixed` (it is
+// transformed) - so reach out from its middle, and let the way back keep to
+// that, or it hangs in the middle of the sky.
+@mixin pauseWholeScreen() {
+  position: absolute;
+  inset: calc(50% - 50vh) calc(50% - 50vw);
+  inset: calc(50% - 50dvh) calc(50% - 50vw);
+
+  .back-button-wrapper {
+    position: absolute;
   }
 }
 

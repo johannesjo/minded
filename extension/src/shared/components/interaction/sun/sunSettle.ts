@@ -1,7 +1,8 @@
 import type { SunSettle } from "./Sun";
 import {
   BREATH_PAUSE_PATTERN,
-  SURF_WAVE_PATTERN,
+  SIT_PULSE_PATTERN,
+  urgeWavePattern,
 } from "@src/shared/components/interaction/breathTimeline";
 
 /**
@@ -64,6 +65,7 @@ export type SunPhase =
   | "companion"
   | "interactive"
   | "breathing"
+  | "sitting"
   | "surfing"
   | "resting"
   | "departing"
@@ -102,16 +104,25 @@ export const sunBreatheSettle = (): SunSettle => ({
 });
 
 /**
- * Urge-surfing wave: ride the swell on the interactive disc itself. Breathe in
- * place on the measured interactive anchor (full size, no reposition) so the one
- * sun the user always sees does the rise-and-fall over the whole wave, rather
- * than a second disc being drawn over it.
+ * Urge surfing: the sun rides the urge as the one wave its words speak of - up
+ * from the middle of the sky, a crest, and down again - and the light on the
+ * clouds goes with it. The cue stands just below where it sets off, in the air
+ * the rising disc leaves free. `seconds` is the practice's whole length
+ * (getSurfDurationMs; the everyday one unless told).
  */
-export const sunSurfSettle = (): SunSettle => ({
-  // The meditation sun sits just above viewport centre; the cue is dropped to the
-  // bottom of its box just below, so the disc + halo and the guidance read as one
-  // group straddling the centre. A fixed viewport ratio (not the content
-  // placeholder) keeps its position predictable.
+export const sunWaveSettle = (seconds = 26): SunSettle => ({
+  anchorYRatio: 0.41, // as UrgeSurfing.scss has it, for the cue beneath
+  scale: 0.9,
+  breathe: true,
+  breathPattern: urgeWavePattern(seconds),
+  breathLift: 0.21,
+  breathPeakBonus: 0.3,
+});
+
+/** The timed sit: the one sun breathes in place, above the time that is left. */
+export const sunSitSettle = (): SunSettle => ({
+  // Just above viewport centre, so disc, halo and what stands beneath read as
+  // one group straddling it.
   anchorYRatio: 0.38,
   scale: 1,
   breathe: true,
@@ -119,7 +130,7 @@ export const sunSurfSettle = (): SunSettle => ({
   // eases inward and back. The 5s symmetric wave (no held top) keeps this a
   // flowing rise-and-fall, distinct from the paused intervention breath.
   // Negative peak so it contracts (breathes in) rather than swelling out.
-  breathPattern: SURF_WAVE_PATTERN,
+  breathPattern: SIT_PULSE_PATTERN,
   breathLoop: true,
   breathPeakBonus: -0.13,
 });
@@ -404,8 +415,10 @@ export const getSunSettleForPhase = (
       return sunCompanionSettle(companionBottomYPx);
     case "breathing":
       return sunBreatheSettle();
+    case "sitting":
+      return sunSitSettle();
     case "surfing":
-      return sunSurfSettle();
+      return sunWaveSettle();
     case "resting":
       return SUN_REST_SETTLE;
     case "departing":

@@ -11,18 +11,9 @@
   // The breathing sun hangs at a fixed height (sunBreatheSettle), so its words
   // are centred on the screen, as in the pause after the sun - not on what is
   // left above the slot it will come home to, where the disc swelled into them.
-  // The box around it is centred on the screen but only as tall as the pause,
-  // and holds even what is `fixed` (it is transformed): reach out to the whole
-  // screen and keep the way back to that, or it hangs in the middle of the sky.
   &.is-breathing {
-    position: absolute;
-    inset: calc(50% - 50vh) calc(50% - 50vw);
-    inset: calc(50% - 50dvh) calc(50% - 50vw);
+    @include pauseWholeScreen;
     display: flex;
     align-items: center;
-
-    .back-button-wrapper {
-      position: absolute;
-    }
   }
 }

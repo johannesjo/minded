@@ -109,7 +109,8 @@ Guard tests: `sunLight.test.ts`.
 | Dragged down (grounding)             | white                                           | white                                         | 1.25      | broad        |
 | Intervention, full size              | white                                           | white                                         | 1.25      | broad        |
 | Breath pause (scale .82)             | white                                           | white                                         | 1.25      | broad        |
-| Urge-surfing (looping pulse)         | white                                           | white                                         | 1.25      | broad        |
+| Timed sit (looping pulse)            | white                                           | white                                         | 1.25      | broad        |
+| Urge-surfing (one rise and fall)     | white                                           | white                                         | 1.25      | broad        |
 | Time choices (scale .5)              | white                                           | white                                         | 1.25      | broad        |
 | Daily questions (+ orbit dots)       | companion look                                  | white                                         | 1.25      | snug         |
 | Daily-questions success bloom (.62)  | white                                           | white                                         | 1.25      | broad        |

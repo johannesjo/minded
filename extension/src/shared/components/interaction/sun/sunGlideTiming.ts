@@ -34,7 +34,8 @@ export const ARRIVE_FROM_CORNER_MS = 1100;
  * Glides to/from the dashboard companion (the bottom-bar rest rising into the
  * interaction, and the return home) get a gentler, slower duration than other
  * transitions (e.g. cancelling the time choices), which keep the
- * snappier default.
+ * snappier default. Gentle, too, is the way home from the urge's wave: after half a
+ * minute of slow rise and fall, a quick drop would undo it.
  */
 export const settleGlideMs = (
   settle: SunSettle | null,
@@ -55,7 +56,7 @@ export const settleGlideMs = (
   // targets), so it uniquely identifies the arrival.
   return fromSettle?.discPx != null
     ? ARRIVE_FROM_CORNER_MS
-    : shouldResetTerminalStateForSettle(fromSettle)
+    : shouldResetTerminalStateForSettle(fromSettle) || fromSettle?.breathLift
       ? COMPANION_GLIDE_MS
       : EXIT_GLIDE_MS;
 };

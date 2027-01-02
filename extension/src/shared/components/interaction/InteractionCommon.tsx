@@ -310,6 +310,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     () => props.interactionPlatform,
     getLittleSunRestCenter,
   );
+  let sunWaveSeconds: number | undefined;
   const getSunSettle = () =>
     pickInteractionSunSettle({
       isArrivingFromCorner: getIsArrivingFromCorner(),
@@ -317,6 +318,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
       getRestingAnchor: getRestingSunAnchor,
       corners,
       platform: props.interactionPlatform,
+      waveSeconds: sunWaveSeconds,
     });
 
   // Launch the arrive-from-corner glide: the disc has mounted snapped to the
@@ -337,11 +339,12 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
     });
   }
 
-  // A mode rides its own animation on the real sun: glide the single disc into
-  // the looping surf wave (SURF_WAVE_PATTERN, carried by the surfing settle), so
-  // the wave reads as the same sun the user always sees rather than a second one
-  // drawn on top. The mode ends it with endSunWave when its wave is done.
-  const startSunWave = () => {
+  // A mode rides its own animation on the real sun: the one disc rises and falls
+  // once over `seconds` (sunWaveSettle), so the wave reads as the same sun the
+  // user always sees rather than a second one drawn on top. The mode ends it
+  // with endSunWave when its wave is done.
+  const startSunWave = (seconds: number) => {
+    sunWaveSeconds = seconds;
     setSunPhase("surfing");
   };
   const endSunWave = () => {
@@ -1534,9 +1537,8 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
             //  - "companion": rest on / glide home to the bottom bar (beneath the
             //    invitation, and beneath the closing praise).
             //  - "meditate": rise into the centre and breathe as the timed sit's
-            //    breath sun. Reuse the "surfing" role so the sit breathes with the
-            //    same gentle meditation pulse the urge-surf wave uses, gliding up
-            //    from the companion rest - one sun, morphing, never a second disc.
+            //    breath sun ("sitting": a gentle pulse), gliding up from the
+            //    companion rest - one sun, morphing, never a second disc.
             //  - "hidden": tuck away while a screen-free sit / Android lock owns
             //    the near-black screen, fading out with the dim.
             props.useShellSun
@@ -1549,7 +1551,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
                     return;
                   }
                   setIsShellSunHidden(false);
-                  setSunPhase(mode === "meditate" ? "surfing" : "companion");
+                  setSunPhase(mode === "meditate" ? "sitting" : "companion");
                 }
               : undefined
           }

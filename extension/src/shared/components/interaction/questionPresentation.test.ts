@@ -48,6 +48,17 @@ describe("free-text question composition", () => {
     expect(styles).toMatch(/textarea\s*\{[^{}]*background:\s*transparent;/);
   });
 
+  // "https://" stood there waiting, and a tap put the caret in its middle.
+  it("starts empty, also for a website", () => {
+    expect(inputWithSend).not.toContain("https://");
+    expect(
+      readFileSync(
+        resolve(__dirname, "alternatives/SetAlternative.tsx"),
+        "utf8",
+      ),
+    ).toContain('placeholder={IS_WEB_EXT ? "example.com" : "its name…"}');
+  });
+
   it("keeps the words centred while the confirmation mark comes and goes", () => {
     // Equal columns either side; the mark eases in on its own.
     expect(styles).toMatch(

@@ -211,10 +211,10 @@
 }
 
 // Timed sit, live dashboard: the breathing disc here is the one shell sun, risen
-// from its companion rest to the surfing meditation anchor (sunSurfSettle, ~0.38
+// from its companion rest to the meditation anchor (sunSitSettle, ~0.38
 // of the viewport). It floats on its own layer, so this block carries only the
 // remaining time + End - dropped to just below the disc and its halo so the two
-// read as one centred group, the same shape as the urge-surf meditation. Anchored
+// read as one centred group. Anchored
 // to the viewport (not flow-centred) so it tracks the fixed-ratio sun. The
 // styleguide preview keeps the flow-centred .session (a local BreathSun stands in
 // for the absent shell sun).
@@ -222,7 +222,7 @@
   position: absolute;
   left: 50%;
   // Anchor to the sun, not a bare viewport fraction: the breath sun's centre is
-  // fixed at 38% of the viewport (sunSurfSettle), so place the time a constant
+  // fixed at 38% of the viewport (sunSitSettle), so place the time a constant
   // ~96px below that - just under the disc and its halo - and it keeps the same
   // close gap on any viewport height instead of drifting as a plain % would. The
   // End button then sits further down (the wider column gap) so it reads as a

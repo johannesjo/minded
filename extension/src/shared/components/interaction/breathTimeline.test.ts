@@ -7,7 +7,9 @@ import {
   getBreathStateAt,
   getCueOpacity,
   type BreathPattern,
+  urgeWavePattern,
 } from "./breathTimeline";
+import { getSurfCue } from "./urgeSurfing/urgeSurfing.const";
 
 const PATTERN: BreathPattern = {
   inhaleMs: 4000,
@@ -112,4 +114,18 @@ describe("breathTimeline", () => {
       expect(cueOpacity(mid, false)).toBe(getCueOpacity(mid));
     });
   });
+});
+
+describe("the urge's wave", () => {
+  it.each([18, 26, 38])(
+    "crests while the words say it turns, and is down before they end (%is)",
+    (seconds) => {
+      const wave = urgeWavePattern(seconds);
+      // It sets off once the sun has glided there (GLIDE_DURATION_MS).
+      const crest = (wave.inhaleMs + 650) / (seconds * 1000);
+      expect(getSurfCue(crest)).toMatch(/already starting to change/);
+      expect(wave.holdMs).toBe(0);
+      expect(breathCycleMs(wave) + 650).toBeLessThan(seconds * 1000);
+    },
+  );
 });

@@ -27,6 +27,7 @@ describe("isShellSunInteractive", () => {
     const others: SunPhase[] = [
       "companion",
       "breathing",
+      "sitting",
       "surfing",
       "resting",
       "departing",

@@ -10,6 +10,7 @@ import type { FrictionLevel } from "@src/shared/components/interaction/interacti
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
 import { createScreenFade } from "@src/util/screenFade";
 import Btn from "@src/shared/components/ui/Btn";
+import { BackArrow } from "@src/shared/components/interaction/BackArrow";
 import { getSurfCue, getSurfDurationMs } from "./urgeSurfing.const";
 import { VoiceReveal } from "@src/shared/components/interaction/voiceReveal/VoiceReveal";
 import {
@@ -42,9 +43,9 @@ interface UrgeSurfingProps {
   onSuccess: () => void;
   onSkip: () => void;
   onCancelCountdown: () => void;
-  /** Swell the real sun through a slow breath of `seconds` as the wave rides. */
+  /** Carry the real sun up and down again, once, over `seconds`. */
   onSunWaveStart: (seconds: number) => void;
-  /** Settle the real sun back from its wave breath to the interactive disc. */
+  /** Settle the real sun back from its wave to the interactive disc. */
   onSunWaveEnd: () => void;
 }
 
@@ -53,8 +54,8 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
   const [getFraction, setFraction] = createSignal(0);
 
   const FADE_MS = 480;
-  // Hold the first surf cue back this long so the pulsing sun reads on its own
-  // for a beat before the guidance arrives.
+  // Hold the first surf cue back this long so the sun setting off reads on its
+  // own for a beat before the guidance arrives.
   const FIRST_CUE_DELAY_MS = 1400;
   // The surf cues ease into one another slowly and softly - much gentler than the
   // quick screen fade.
@@ -120,13 +121,13 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
     const onCancelCountdown = props.onCancelCountdown;
     const onSunWaveEnd = props.onSunWaveEnd;
     const durationMs = getSurfDurationMs(props.frictionLevel);
-    // Ride the wave on the one real sun: ask it to swell through a single slow
-    // breath that lasts exactly as long as the wave timer below.
+    // Ride the wave on the one real sun: ask it for a single slow rise and fall
+    // that lasts as long as the wave timer below.
     props.onSunWaveStart(durationMs / 1000);
     const startTS = Date.now();
     setFraction(0);
-    // Hold the first instruction back a moment so the pulsing sun reads first,
-    // then fade it in.
+    // Hold the first instruction back a moment so the sun reads first, then
+    // fade it in.
     clearCueFade();
     shownCue = getSurfCue(0);
     setCueText(shownCue);
@@ -164,6 +165,15 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
     goToPhase("surf");
   };
 
+  // Back to the invitation, as from the guided breath: the riding sun can't be
+  // tapped or flung, and nobody is held for the length of a wave.
+  const leaveSurf = (): void => {
+    stopTimer();
+    props.onCancelCountdown();
+    props.onSunWaveEnd();
+    goToPhase("intro", clearCueFade);
+  };
+
   onCleanup(() => {
     stopTimer();
     clearCueFade();
@@ -184,7 +194,7 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
   // close swaps in (onSunWaveEnd at the swap): let it land before the line is
   // spoken, so the eye follows one moving thing at a time.
   const headingLead = (): number =>
-    getPhase() === "done" ? VOICE_REVEAL.SUN_GLIDE_LEAD_MS : 0;
+    getPhase() === "done" ? VOICE_REVEAL.WAVE_HOME_LEAD_MS : 0;
 
   return (
     <div
@@ -213,9 +223,8 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
         </Match>
 
         <Match when={getPhase() === "surf"}>
-          {/* No disc and no skip here: the one real sun (driven via
-              onSunWaveStart) gently pulses in place and is the focus; the short
-              wave simply plays out. */}
+          {/* No disc here: the one real sun (driven via onSunWaveStart) rides
+              the wave and is the focus. */}
           <p
             class="urge-surfing-cue"
             style={{
@@ -227,6 +236,7 @@ export const UrgeSurfing = (props: UrgeSurfingProps): JSX.Element => {
           >
             {getCueText()}
           </p>
+          <BackArrow onClick={leaveSurf} />
         </Match>
 
         <Match when={getPhase() === "done"}>

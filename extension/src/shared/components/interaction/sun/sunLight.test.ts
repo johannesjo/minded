@@ -38,6 +38,7 @@ const ALL_SETTLES: Array<[string, SunSettle | null]> = [
     [
       "companion",
       "breathing",
+      "sitting",
       "surfing",
       "resting",
       "departing",

@@ -28,7 +28,9 @@ describe("the BREATH intervention", () => {
     expect(normalized).toMatch(
       /<StrongFrictionBreathPause seconds=\{STRONG_FRICTION_BREATH_PAUSE_SECONDS\}/,
     );
-    expect(normalized).not.toMatch(/BreathSun|SURF_WAVE_PATTERN/);
+    expect(normalized).not.toMatch(
+      /BreathSun|urgeWavePattern|SIT_PULSE_PATTERN/,
+    );
   });
 
   it("hands the disc back before the success beat, so the instructions get an interactive sun", () => {

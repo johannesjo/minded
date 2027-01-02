@@ -48,13 +48,6 @@ export const InputWithSend = (props: {
       resizeToContent();
     }
   });
-  createEffect(() => {
-    if (props.type === "url") {
-      inpEl.value = "https://";
-      setCurrentValue(inpEl.value);
-      resizeToContent();
-    }
-  });
 
   onMount(async () => {
     props.setRef?.(inpEl);
@@ -117,6 +110,7 @@ export const InputWithSend = (props: {
     <div id="minded-6622-inp">
       <textarea
         name={props.type === "url" ? "url" : "response"}
+        inputmode={props.type === "url" ? "url" : undefined}
         aria-labelledby={props["aria-labelledby"]}
         aria-label={props["aria-label"]}
         spellcheck={false}

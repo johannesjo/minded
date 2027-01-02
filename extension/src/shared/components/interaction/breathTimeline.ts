@@ -133,13 +133,30 @@ export const WIND_DOWN_PATTERN: BreathPattern = {
 };
 
 /**
- * Urge-surfing wave: a gentle 5s symmetric pulse with no held top, looped, that
- * rides the swell of a craving and lets it pass. Symmetric (no hold) so it reads
- * as a continuous rise-and-fall rather than the paused, three-beat intervention
- * breath.
+ * The timed sit: a gentle 5s symmetric pulse with no held top, looped. Symmetric
+ * (no hold) so it reads as a continuous rise-and-fall rather than the paused,
+ * three-beat intervention breath.
  */
-export const SURF_WAVE_PATTERN: BreathPattern = {
+export const SIT_PULSE_PATTERN: BreathPattern = {
   inhaleMs: 2500,
   holdMs: 0,
   exhaleMs: 2500,
+};
+
+/** The sun first has to get there, and is home a moment before the words turn. */
+const WAVE_MARGIN_MS = 1500;
+/** How much of the wave is its rise: it crests while the words say it turns. */
+const WAVE_RISE = 0.63;
+
+/**
+ * The urge as one wave, as long as the practice: a slow swell, a crest, and down
+ * again. Once, not looped - it comes and it passes.
+ */
+export const urgeWavePattern = (seconds: number): BreathPattern => {
+  const ms = Math.max(0, seconds * 1000 - WAVE_MARGIN_MS);
+  return {
+    inhaleMs: ms * WAVE_RISE,
+    holdMs: 0,
+    exhaleMs: ms * (1 - WAVE_RISE),
+  };
 };

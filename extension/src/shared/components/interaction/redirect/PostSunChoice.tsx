@@ -241,10 +241,7 @@ export const PostSunChoice: Component<{
                     }
                   >
                     {redirect.lead === "alternative"
-                      ? getAlternativeAcceptLabel(
-                          redirect.alternative,
-                          redirect.target,
-                        )
+                      ? getAlternativeAcceptLabel(redirect.target)
                       : LEAVE_LABEL}
                   </Btn>
                   <Btn plain disabled={!props.isArmed} onClick={stay}>

@@ -36,8 +36,8 @@ feature decision - read them before proposing changes to interventions.
   fires, a draggable animated sun appears; tapping/flinging it is the universal,
   always-available escape hatch. Tapping it opens a calm pause - but the everyday
   *soft/companion* sun does **not** "breathe" on its own. A repeating breathing
-  swell belongs only to *guided* breath pauses - guided meditations (e.g.
-  urge-surfing) and the deliberate strong-friction breath pause
+  swell belongs only to *guided* breath pauses - guided meditations (the
+  timed sit) and the deliberate strong-friction breath pause
   (`StrongFrictionBreathPause`, which guides breathe-in / hold / out). The
   ambient/companion sun and the everyday soft interaction never carry an unguided
   repeating breath; their calm is carried by the sun's quiet presence and its soft

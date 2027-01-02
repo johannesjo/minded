@@ -236,6 +236,8 @@ export interface SunSettle {
   breathPeakBonus?: number;
   /** Shape and duration of the breath; defaults to the intervention-pause pattern. */
   breathPattern?: BreathPattern;
+  /** How far the full breath lifts the disc, as a share of the viewport's height. */
+  breathLift?: number;
 }
 
 export { COMPANION_GLIDE_MS } from "./sunGlideTiming";
@@ -720,28 +722,33 @@ export const Sun: Component<SunProps> = (props) => {
   // One slow inhale → hold → exhale over the pause, driven by the shared breath
   // model so the disc's scale and the cue copy ("Breathe in / Hold / Breathe
   // out") move through the same phases on the same beats. Loops as a gentle
-  // meditation pulse when opts.loop is set; opts.peakBonus tunes the swell.
-  const startBreathCycle = (
-    restScale: number,
-    pattern: BreathPattern,
-    opts?: { loop?: boolean; peakBonus?: number },
-  ) => {
+  // meditation pulse when the settle says so, and may carry the disc up and back
+  // (the urge's one wave); breathPeakBonus tunes the swell.
+  const startBreathCycle = (settle: SunSettle) => {
+    const pattern = settle.breathPattern ?? BREATH_PAUSE_PATTERN;
+    const restScale = restScaleForSettle(settle);
+    const swell = settle.breathPeakBonus ?? BREATH_PEAK_BONUS;
+    const { breathLoop: isLooping, breathLift: lift } = settle;
     const durationMs = breathCycleMs(pattern);
-    const peak = restScale + (opts?.peakBonus ?? BREATH_PEAK_BONUS);
     let startTime = Date.now();
     // Publish the breath's origin so a cue can share this exact clock (GitHub
-    // #27). Only the once-through breath (the pause) does this; the looping surf
-    // pulse re-captures startTime each cycle and has no phase-aligned cue to sync.
-    if (!opts?.loop) props.onBreathStart?.(startTime);
+    // #27). Only the breath pause has one; the sit's pulse and the wave don't.
+    if (!isLooping && !lift) props.onBreathStart?.(startTime);
+    // On the wave the disc is off its rest: whatever follows sets off from there.
+    if (lift) restingSettle = null;
 
     const step = () => {
       const elapsed = Date.now() - startTime;
       const { fill } = getBreathStateAt(elapsed, pattern);
-      setScale(restScale + (peak - restScale) * fill);
+      setScale(restScale + swell * fill);
+      if (lift) {
+        const { x, y } = getRestOffset();
+        setDragOffset({ x, y: y - lift * window.innerHeight * fill });
+      }
 
       if (elapsed < durationMs) {
         settleFrame = requestAnimationFrame(step);
-      } else if (opts?.loop) {
+      } else if (isLooping) {
         // Gentle meditation pulse: start the next inhale→exhale immediately. The
         // loop is cancelled when the next settle (e.g. back to interactive) runs.
         startTime = Date.now();
@@ -794,14 +801,7 @@ export const Sun: Component<SunProps> = (props) => {
     setIsSettlingIntoRole(false);
     restFollow.note();
     if (settle.breathe) {
-      startBreathCycle(
-        restScaleForSettle(settle),
-        settle.breathPattern ?? BREATH_PAUSE_PATTERN,
-        {
-          loop: settle.breathLoop,
-          peakBonus: settle.breathPeakBonus,
-        },
-      );
+      startBreathCycle(settle);
     } else {
       setIsAnimating(false);
     }

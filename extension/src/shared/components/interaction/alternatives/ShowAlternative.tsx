@@ -173,7 +173,7 @@ export const ShowAlternativeInteraction: (props: {
               </div>
               <div class="interaction-choices">
                 <Btn plain onClick={onAccept}>
-                  {getAlternativeAcceptLabel(alternative(), getOpenTarget())}
+                  {getAlternativeAcceptLabel(getOpenTarget())}
                 </Btn>
                 {props.onAddBetterAlternative && (
                   <Btn plain onClick={() => void onAddBetterAlternative()}>

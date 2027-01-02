@@ -95,23 +95,18 @@ describe("platform scoping the openers rely on", () => {
 });
 
 describe("getAlternativeAcceptLabel", () => {
-  it("says Open X for something it will open, Yes otherwise", () => {
+  // The question above it names the thing; a button would write its name small.
+  it("says Open it for something it will open, Yes otherwise", () => {
+    expect(getAlternativeAcceptLabel({ kind: "app", label: "Kindle" })).toBe(
+      "Open it",
+    );
     expect(
-      getAlternativeAcceptLabel(alt({ kind: "app", label: "Kindle" }), {
-        kind: "app",
-        label: "Kindle",
+      getAlternativeAcceptLabel({
+        kind: "url",
+        href: "https://wikipedia.org/",
       }),
-    ).toBe("Open Kindle");
-    expect(
-      getAlternativeAcceptLabel(
-        alt({ kind: "website", label: "wikipedia.org" }),
-        {
-          kind: "url",
-          href: "https://wikipedia.org/",
-        },
-      ),
-    ).toBe("Open wikipedia.org");
-    expect(getAlternativeAcceptLabel(alt({}), undefined)).toBe("Yes");
+    ).toBe("Open it");
+    expect(getAlternativeAcceptLabel(undefined)).toBe("Yes");
   });
 });
 

@@ -92,6 +92,7 @@ describe("interactive sun accessibility", () => {
     const nonInteractivePhases: SunPhase[] = [
       "companion",
       "breathing",
+      "sitting",
       "surfing",
       "resting",
       "departing",

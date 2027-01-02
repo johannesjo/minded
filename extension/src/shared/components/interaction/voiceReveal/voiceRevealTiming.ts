@@ -31,10 +31,12 @@ export const VOICE_REVEAL = {
   // voiceReveal.scss.
   FOLLOW_MS: 800,
   // Extra lead for a prompt that mounts while the sun is still gliding into
-  // its slot (the time choices straight from the sun tap, urge-surfing's
-  // settle back from the wave): the sun's glide (<= 650ms) lands before the
-  // first word, so the eye follows one moving thing at a time.
+  // its slot (the time choices straight from the sun tap): the sun's glide
+  // (<= 650ms) lands before the first word, so the eye follows one moving thing
+  // at a time.
   SUN_GLIDE_LEAD_MS: 350,
+  // The same after the urge's wave, whose way home is gentler (900ms).
+  WAVE_HOME_LEAD_MS: 600,
 } as const;
 
 export const splitVoiceWords = (text: string): string[] =>

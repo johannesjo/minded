@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+import { join } from "path";
 import {
   DEPART_GLOW_INTENSITY,
   SNUG_GLOW_REACH,
@@ -17,7 +19,8 @@ import {
   sunDepartSettleAt,
   sunInteractiveSettle,
   sunRestingSettle,
-  sunSurfSettle,
+  sunSitSettle,
+  sunWaveSettle,
   type SunPhase,
 } from "./sunSettle";
 import type { SunSettle } from "./Sun";
@@ -130,6 +133,7 @@ describe("halo warmth", () => {
     companion: true,
     interactive: true,
     breathing: true,
+    sitting: true,
     surfing: true,
     resting: true,
     dailyQuestions: true,
@@ -152,7 +156,8 @@ describe("halo warmth", () => {
       sunCompanionSettle(44),
       sunInteractiveSettle({ x: 200, y: 300 }),
       sunBreatheSettle(),
-      sunSurfSettle(),
+      sunSitSettle(),
+      sunWaveSettle(38),
       sunRestingSettle({ x: 200, y: 700 }),
       sunDailyQuestionsSuccessSettle(),
     ];
@@ -244,5 +249,31 @@ describe("restingSunAnchorFromRect", () => {
     });
     expect(high.y).toBe(350);
     expect(low.y).toBe(550); // moves straight down with the spacer, no clamp
+  });
+});
+
+describe("the urge's wave", () => {
+  const settle = sunWaveSettle(26);
+  const crestY = settle.anchorYRatio! - settle.breathLift!;
+
+  it("is one rise and fall, never a repeating pulse", () => {
+    expect(settle.breathe).toBe(true);
+    expect(settle.breathLoop).toBeFalsy();
+    expect(settle.breathLift).toBeGreaterThan(0);
+  });
+
+  it("keeps the whole disc on the screen at its crest", () => {
+    // The disc is 80px on a phone and 120px elsewhere (getSunSize).
+    const radius = (size: number) => (size / 2) * (0.9 + 0.3);
+    expect(crestY * 560).toBeGreaterThan(radius(80));
+    expect(crestY * 560).toBeGreaterThan(radius(120));
+  });
+
+  it("sets off from where the stylesheet hangs the words", () => {
+    const styles = readFileSync(
+      join(__dirname, "../urgeSurfing/UrgeSurfing.scss"),
+      "utf8",
+    );
+    expect(styles).toContain(`calc(${settle.anchorYRatio! * 100}vh + 90px)`);
   });
 });

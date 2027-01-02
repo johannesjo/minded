@@ -60,15 +60,35 @@ describe("interaction visual polish", () => {
 
   // It hung in the middle of the sky: the box around the words is transformed,
   // so even `fixed` is measured from it - and only it, without motion.
-  it("keeps the way back out of a guided breath at the bottom of the screen", () => {
-    const breathing = ruleBody(
-      readSource(
-        "src/shared/components/interaction/breathPause/BreathInteraction.scss",
-      ),
-      ".breath-interaction",
+  it("keeps the way back out of a guided practice at the bottom of the screen", () => {
+    const wholeScreen = ruleBody(
+      readSource("src/styles/mixins/util.scss"),
+      "@mixin pauseWholeScreen()",
     );
-    expect(breathing).toContain("inset: calc(50% - 50dvh) calc(50% - 50vw);");
-    expect(breathing).toMatch(/\.back-button-wrapper \{\s*position: absolute;/);
+    expect(wholeScreen).toContain("inset: calc(50% - 50dvh) calc(50% - 50vw);");
+    expect(wholeScreen).toMatch(
+      /\.back-button-wrapper \{\s*position: absolute;/,
+    );
+    for (const [sheet, state] of [
+      ["breathPause/BreathInteraction.scss", "is-breathing"],
+      ["urgeSurfing/UrgeSurfing.scss", "is-surf"],
+    ]) {
+      expect(readSource(`src/shared/components/interaction/${sheet}`)).toMatch(
+        new RegExp(`&\\.${state} \\{\\s*@include pauseWholeScreen;`),
+      );
+    }
+  });
+
+  // Three choices under two lines pushed the sun down by half of what they
+  // needed: now they take it from the sky above.
+  it("lets longer words grow upward, away from the sun", () => {
+    const air = ruleBody(
+      readSource("src/styles/mixins/util.scss"),
+      "@mixin pauseAir()",
+    );
+    expect(air).toMatch(
+      /@media \(min-height: 740px\) \{\s*height: min\(320px, 38vh\);\s*justify-content: flex-end;/,
+    );
   });
 
   // THE HALO RULE: these stand on our own sky, where amber is a brown smudge.

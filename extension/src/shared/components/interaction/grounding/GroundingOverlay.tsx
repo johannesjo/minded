@@ -43,7 +43,7 @@ interface GroundingOverlayProps {
    * - "companion": rest on the bottom bar beneath the invitation (offer/duration)
    *   or glide home there beneath the closing praise.
    * - "meditate": rise into the centre and breathe as the timed sit's breath sun
-   *   (the surfing meditation settle - the same gentle pulse the other meditations
+   *   (the sitting settle - a gentle pulse, as the other meditations
    *   use), so the sit reads as the same sun the user always sees.
    * - "hidden": tuck away while a screen-free sit / Android lock owns the screen.
    * Provided only by the shell-sun dashboard; its *presence* also tells this

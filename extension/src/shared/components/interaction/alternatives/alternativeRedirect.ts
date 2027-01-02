@@ -61,10 +61,10 @@ export const getAlternativeQuestion = ({ kind, label }: Alternative): string =>
     : `${label.charAt(0).toUpperCase()}${label.slice(1)} instead?`;
 
 /**
- * The primary button answers the heading's question: "Open X" for something
- * we'll try to open, a plain "Yes" for something only the user can go do.
+ * The primary button answers the heading's question, which has just named the
+ * thing: "Open it" for something we'll try to open, a plain "Yes" for something
+ * only the user can go do.
  */
 export const getAlternativeAcceptLabel = (
-  alternative: Alternative,
   target: AlternativeOpenTarget | undefined,
-): string => (target ? `Open ${alternative.label}` : "Yes");
+): string => (target ? "Open it" : "Yes");

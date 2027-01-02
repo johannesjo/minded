@@ -16,13 +16,13 @@
     transition: none;
   }
 
-  // Meditation screen: the sun sits just above centre (see sunSurfSettle), so
-  // drop the cue to the very bottom of the words' air - just below the disc and
-  // its halo - so the two read as one group around the centre.
+  // On the wave the sun rides the sky above (sunWaveSettle): the cue stands just
+  // below where it sets off, whatever the screen.
   &.is-surf {
-    flex: 1;
-    justify-content: flex-end;
-    margin-bottom: max(-1 * var(--space-2xl), -5vh);
+    @include pauseWholeScreen;
+    justify-content: flex-start;
+    padding-top: calc(41vh + 90px);
+    box-sizing: border-box;
   }
 
   .urge-surfing-cue {
