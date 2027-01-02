@@ -194,8 +194,10 @@ export const GroundingOverlay: Component<GroundingOverlayProps> = (props) => {
       lockTimeout = window.setTimeout(() => {
         lockTimeout = undefined;
         if (isDisposed) return;
-        if (IS_ANDROID) androidInterface.lockScreen();
+        // Close first: this screen has no way out of its own, so a lock that
+        // fails must never leave it standing.
         close();
+        if (IS_ANDROID) androidInterface.lockScreen();
       }, ANDROID_LOCK_DELAY_MS);
     });
   };

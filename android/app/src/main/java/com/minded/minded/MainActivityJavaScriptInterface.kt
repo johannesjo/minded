@@ -3,6 +3,7 @@ package com.minded.minded
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import com.minded.minded.data.SharedPreferenceService
 import android.content.pm.PackageManager
@@ -93,6 +94,22 @@ open class MainActivityJavaScriptInterface(
     @JavascriptInterface
     fun triggerSoftTick() {
         Haptics.triggerTick(context)
+    }
+
+    /**
+     * Locks the device screen via the accessibility service's
+     * GLOBAL_ACTION_LOCK_SCREEN (broadcast receiver in MyAccessibilityService);
+     * nothing happens while that service is off. Declared here because both
+     * surfaces use it: the dashboard's "Put your phone down" and the overlay's
+     * bedtime settle.
+     */
+    @JavascriptInterface
+    fun lockScreen() {
+        Log.v(logTag, "lockScreen()")
+        val intent = Intent("com.minded.ACTION_LOCK_SCREEN").apply {
+            setPackage(context.packageName)
+        }
+        context.sendBroadcast(intent)
     }
 
     /**
