@@ -22,3 +22,93 @@
     min-height: 48px;
   }
 }
+
+// Out of the pause's flow and beside its words, not in them: they fade away at
+// the strike, as the light sets out. The sun stands above all of this, so the
+// ring comes out from behind its rim (BellRing.tsx).
+.bell-ring-holder {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.bell-ring {
+  --ring-rgb: 255, 255, 255;
+  --ring: 0.7;
+  // Drawn at four suns across and scaled: its front lies at 86% of its radius,
+  // so it meets the sun's rim at a scale of 0.29.
+  --ring-d: calc(var(--sun-d) * 4);
+  position: absolute;
+  width: var(--ring-d);
+  height: var(--ring-d);
+  margin: calc(var(--ring-d) / -2) 0 0 calc(var(--ring-d) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  // A fine front and a long trail behind it, as light leaves a wave; no edge
+  // on either side.
+  background: radial-gradient(
+    closest-side,
+    rgba(var(--ring-rgb), 0) 22%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.04)) 34%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.12)) 46%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.25)) 56%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.42)) 64%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.61)) 71%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.79)) 77%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.93)) 82%,
+    rgba(var(--ring-rgb), var(--ring)) 86%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.89)) 89%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.61)) 92%,
+    rgba(var(--ring-rgb), calc(var(--ring) * 0.28)) 95%,
+    rgba(var(--ring-rgb), 0) 100%
+  );
+  will-change: transform, opacity;
+  // Quick at first, slowing as it fades - the long tail of a struck bell.
+  // Duration is the tone's, set inline.
+  animation:
+    bell-ring-travel cubic-bezier(0.1, 0.35, 0.35, 1) both,
+    bell-ring-fade linear both;
+
+  // Without motion the ring holds still, just off the rim, and only fades.
+  @media (prefers-reduced-motion: reduce) {
+    transform: scale(0.44);
+    animation: bell-ring-fade linear both;
+  }
+}
+
+.minded-6622-dark .bell-ring {
+  --ring-rgb: 200, 220, 255;
+  --ring: 0.3;
+}
+
+@keyframes bell-ring-travel {
+  from {
+    transform: scale(0.29);
+  }
+  to {
+    transform: scale(2.6);
+  }
+}
+
+// Brightest at once, then only fading - as the tone does.
+@keyframes bell-ring-fade {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.62;
+  }
+  45% {
+    opacity: 0.28;
+  }
+  70% {
+    opacity: 0.09;
+  }
+  100% {
+    opacity: 0;
+  }
+}

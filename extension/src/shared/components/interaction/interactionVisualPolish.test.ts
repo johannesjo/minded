@@ -58,6 +58,50 @@ describe("interaction visual polish", () => {
     }
   });
 
+  // It hung in the middle of the sky: the box around the words is transformed,
+  // so even `fixed` is measured from it - and only it, without motion.
+  it("keeps the way back out of a guided breath at the bottom of the screen", () => {
+    const breathing = ruleBody(
+      readSource(
+        "src/shared/components/interaction/breathPause/BreathInteraction.scss",
+      ),
+      ".breath-interaction",
+    );
+    expect(breathing).toContain("inset: calc(50% - 50dvh) calc(50% - 50vw);");
+    expect(breathing).toMatch(/\.back-button-wrapper \{\s*position: absolute;/);
+  });
+
+  // THE HALO RULE: these stand on our own sky, where amber is a brown smudge.
+  it("answers a resting finger and a struck bell with white light", () => {
+    for (const sheet of ["fingerRest/FingerRest.scss", "bell/Bell.scss"]) {
+      const styles = readSource(`src/shared/components/interaction/${sheet}`);
+      const colours = [...styles.matchAll(/--(?:light|ring)-rgb: ([\d, ]+);/g)];
+      expect(styles).not.toMatch(/little-sun/);
+      expect(new Set(colours.map(([, rgb]) => rgb))).toEqual(
+        new Set(["255, 255, 255", "200, 220, 255"]),
+      );
+    }
+  });
+
+  it("sends the bell's ring out once, from the sun's own rim", () => {
+    const styles = readSource(
+      "src/shared/components/interaction/bell/Bell.scss",
+    );
+    const scales = [...styles.matchAll(/transform: scale\(([\d.]+)\)/g)].map(
+      ([, scale]) => Number(scale),
+    );
+    // Four suns across with its front at 86%: the front meets the rim at 0.29.
+    const [still, from, to] = scales;
+    expect(from * 4 * 0.86).toBeCloseTo(1, 1);
+    expect(to).toBeGreaterThan(from);
+    expect(still).toBeGreaterThan(from);
+    expect(styles).not.toMatch(/infinite|alternate/);
+    // The rise meant for words would start it beside the sun instead.
+    expect(
+      readSource("src/shared/components/interaction/InteractionCommon.scss"),
+    ).toMatch(/:not\(\s*\.bell-ring-holder\s*\)/);
+  });
+
   it("lets several answers stand in the sky as plain words", () => {
     for (const path of [
       "screenOff/ScreenOffInteraction.tsx",

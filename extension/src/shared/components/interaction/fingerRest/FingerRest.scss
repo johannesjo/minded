@@ -32,49 +32,54 @@
     // Where to lay the finger down: a patch of sky a little lighter than the
     // rest, with no edge - a place to rest on, not a button to press. Its fade
     // is driven inline from the component; it goes as stillness begins.
+    --light-rgb: 255, 255, 255;
     --light: 0.5;
     background: radial-gradient(
       closest-side,
-      rgba(255, 255, 255, var(--light)) 0%,
-      rgba(255, 255, 255, calc(var(--light) * 0.6)) 45%,
-      rgba(255, 255, 255, 0) 100%
+      rgba(var(--light-rgb), var(--light)) 0%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.6)) 45%,
+      rgba(var(--light-rgb), 0) 100%
     );
     pointer-events: none;
   }
 
-  .finger-rest-warmth {
-    position: absolute;
-    inset: 0;
-    // The quiet response to a resting finger: a soft pool of the little sun's
-    // own light (its amber by day, the moon's cool blue at night - the same
-    // palette as the little sun's halo, NOT the in-app sun's, whose halo is
-    // white; see THE HALO RULE in sun/sunSettle.ts). Opacity and its slow ease
-    // are driven inline
-    // from the component.
-    background: radial-gradient(
-      closest-side,
-      rgba(var(--little-sun-breath-rgb), 0.22) 0%,
-      rgba(var(--little-sun-breath-rgb), 0) 72%
-    );
-    pointer-events: none;
-  }
-
+  // The quiet answer to a resting finger: a pool of the sun's own light around
+  // the fingertip - white, like all light on our own sky (THE HALO RULE in
+  // sun/sunSettle.ts; amber turned to a grey-brown smudge on the blue), and
+  // moonlight at night. Wide enough to be seen around the finger that covers
+  // its middle. Opacity and its slow ease are driven inline from the component.
+  .finger-rest-light,
   .finger-rest-bloom {
+    --light-rgb: 255, 255, 255;
+    --light: 0.62;
     position: absolute;
-    inset: 0;
-    // The "received": one soft outward swell of the little sun's own light when
-    // a rest completes, in place of the words snapping back. Same light as the
-    // warmth and the little sun's halo, a touch brighter at its peak so the
-    // acknowledgment reads, then dissolved to nothing. One-shot (forwards, no
-    // iteration) - deliberately never a repeating breath, per the fundamentals.
-    // Duration is driven inline from the component; the swell peaks early (35%)
-    // so the "received" lands well inside the parent's success fade.
+    left: calc(50% + var(--finger-x, 0px) - 170px);
+    top: calc(50% + var(--finger-y, 0px) - 170px);
+    width: 340px;
+    height: 340px;
+    // A Gaussian, exp(-(r / 0.44)^2): no edge of its own.
     background: radial-gradient(
       closest-side,
-      rgba(var(--little-sun-breath-rgb), 0.3) 0%,
-      rgba(var(--little-sun-breath-rgb), 0) 70%
+      rgba(var(--light-rgb), var(--light)) 0%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.95)) 10%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.81)) 20%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.63)) 30%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.44)) 40%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.27)) 50%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.15)) 60%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.07)) 70%,
+      rgba(var(--light-rgb), calc(var(--light) * 0.02)) 85%,
+      rgba(var(--light-rgb), 0) 100%
     );
     pointer-events: none;
+  }
+
+  // The "received": one soft outward swell of that light when a rest completes,
+  // in place of the words snapping back. One-shot (forwards, no iteration) -
+  // deliberately never a repeating breath, per the fundamentals. Duration is
+  // driven inline from the component; the swell peaks early (35%) so the
+  // "received" lands well inside the parent's success fade.
+  .finger-rest-bloom {
     transform-origin: center;
     animation-name: finger-rest-bloom;
     animation-timing-function: ease-out;
@@ -109,6 +114,15 @@
   }
 }
 
-.minded-6622-dark .finger-rest .finger-rest-pad {
-  --light: 0.09;
+.minded-6622-dark .finger-rest {
+  .finger-rest-pad {
+    --light-rgb: 200, 220, 255;
+    --light: 0.1;
+  }
+
+  .finger-rest-light,
+  .finger-rest-bloom {
+    --light-rgb: 200, 220, 255;
+    --light: 0.2;
+  }
 }

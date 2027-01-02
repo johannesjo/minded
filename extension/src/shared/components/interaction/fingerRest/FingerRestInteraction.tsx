@@ -4,9 +4,9 @@ import {
   FINGER_REST_CONFIRM_MS,
   FINGER_REST_CUE_FADE_MS,
   FINGER_REST_KEEP_ALIVE_TICK_MS,
+  FINGER_REST_LIGHT_IN_MS,
+  FINGER_REST_LIGHT_OUT_MS,
   FINGER_REST_MIN_MS,
-  FINGER_REST_WARMTH_IN_MS,
-  FINGER_REST_WARMTH_OUT_MS,
 } from "./fingerRest.const";
 
 interface FingerRestProps {
@@ -21,11 +21,11 @@ interface FingerRestProps {
  * and where the attention goes (feel it there) so a first-time meeting isn't a
  * guess, and a soft patch of light shows where to lay the finger down.
  * Press anywhere on the pad and rest; the
- * words and the patch dissolve, a warmth gathers under the fingertip, and
+ * words and the patch dissolve, light gathers around the fingertip, and
  * lifting continues on. Nothing is counted, timed on screen, or scored, and -
  * true to the wordless heart of it - there is nothing left to read once it has
- * begun; only the warmth remains. When the rest is long enough, lifting is met
- * by a single soft bloom of that warmth - a wordless "received" - and the words
+ * begun; only the light remains. When the rest is long enough, lifting is met
+ * by a single soft bloom of that light - a wordless "received" - and the words
  * stay gone; a too-short brush instead just lets the invitation fade back.
  *
  * Deliberately NOT a hold-to-unlock gate (the attention-check dark pattern):
@@ -33,15 +33,18 @@ interface FingerRestProps {
  * quick accidental brush just lets the invitation return. The rest zone is the
  * invitation itself, not the sun: the persistent sun keeps its own gestures
  * (tap ×3 / fling / drag) as the universal way through, and per the
- * fundamentals its calm stays a quiet presence - the warmth here responds
+ * fundamentals its calm stays a quiet presence - the light here responds
  * monotonically to the touch, never as a rhythmic breath.
  */
 export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
   const [getIsResting, setIsResting] = createSignal(false);
   // A completed rest: the finger has lifted after staying long enough. The
-  // words never come back from here - the warmth blooms once as the "received"
+  // words never come back from here - the light blooms once as the "received"
   // and the surface hands off to the parent's success fade.
   const [getIsConfirmed, setIsConfirmed] = createSignal(false);
+  // Where the finger lies, from the middle of the pad: the light is there, and
+  // not wherever the pad happens to be.
+  const [getTouch, setTouch] = createSignal({ x: 0, y: 0 });
 
   let restStartTS: number | undefined;
   let restingPointerId: number | undefined;
@@ -52,6 +55,18 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
       clearInterval(keepAliveInterval);
       keepAliveInterval = undefined;
     }
+  };
+
+  const moveLightTo = (e: PointerEvent): void => {
+    const pad = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    setTouch({
+      x: e.clientX - pad.left - pad.width / 2,
+      y: e.clientY - pad.top - pad.height / 2,
+    });
+  };
+
+  const handleRestMove = (e: PointerEvent): void => {
+    if (getIsResting() && e.pointerId === restingPointerId) moveLightTo(e);
   };
 
   const handleRestStart = (e: PointerEvent): void => {
@@ -65,6 +80,7 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     restingPointerId = e.pointerId;
+    moveLightTo(e);
 
     // Capture outside the interval so the reactive `props` access does not
     // trip the solid/reactivity lint rule (as UrgeSurfing does).
@@ -87,11 +103,11 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
     const restedMs = restStartTS !== undefined ? Date.now() - restStartTS : 0;
     restStartTS = undefined;
     if (restedMs >= FINGER_REST_MIN_MS) {
-      // Long enough: `isConfirmed` holds the words and pad hidden and the warmth
+      // Long enough: `isConfirmed` holds the words and pad hidden and the light
       // lit through the parent's success fade (see the opacity gates in the
       // render), so the invitation never snaps back. Set it before clearing
       // `isResting` as a belt-and-braces guard against any transient tick where
-      // both flags read false; the warmth then blooms once as the "received".
+      // both flags read false; the light then blooms once as the "received".
       setIsConfirmed(true);
       setIsResting(false);
       props.onSuccess();
@@ -117,12 +133,17 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
     <div class="finger-rest" onMouseMove={() => props.onCancelCountdown()}>
       <div
         class="finger-rest-zone"
+        style={{
+          "--finger-x": `${getTouch().x}px`,
+          "--finger-y": `${getTouch().y}px`,
+        }}
         onPointerDown={handleRestStart}
+        onPointerMove={handleRestMove}
         onPointerUp={handleRestEnd}
         onPointerCancel={handleRestInterrupted}
       >
         {/* The patch of light that shows where to lay the finger down. It fades
-            with the words as stillness begins - once resting, the warmth alone
+            with the words as stillness begins - once resting, the light alone
             marks the spot - and stays gone once a rest has completed. */}
         <div
           class="finger-rest-pad"
@@ -135,7 +156,7 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
           }}
         />
         <div
-          class="finger-rest-warmth"
+          class="finger-rest-light"
           aria-hidden="true"
           style={{
             opacity: getIsResting() || getIsConfirmed() ? 1 : 0,
@@ -143,15 +164,15 @@ export const FingerRestInteraction = (props: FingerRestProps): JSX.Element => {
               ? "none"
               : `opacity ${
                   getIsResting()
-                    ? FINGER_REST_WARMTH_IN_MS
-                    : FINGER_REST_WARMTH_OUT_MS
+                    ? FINGER_REST_LIGHT_IN_MS
+                    : FINGER_REST_LIGHT_OUT_MS
                 }ms ease-in-out`,
           }}
         />
         {/* The "received": a single soft bloom of the companion's light that
             swells outward once and dissolves when a rest completes - the calm
             confirmation in place of the words snapping back. One-shot only, and
-            skipped under reduced motion, where the steady warmth carries it. */}
+            skipped under reduced motion, where the steady light carries it. */}
         {getIsConfirmed() && !prefersReducedMotion() && (
           <div
             class="finger-rest-bloom"

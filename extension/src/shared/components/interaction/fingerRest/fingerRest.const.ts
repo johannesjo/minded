@@ -18,16 +18,16 @@ export const FINGER_REST_MIN_MS = 1200;
 export const FINGER_REST_CUE_FADE_MS = 900;
 
 /**
- * The warmth under the resting finger arrives slowly - a quiet response, not a
+ * The light around the resting finger arrives slowly - a quiet response, not a
  * reward animation - and releases a little quicker than it gathered.
  */
-export const FINGER_REST_WARMTH_IN_MS = 3000;
-export const FINGER_REST_WARMTH_OUT_MS = 1200;
+export const FINGER_REST_LIGHT_IN_MS = 3000;
+export const FINGER_REST_LIGHT_OUT_MS = 1200;
 
 /**
  * When a rest completes, lifting is met not by the words fading back (which read
  * as a jarring "field flashes in again" against the parent's success fade) but
- * by a single soft bloom of the companion's own light: the warmth swells once,
+ * by a single soft bloom of the companion's own light: it swells once,
  * outward, and dissolves - a wordless "received", never a reward badge or score.
  * The words stay gone once stillness has been kept. The bloom peaks early (~35%
  * in) so the acknowledgment lands well within the parent's ~700ms success fade;

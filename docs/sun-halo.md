@@ -8,11 +8,11 @@ a reason: its colour.
 
 **The sun's body may be warm; the light it casts is white.**
 
-Amber is *not* a day/night signal and *not* a role badge. On every surface we
+Amber is _not_ a day/night signal and _not_ a role badge. On every surface we
 control the sun's halo is white.
 
 The test is **what the sun stands on**, not which process draws it. Amber is for
-the sun on a background we *don't* control, where it has to announce itself or
+the sun on a background we _don't_ control, where it has to announce itself or
 read as a pale blob:
 
 - the Little Sun overlay, over arbitrary app content;
@@ -22,7 +22,7 @@ A widget that paints the app's **own sky** behind the sun — the prompt card, o
 both platforms — is our surface like any other. The sun glows white there.
 
 The departing hand-off is the one in-app state that warms, because it is
-mid-morph into the Little Sun: the warming *is* the hand-off, not a state the
+mid-morph into the Little Sun: the warming _is_ the hand-off, not a state the
 in-app sun ever holds.
 
 Why it matters: colour that changes with role turns the one continuous sun into
@@ -42,19 +42,19 @@ shapes do.
 Every sun in the app is the same `.minded-sun` div (`Sun.tsx` / `Sun.scss`).
 Only these differ:
 
-| Knob | Range | Set by |
-|---|---|---|
-| `--glow-color` | cool `200,220,255` ← **white** `255,255,255` → amber `255,214,115` | `glowColorForTemp`, from the drag temperature or a settle's `warmth` |
-| `--glow-intensity` | brightness of the bloom | drag ramp, floored at the rest glow; a settle may pin it |
-| `--glow-reach` | `1` broad (15/40/**80**px layers) · `0.2` snug (far plume collapsed) | a settle's `reach` |
-| `--minded-sun-face-edge` | the disc's own rim: `#fff` or warm `#fff5dc` | `RouteCmp.module.scss`, companion only |
+| Knob                     | Range                                                                | Set by                                                               |
+| ------------------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `--glow-color`           | cool `200,220,255` ← **white** `255,255,255` → amber `255,214,115`   | `glowColorForTemp`, from the drag temperature or a settle's `warmth` |
+| `--glow-intensity`       | brightness of the bloom                                              | drag ramp, floored at the rest glow; a settle may pin it             |
+| `--glow-reach`           | `1` broad (15/40/**80**px layers) · `0.2` snug (far plume collapsed) | a settle's `reach`                                                   |
+| `--minded-sun-face-edge` | the disc's own rim: `#fff` or warm `#fff5dc`                         | `RouteCmp.module.scss`, companion only                               |
 
 Plus one constant: a 1px warm hairline (`--sun-shadow`) rings the sun disc in
 every state. The moon replaces it with a white one.
 
 ## The light it casts on the sky
 
-The halo is the light *at* the sun. The sun also lights the sky *around* it: a
+The halo is the light _at_ the sun. The sun also lights the sky _around_ it: a
 broad, faint radial lift (`.sun-light` in Sun.tsx / Sun.scss, logic in
 `sunLight.ts`) - a near bloom just past the rim plus a very faint, wide lift.
 
@@ -80,6 +80,17 @@ A finger on the resting companion makes this light lean toward it
 moon), at most about one disc off-centre, and low enough by day that the disc's
 edge stays a clean cut. It fades when the finger lifts.
 
+Two pauses answer with the same light, away from the disc - white by day, the
+moon's cool `200,220,255` at night, never the Little Sun's amber (on our own blue
+it turns to a brown smudge):
+
+- **Finger rest** (`FingerRest.scss`): a soft pool gathers around the fingertip,
+  wherever on the pad it lies, and swells once when a rest is complete.
+- **The bell** (`BellRing.tsx`): at the strike one ring leaves the sun's rim and
+  travels out with a fine front and a long trail, gone when the tone is (4.5s) -
+  the in-app sibling of `BellSun.kt` below. Only ever outward, and once. The disc
+  itself stays still. Without motion it holds just off the rim and fades.
+
 Where the living day sky is drawn (`sky/livingSky/`) the sky itself carries this
 light - across the clouds and the air around the disc - so the pool leaves
 (`--sun-pool: 0`) and the disc's edge stays a clean cut. Only what leans toward a
@@ -90,27 +101,27 @@ Guard tests: `sunLight.test.ts`.
 
 ## Day (light theme → sun)
 
-| Where | Disc | Halo | Intensity | Reach |
-|---|---|---|---|---|
-| Companion, resting on the bottom bar | white + warm `#fff5dc` rim | white | 1.25 | snug |
-| Companion, hovered | same | white | 1.8 | snug |
-| Dragged up (let go) | white | cools toward `200,220,255` with drag distance | 1.25 | broad |
-| Dragged down (grounding) | white | white | 1.25 | broad |
-| Intervention, full size | white | white | 1.25 | broad |
-| Breath pause (scale .82) | white | white | 1.25 | broad |
-| Urge-surfing (looping pulse) | white | white | 1.25 | broad |
-| Time choices (scale .5) | white | white | 1.25 | broad |
-| Daily questions (+ orbit dots) | companion look | white | 1.25 | snug |
-| Daily-questions success bloom (.62) | white | white | 1.25 | broad |
-| **Departing → Little Sun** | white, shrinking to 40px (web) / 30px (Android) | **amber** | 1.0 | snug |
-| **Arriving ← Little Sun** | same corner + disc size, growing back to full | white | 1.0 | snug → broad |
+| Where                                | Disc                                            | Halo                                          | Intensity | Reach        |
+| ------------------------------------ | ----------------------------------------------- | --------------------------------------------- | --------- | ------------ |
+| Companion, resting on the bottom bar | white + warm `#fff5dc` rim                      | white                                         | 1.25      | snug         |
+| Companion, hovered                   | same                                            | white                                         | 1.8       | snug         |
+| Dragged up (let go)                  | white                                           | cools toward `200,220,255` with drag distance | 1.25      | broad        |
+| Dragged down (grounding)             | white                                           | white                                         | 1.25      | broad        |
+| Intervention, full size              | white                                           | white                                         | 1.25      | broad        |
+| Breath pause (scale .82)             | white                                           | white                                         | 1.25      | broad        |
+| Urge-surfing (looping pulse)         | white                                           | white                                         | 1.25      | broad        |
+| Time choices (scale .5)              | white                                           | white                                         | 1.25      | broad        |
+| Daily questions (+ orbit dots)       | companion look                                  | white                                         | 1.25      | snug         |
+| Daily-questions success bloom (.62)  | white                                           | white                                         | 1.25      | broad        |
+| **Departing → Little Sun**           | white, shrinking to 40px (web) / 30px (Android) | **amber**                                     | 1.0       | snug         |
+| **Arriving ← Little Sun**            | same corner + disc size, growing back to full   | white                                         | 1.0       | snug → broad |
 
-The snug reach on the companion is *not* about colour: this low on the bar the
+The snug reach on the companion is _not_ about colour: this low on the bar the
 broad bloom's far plume gets clipped by the screen edge below, pulling the disc's
 visible mass upward off the icon line (#106).
 
 The last two rows are the same morph in opposite directions, and only one of them
-warms. The halo answers to the surface the sun is *moving onto*: departing, that
+warms. The halo answers to the surface the sun is _moving onto_: departing, that
 is arbitrary app content, so it warms on the way out; arriving, it is our own sky,
 so it comes home white and the morph is pure size and position. Position, disc
 size and reach mirror exactly — `sunArriveSettle` / `sunArriveSettleAt` are the
@@ -163,7 +174,7 @@ deepening, not a still picture about to be wiped.
 
 The sun is never part of that sweep. Each disc on screen gets its own capture
 layer (played by a small injected stylesheet - `skyTurnStylesheet` - with the
-`-webkit-mask` twins older WebViews need) and stays one disc turning: the moon face fades in *over* the sun face
+`-webkit-mask` twins older WebViews need) and stays one disc turning: the moon face fades in _over_ the sun face
 (the face underneath stays opaque, so the disc never goes translucent mid-flip),
 over `--dur-sky-turn`, and the halo, the moon's cool pool and the light it
 casts on the sky (`.sun-light`) ease with it (`sunVariantMorph.ts`, Sun.scss)
@@ -180,12 +191,13 @@ and turns inside the sweep instead of popping through what covers it.
 
 A tap, key or scroll during the turn lands on the transition, not the page, so
 it hurries the rest of the turn - the sky and the disc's own delayed turn alike
+
 - to a close in ~0.3 s instead, and the next one reaches the sun. The disc's
-slow turn beat ends the moment the turn lands (`SKY_TURN_SETTLED_EV`), so the
-next glide never drags a slow halo. Reduced motion, a hidden page
-(a resume lands on the new sky) and WebViews without View Transitions get the
-plain flip; a runtime without masks gets the two skies dissolving on the
-turn's beat.
+  slow turn beat ends the moment the turn lands (`SKY_TURN_SETTLED_EV`), so the
+  next glide never drags a slow halo. Reduced motion, a hidden page
+  (a resume lands on the new sky) and WebViews without View Transitions get the
+  plain flip; a runtime without masks gets the two skies dissolving on the
+  turn's beat.
 
 On the widget card, night opens on the **nightfall** face (`widget_sky_nightfall`):
 the dark sky with the app's own afterglow layers baked in at `--night-afterglow`
@@ -202,19 +214,19 @@ not a halo.
 
 ### On a background we don't control — amber
 
-| Where | Look |
-|---|---|
-| Little Sun, Android native overlay (`LittleSun.kt`) | **white** disc (`SUN_COLOR = Color.White`) + amber radial glow `#ffd673`, 30dp. Night: `#eef2ff` disc, `#bed2ff` glow |
-| Little Sun, in the WebView (`--little-sun-bg`) | amber gradient face `#ffe487→#ffb24f→#f2823c` + `--little-sun-shadow` amber halo, 40px |
-| Little Sun, web extension | the same CSS one, but the face is pinned to `#fff` — it reads fine as a pale disc on a web page, where the Android overlay over arbitrary app content did not |
-| Little Sun **glint** (both) | every N min the sun stays with a session, timed or open-ended (Settings → "Glow reminder": 5/10/15/30, default 5, or off) (`LittleSunGlint.kt` / `littleSunGlint.ts`), its halo brightens for a moment and settles back (~1s rise, ~3s settle) — a wordless reminder that a pause is there. Brightness only, in the halo's own colour (amber by day, cool by night) and within the same bound, so it never reads as a breath. Not within 3 min of a hand-back to the pause (a timed session ending, the web re-question, grace running out, an Android "later" week), not mid-drag or while the bell rings through it; off under reduced motion (web: `prefers-reduced-motion`; Android: animations removed). On the web a counting-up sun already re-shows the pause every 15 min, which restarts the glint clock - so there the 15/30 min choices rarely glint in an open-ended stay |
+| Where                                                   | Look                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Little Sun, Android native overlay (`LittleSun.kt`)     | **white** disc (`SUN_COLOR = Color.White`) + amber radial glow `#ffd673`, 30dp. Night: `#eef2ff` disc, `#bed2ff` glow                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Little Sun, in the WebView (`--little-sun-bg`)          | amber gradient face `#ffe487→#ffb24f→#f2823c` + `--little-sun-shadow` amber halo, 40px                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Little Sun, web extension                               | the same CSS one, but the face is pinned to `#fff` — it reads fine as a pale disc on a web page, where the Android overlay over arbitrary app content did not                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Little Sun **glint** (both)                             | every N min the sun stays with a session, timed or open-ended (Settings → "Glow reminder": 5/10/15/30, default 5, or off) (`LittleSunGlint.kt` / `littleSunGlint.ts`), its halo brightens for a moment and settles back (~1s rise, ~3s settle) — a wordless reminder that a pause is there. Brightness only, in the halo's own colour (amber by day, cool by night) and within the same bound, so it never reads as a breath. Not within 3 min of a hand-back to the pause (a timed session ending, the web re-question, grace running out, an Android "later" week), not mid-drag or while the bell rings through it; off under reduced motion (web: `prefers-reduced-motion`; Android: animations removed). On the web a counting-up sun already re-shows the pause every 15 min, which restarts the glint clock - so there the 15/30 min choices rarely glint in an open-ended stay            |
 | Mindfulness bell, Android native overlay (`BellSun.kt`) | the Little Sun's disc and amber glow (`SunDisc`), at the centre of the screen (where an intervention's sun first appears, so a takeover hands off in place: the intervention's sun grows out of the bell's), with a light dim over the rest of the screen - the deep blue of the night sky, not black, so the world quiets like dusk rather than greying out like a dialog - that comes and goes with the sun and leaves a clear circle around it; nothing of it takes a touch. At the strike a ring of the same amber light leaves the sun's rim and travels outward, thinning as it fades with the audible tone — only ever outward (never a swell that draws back in, which would read as a breath), never a second colour. Night: the moon's cool halo. When the Little Sun or the widget's sun is already in view, the bell brings no disc: the ring leaves that sun's rim instead (one sun) |
-| Small widget, Android | `ic_sun_widget_day.xml` — white disc, faint gold rim, amber bloom `@ .28`; transparent on the wallpaper |
-| Small widget, iOS | `CompanionSun` with `onOwnSky: false` — same disc, amber bloom `255,214,115 @ .28`; clear container background |
-| Night moon, both widgets | tonight's phase (`WidgetMoon`): the drawn moon with its night side veiled by the app's earthshine (`#1c3160 @ .94` at nightfall and in the blue hour; `#081536` on a full night's card and on the wallpaper), its edge soft and the light beside it grazing; the cool halo leans to the lit side and tucks in behind a thin moon, as in app |
-| Lock Screen + tinted/clear Home Screen, iOS | `SunGlyph` — no colour at all: the system keeps only alpha there and paints its own tint, so a solid disc in a faint ring by day, a hollow one at night; the halo rule has nothing to decide |
+| Small widget, Android                                   | `ic_sun_widget_day.xml` — white disc, faint gold rim, amber bloom `@ .28`; transparent on the wallpaper                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Small widget, iOS                                       | `CompanionSun` with `onOwnSky: false` — same disc, amber bloom `255,214,115 @ .28`; clear container background                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Night moon, both widgets                                | tonight's phase (`WidgetMoon`): the drawn moon with its night side veiled by the app's earthshine (`#1c3160 @ .94` at nightfall and in the blue hour; `#081536` on a full night's card and on the wallpaper), its edge soft and the light beside it grazing; the cool halo leans to the lit side and tucks in behind a thin moon, as in app                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Lock Screen + tinted/clear Home Screen, iOS             | `SunGlyph` — no colour at all: the system keeps only alpha there and paints its own tint, so a solid disc in a faint ring by day, a hollow one at night; the halo rule has nothing to decide                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-Note there are *two* Little Suns on Android: the native Compose overlay
+Note there are _two_ Little Suns on Android: the native Compose overlay
 (`LittleSun.kt`, 30dp, white disc) and the CSS one the WebView draws
 (`--little-sun-bg`, 40px, amber face). They have different disc sizes and
 different faces — `sunSettle.ts` keeps a departing target for each
@@ -226,18 +238,18 @@ wearing it.
 
 ### On the app's own sky — white
 
-| Where | Look |
-|---|---|
-| Prompt card, Android | `ic_sun_widget_day_on_sky.xml` — same disc and rim, **white** bloom at the same `@ .28`; over `widget_sky_*` |
-| Prompt card, iOS | `CompanionSun(onOwnSky: true)` — same, over the matching sky image |
-| Widget-picker still, Android | `widget_preview_card.xml` — mirrors the card, so it uses the white-bloom drawable too |
+| Where                              | Look                                                                                                                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prompt card, Android               | `ic_sun_widget_day_on_sky.xml` — same disc and rim, **white** bloom at the same `@ .28`; over `widget_sky_*`                                                                                                        |
+| Prompt card, iOS                   | `CompanionSun(onOwnSky: true)` — same, over the matching sky image                                                                                                                                                  |
+| Widget-picker still, Android       | `widget_preview_card.xml` — mirrors the card, so it uses the white-bloom drawable too                                                                                                                               |
 | Fresh-arrival sun, Android overlay | `SunDisc` in `InteractionWindow.FreshArrivalSun` with `onOwnSky` true while it waits — white disc, **white** glow, over the native loading sky. Night: `#eef2ff` disc, `#bed2ff` glow, like every other native disc |
 
 The card paints the same sky the app does, so the sun on it is on our surface and
 follows the in-app rule. Only the bloom's colour differs between each pair of
 twins — same stops, same alpha, same disc — so keep them in step.
 
-The fresh-arrival sun is the same test applied to a *native* disc. When an
+The fresh-arrival sun is the same test applied to a _native_ disc. When an
 intervention fires on Android the WebView needs a beat to boot, so the overlay
 paints its own loading sky (`LoadingSky.kt`, mirroring the WebView's ambient sky)
 and greets the user with a native Compose disc that glides to the measured web
@@ -250,14 +262,14 @@ hand-off.
 Two suns in that file answer differently, and neither is a fixed property of its
 call site:
 
-- The **corner hand-off** placeholder *is* the Little Sun that just left the
+- The **corner hand-off** placeholder _is_ the Little Sun that just left the
   blocked app. It waits on our loading sky too — for up to
   `CORNER_PLACEHOLDER_FALLBACK_MS` (1.5 s), not a blink — but the arriving web sun
   mounts at `warmth: 1` (`sunDepartSettleAt`) and warms back to white as it glides
   home, so both sides are amber at the swap. It keeps `SunDisc()`'s default.
 - The **fresh-arrival** disc is also the escape hatch: tapping it retargets the
   same disc to the saved Little Sun rest, glides it there, and cross-fades into
-  the real (amber) Little Sun. So `onOwnSky` is a *state* — true while it waits,
+  the real (amber) Little Sun. So `onOwnSky` is a _state_ — true while it waits,
   false once it is morphing away — and `SunDisc` eases between the two colours
   over `glowMorphMs`, passed as the glide's own duration. The warming lands with
   the position.

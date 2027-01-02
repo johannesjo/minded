@@ -28,3 +28,10 @@ export const BELL_CONFIRM_FADE_MS = 900;
  * tick). Stops once the confirmation is up.
  */
 export const BELL_KEEP_ALIVE_TICK_MS = 200;
+
+/**
+ * How long the strike's light travels: the audible part of the tone.
+ * single-bell.mp3 is under -60 dB from here on, so light and sound fade into
+ * the silence together (the native bell's MAX_VISIBLE_DECAY_MS, BellSun.kt).
+ */
+export const BELL_RING_MS = 4500;

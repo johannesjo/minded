@@ -54,13 +54,16 @@
 // top of each mode's own opacity work (e.g. the emotion-labeling / urge-surfing
 // step cross-fades) without fighting it. A short, soft rise on the voice curve,
 // so a mode without a spoken prompt settles the same calm way one with it does.
-// Three exclusions keep their own, finer reveals: the question wrapper and any
+// Four exclusions keep their own, finer reveals: the question wrapper, the
+// bell's ring (light, which starts exactly where the sun is) and any
 // `.voice-follow-scope` (the prompt arrives word by word and its choices follow
 // after it - see voiceReveal.scss; a block rise on top would double it), and
 // the sun-instructions overlay (a separate `.interaction-content` with a
 // line-by-line reveal).
 .interaction-content:not(.sun-instructions-overlay)
-  > *:not(#minded-6622-question-wrapper):not(.voice-follow-scope) {
+  > *:not(#minded-6622-question-wrapper):not(.voice-follow-scope):not(
+    .bell-ring-holder
+  ) {
   animation: interactionRise 0.9s var(--ease-voice) 0.2s both;
 
   // Reduced-motion asks for calm-without-motion: keep the opacity fade, drop
