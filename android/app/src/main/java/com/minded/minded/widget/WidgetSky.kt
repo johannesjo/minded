@@ -15,10 +15,10 @@ package com.minded.minded.widget
  * the drawable mapping lives in MyAppWidget.
  */
 enum class WidgetSky {
-    DAWN, MORNING, MIDDAY, AFTERNOON, DUSK, NIGHTFALL, NIGHT;
+    DAWN, MORNING, MIDDAY, AFTERNOON, DUSK, NIGHTFALL, NIGHT, BLUE_HOUR;
 
-    /** One of the two dark skies - the moon's, never under text. */
-    val isNight: Boolean get() = this == NIGHTFALL || this == NIGHT
+    /** One of the dark skies - the moon's, never under text. */
+    val isNight: Boolean get() = this == NIGHTFALL || this == NIGHT || this == BLUE_HOUR
 
     companion object {
         /**
@@ -39,6 +39,15 @@ enum class WidgetSky {
         const val NIGHTFALL_MIN_AFTERGLOW = 0.35
 
         /**
+         * The twilight (WidgetSun.Moment.twilight) from which a night with no
+         * sunset left in it shows its blue hour: the daylight coming back before
+         * dawn - some 40 minutes of it at mid latitudes - or never quite gone, in
+         * a northern June. Baked at BLUE_HOUR_TWILIGHT_LEVEL, and balanced on it
+         * like nightfall. The fixed clock has no blue hour, in the app either.
+         */
+        const val BLUE_HOUR_MIN_TWILIGHT = 0.35
+
+        /**
          * The sky for a given local hour-of-day (0–23; other values wrap). The
          * steps are the app's ambient keyframes (skyTimeline.ts) on whole hours:
          * dawn from the 06 day-start, then morning 09, midday 13, afternoon 17
@@ -52,7 +61,7 @@ enum class WidgetSky {
          */
         fun forHour(hour: Int): WidgetSky =
             if (SunWidgetPhase.forHour(hour) == SunWidgetPhase.NIGHT) {
-                forAfterglow(WidgetSun.nightAfterglowAt(hour.mod(24).toDouble()))
+                forNight(WidgetSun.nightAfterglowAt(hour.mod(24).toDouble()), twilight = 0.0)
             } else {
                 forSkyHour(hour.mod(24).toDouble())
             }
@@ -63,14 +72,22 @@ enum class WidgetSky {
          * reaches the dusk face early, just as the app's sky does - bucketed onto
          * the same faces as [forHour]. Night is the moment's own, so the dark sky,
          * the moon, and the wordless card still turn over together - and the
-         * night's first stretch keeps the sunset's afterglow, like the app's.
+         * night's first stretch keeps the sunset's afterglow and its last one the
+         * coming daylight, like the app's.
          */
         fun forMoment(moment: WidgetSun.Moment): WidgetSky =
-            if (moment.isNight) forAfterglow(moment.afterglow) else forSkyHour(moment.skyHour)
+            if (moment.isNight) {
+                forNight(moment.afterglow, moment.twilight)
+            } else {
+                forSkyHour(moment.skyHour)
+            }
 
-        /** The dark face for a night's afterglow: nightfall, then deep night. */
-        internal fun forAfterglow(afterglow: Double): WidgetSky =
-            if (afterglow >= NIGHTFALL_MIN_AFTERGLOW) NIGHTFALL else NIGHT
+        /** The dark face: nightfall, then deep night, then the blue hour. */
+        internal fun forNight(afterglow: Double, twilight: Double): WidgetSky = when {
+            afterglow >= NIGHTFALL_MIN_AFTERGLOW -> NIGHTFALL
+            twilight >= BLUE_HOUR_MIN_TWILIGHT -> BLUE_HOUR
+            else -> NIGHT
+        }
 
         /** The light-sky face for a palette-clock hour (the day buckets only). */
         internal fun forSkyHour(skyHour: Double): WidgetSky = when {

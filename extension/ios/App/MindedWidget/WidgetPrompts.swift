@@ -240,20 +240,18 @@ enum WidgetPrompts {
     /// WidgetKit twin of Kotlin's `nextChangeMillis`, timed to the real sun. By
     /// day: the next quarter-hour line step or the dusk flip, whichever comes
     /// first (the real sun's flips land on any minute, not a slot edge); across
-    /// the wordless night nothing changes until the dawn that brings the first
-    /// line back - except, early in the night, the card's nightfall face giving
-    /// way to the deep night one as the afterglow drains - so two entries span
-    /// the night (one, after the nightfall). The sky's face steps ride the
-    /// quarter-hour day cadence. If the sun never flips within two days (polar
+    /// the wordless night the sky's next face: the end of nightfall, the blue
+    /// hour, then the dawn that brings the first line back - so three entries
+    /// span the night. By day the sky's face steps ride the quarter-hour
+    /// cadence. If the sun never flips within two days (polar
     /// night), it re-checks after a day rather than never. DST/timezone-safe via
     /// `Calendar`; never returns `date` itself.
     static func nextChange(after date: Date, calendar: Calendar = .current) -> Date? {
-        let flip = WidgetSun.nextNightFlip(after: date, calendar: calendar)
         if WidgetSun.moment(at: date, calendar: calendar).isNight {
-            let nightfall = WidgetSun.nextNightfallFlip(after: date, calendar: calendar)
-            return [flip, nightfall].compactMap { $0 }.min()
+            return WidgetSun.nextFaceFlip(after: date, calendar: calendar)
                 ?? date.addingTimeInterval(24 * 3600)
         }
+        let flip = WidgetSun.nextNightFlip(after: date, calendar: calendar)
         let nextSlot = stride(from: 0, to: 60, by: slotMinutes)
             .compactMap { minute in
                 calendar.nextDate(

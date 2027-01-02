@@ -17,6 +17,7 @@ class WidgetSunTest {
         val isNight: Boolean,
         val skyHour: Double,
         val afterglow: Double,
+        val twilight: Double,
     )
 
     // Expected values computed by the app's own solarSky.skyMomentAt - so the
@@ -24,20 +25,23 @@ class WidgetSunTest {
     // widgetSolarMirror.test.ts re-derives every row from the TS on each jest
     // run, so this table can't silently drift from the app.
     private val fixtures = listOf(
-        Fixture("Europe/Berlin", 1782066600000L, false, 18.2673, 0.0000),
-        Fixture("Europe/Berlin", 1782073800000L, true, 19.0000, 0.8512),
-        Fixture("Europe/Berlin", 1797870600000L, true, 19.0000, 0.3306),
-        Fixture("Europe/Berlin", 1797840000000L, false, 8.6009, 0.0000),
-        Fixture("Europe/Berlin", 1774000800000L, false, 12.5429, 0.0000),
-        Fixture("Australia/Sydney", 1782025200000L, false, 18.7688, 0.0000),
-        Fixture("America/New_York", 1792188000000L, false, 18.4402, 0.0000),
-        Fixture("America/New_York", 1792162800000L, false, 12.0615, 0.0000),
-        Fixture("Asia/Tokyo", 1767594600000L, false, 17.2589, 0.0000),
+        Fixture("Europe/Berlin", 1782066600000L, false, 18.2673, 0.0000, 0.0000),
+        Fixture("Europe/Berlin", 1782073800000L, true, 19.0000, 0.8512, 0.7245),
+        Fixture("Europe/Berlin", 1797870600000L, true, 19.0000, 0.3306, 0.1093),
+        Fixture("Europe/Berlin", 1797840000000L, false, 8.6009, 0.0000, 0.0000),
+        Fixture("Europe/Berlin", 1774000800000L, false, 12.5429, 0.0000, 0.0000),
+        Fixture("Australia/Sydney", 1782025200000L, false, 18.7688, 0.0000, 0.0000),
+        Fixture("America/New_York", 1792188000000L, false, 18.4402, 0.0000, 0.0000),
+        Fixture("America/New_York", 1792162800000L, false, 12.0615, 0.0000, 0.0000),
+        Fixture("Asia/Tokyo", 1767594600000L, false, 17.2589, 0.0000, 0.0000),
         // A Berlin October evening: nightfall (19:00), deep night (20:30), and
         // the pre-dawn - night, but never any afterglow (it is the sunset's).
-        Fixture("Europe/Berlin", 1792256400000L, true, 19.0000, 0.6976),
-        Fixture("Europe/Berlin", 1792261800000L, true, 19.0000, 0.0000),
-        Fixture("Europe/Berlin", 1792294200000L, true, 6.0000, 0.0000),
+        // Then the blue hour: that morning, and all through a Stockholm June night.
+        Fixture("Europe/Berlin", 1792256400000L, true, 19.0000, 0.6976, 0.4866),
+        Fixture("Europe/Berlin", 1792261800000L, true, 19.0000, 0.0000, 0.0000),
+        Fixture("Europe/Berlin", 1792294200000L, true, 6.0000, 0.0000, 0.0000),
+        Fixture("Europe/Berlin", 1792299300000L, true, 6.0000, 0.0000, 0.6108),
+        Fixture("Europe/Stockholm", 1782084600000L, true, 6.0000, 0.0000, 0.6041),
     )
 
     @Test
@@ -48,6 +52,7 @@ class WidgetSunTest {
             assertEquals(f.isNight, moment.isNight, "${f.zone} @ ${f.epochMillis}")
             assertEquals(f.skyHour, moment.skyHour, 0.001, "${f.zone} @ ${f.epochMillis}")
             assertEquals(f.afterglow, moment.afterglow, 0.001, "${f.zone} @ ${f.epochMillis}")
+            assertEquals(f.twilight, moment.twilight, 0.001, "${f.zone} @ ${f.epochMillis}")
         }
     }
 
@@ -100,7 +105,7 @@ class WidgetSunTest {
         val berlin = ZoneId.of("Europe/Berlin")
         val dusk = ZonedDateTime.of(2026, 10, 17, 18, 40, 0, 0, berlin).toInstant().toEpochMilli()
         assertEquals(WidgetSky.NIGHTFALL, WidgetSky.forMoment(WidgetSun.momentAt(dusk, berlin)))
-        val end = assertNotNull(WidgetSun.nextNightfallFlip(dusk, berlin))
+        val end = assertNotNull(WidgetSun.nextFaceFlip(dusk, berlin))
         // The app's own sky crosses the threshold at 19:33 that evening.
         val local = java.time.Instant.ofEpochMilli(end).atZone(berlin)
         assertEquals(19, local.hour)
@@ -109,6 +114,36 @@ class WidgetSunTest {
         assertEquals(
             WidgetSky.NIGHTFALL,
             WidgetSky.forMoment(WidgetSun.momentAt(end - 60_000L, berlin)),
+        )
+    }
+
+    @Test
+    fun `the faces of a night follow each other as the app's sky does`() {
+        fun facesFrom(zone: String, month: Int, day: Int, hour: Int): List<String> {
+            val id = ZoneId.of(zone)
+            var t = ZonedDateTime.of(2026, month, day, hour, 0, 0, 0, id).toInstant().toEpochMilli()
+            val faces = mutableListOf<String>()
+            do {
+                t = assertNotNull(WidgetSun.nextFaceFlip(t, id))
+                val sky = WidgetSky.forMoment(WidgetSun.momentAt(t, id))
+                val at = java.time.Instant.ofEpochMilli(t).atZone(id)
+                faces.add("%s %02d:%02d".format(sky, at.hour, at.minute))
+            } while (sky.isNight)
+            return faces
+        }
+        assertEquals(
+            listOf("NIGHTFALL 18:31", "NIGHT 19:32", "BLUE_HOUR 06:37", "DAWN 07:15"),
+            facesFrom("Europe/Berlin", 10, 17, 18),
+        )
+        // Never dark at all: the daylight stays, blue, once the sunset has gone.
+        assertEquals(
+            listOf("NIGHTFALL 22:51", "BLUE_HOUR 23:56", "DAWN 02:48"),
+            facesFrom("Europe/Stockholm", 6, 21, 22),
+        )
+        // With no place there is only the clock, which has no blue hour.
+        assertEquals(
+            listOf("NIGHTFALL 19:00", "NIGHT 20:18", "DAWN 06:00"),
+            facesFrom("UTC", 6, 21, 18),
         )
     }
 

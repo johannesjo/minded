@@ -39,9 +39,10 @@ enum WidgetStars {
         let stars: [FigureStar]
     }
 
-    /// How far the stars are out on the two dark faces (the app's starDepth).
+    /// How far the stars are out on the dark faces (the app's starDepth).
     private static let nightDepth = 1.0
     private static let nightfallDepth = 0.4
+    private static let blueHourDepth = 0.2
 
     // The app's constellations (sky/widgetConstellations.ts, which says how to
     // read these; widgetSolarMirror.test.ts pins them).
@@ -174,9 +175,14 @@ enum WidgetStars {
     /// The stars of a card `width` x `height` with a moon of `moonRadius` in its
     /// middle.
     static func stars(
-        width: Double, height: Double, moonRadius: Double, figure: Figure, isNightfall: Bool
+        width: Double, height: Double, moonRadius: Double, figure: Figure, sky: WidgetSky
     ) -> [Star] {
-        let depth = isNightfall ? nightfallDepth : nightDepth
+        let depth: Double
+        switch sky {
+        case .nightfall: depth = nightfallDepth
+        case .blueHour: depth = blueHourDepth
+        default: depth = nightDepth
+        }
         let moonBerth = max(moonRadius * moonBerthRadii, moonBerthMin)
         let placed = place(figure, width: width, height: height, moonBerth: moonBerth)
         // A small figure has finer stars, or its glows would run together.
@@ -235,7 +241,7 @@ enum WidgetStars {
 struct WidgetStarsView: View {
     let figure: WidgetStars.Figure
     let moonRadius: Double
-    let isNightfall: Bool
+    let sky: WidgetSky
 
     var body: some View {
         GeometryReader { geo in
@@ -244,7 +250,7 @@ struct WidgetStarsView: View {
                 height: Double(geo.size.height),
                 moonRadius: moonRadius,
                 figure: figure,
-                isNightfall: isNightfall
+                sky: sky
             )
             let glows = stars.filter { $0.isGlow }
             let looks = Self.alike(stars.filter { !$0.isGlow })

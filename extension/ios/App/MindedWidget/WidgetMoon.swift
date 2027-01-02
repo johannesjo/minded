@@ -25,16 +25,16 @@ enum WidgetMoon {
     /// The new moon of 2000-01-06 18:14 UTC - lunarPhase.ts's reference epoch.
     private static let referenceNewMoon = Date(timeIntervalSince1970: 947_182_440)
 
-    /// The earthshine at nightfall: the dark side's colour and how much it veils.
-    /// The app's, a third of the way to its blue hour, as the card's sky is.
-    static let earthshineRGB = (r: 0x21, g: 0x34, b: 0x5D)
+    /// The earthshine: how much of the night side it veils, and in which colour.
     static let earthshineOpacity = 0.94
 
-    /// The same where the sky behind is a full night's: in the middle of a card it
-    /// is darker than where the moon stands in the app, and out on a wallpaper
-    /// there is no telling. A dark side much lighter than its sky reads as a coin.
-    static let earthshineDeepRGB = (r: 0x08, g: 0x15, b: 0x36)
-    static let earthshineDeepOpacity = 0.94
+    /// The dark side's colour on a sky; out on a wallpaper, a full night's. The
+    /// widgets' own, not the app's: the moon stands in the middle of a card, where
+    /// the sky is darker than at its place in the app. Much lighter than its sky, a
+    /// dark side reads as a coin.
+    static func earthshine(on sky: WidgetSky) -> (r: Int, g: Int, b: Int) {
+        sky == .night ? (r: 0x08, g: 0x15, b: 0x36) : (r: 0x1C, g: 0x31, b: 0x60)
+    }
 
     /// The night side is laid down twice: its edge, and a wide, faint one over the
     /// lit side, where the sun only grazes the ground. The softness of each is a

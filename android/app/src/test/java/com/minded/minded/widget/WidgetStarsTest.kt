@@ -25,8 +25,8 @@ class WidgetStarsTest {
     private val figures =
         listOf(1, 5, 8, 10).map { figure(it) } + listOf(1, 6).map { figure(it, isSouth = true) }
 
-    private fun Card.stars(figure: WidgetStars.Figure, isNightfall: Boolean = false) =
-        WidgetStars.starsFor(width, height, moonRadius, figure, isNightfall)
+    private fun Card.stars(figure: WidgetStars.Figure, sky: WidgetSky = WidgetSky.NIGHT) =
+        WidgetStars.starsFor(width, height, moonRadius, figure, sky)
 
     @Test
     fun `the constellation stands whole in the card, clear of the moon`() {
@@ -58,14 +58,16 @@ class WidgetStarsTest {
     }
 
     @Test
-    fun `the sky stands still, and only its first stars are out at nightfall`() {
+    fun `the sky stands still, and only its first stars are out beside the day`() {
         for (card in cards) {
             val night = card.stars(figures[0])
             assertEquals(night, card.stars(figures[0]))
-            val nightfall = card.stars(figures[0], isNightfall = true)
+            val nightfall = card.stars(figures[0], WidgetSky.NIGHTFALL)
             assertTrue(nightfall.size < night.size * 0.7)
+            val blueHour = card.stars(figures[0], WidgetSky.BLUE_HOUR)
+            assertTrue(blueHour.size < nightfall.size)
             val places = night.map { it.x to it.y }.toSet()
-            assertTrue(nightfall.all { (it.x to it.y) in places })
+            assertTrue((nightfall + blueHour).all { (it.x to it.y) in places })
             // Left to the moon and the horizon: the lower quarter of the card.
             assertTrue(night.all { it.y < card.height * 0.75 })
         }

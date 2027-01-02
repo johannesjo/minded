@@ -28,7 +28,7 @@ import { moonPhaseAt, SYNODIC_MONTH_DAYS } from "@src/shared/sky/lunarPhase";
  *   (the JVM test then checks Kotlin against those same rows),
  * - every Swift source and resource is actually wired into the widget target
  *   (it's added programmatically on CI; a file left out fails the archive),
- * - the card's nightfall face bakes the app's own afterglow layers, and every
+ * - the card's nightfall and blue-hour faces bake the app's own layers, and every
  *   card face has its render on both platforms.
  *
  * Sibling to widgetClockMirror.test.ts (the fixed-clock fallback) and
@@ -138,7 +138,7 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     const source = read(`${ANDROID_TEST}/WidgetSunTest.kt`);
     const rows = [
       ...source.matchAll(
-        /Fixture\("([^"]+)", (\d+)L, (true|false), (-?\d+\.\d+), (-?\d+\.\d+)\)/g,
+        /Fixture\("([^"]+)", (\d+)L, (true|false), ([\d.]+), ([\d.]+), ([\d.]+)\)/g,
       ),
     ];
     expect(rows.length).toBeGreaterThanOrEqual(5);
@@ -146,7 +146,10 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     // afterglow port is exercised where it picks a face.
     expect(rows.some((r) => Number(r[5]) >= 0.35)).toBe(true);
     expect(rows.some((r) => r[3] === "true" && Number(r[5]) < 0.35)).toBe(true);
-    for (const [, zone, ms, isNight, skyHour, afterglow] of rows) {
+    expect(rows.some((r) => r[5] === "0.0000" && Number(r[6]) >= 0.35)).toBe(
+      true,
+    );
+    for (const [, zone, ms, isNight, skyHour, afterglow, twilight] of rows) {
       const location = locationForTimeZone(zone);
       expect(location).not.toBeNull();
       const moment = skyMomentAt(new Date(Number(ms)), location);
@@ -157,6 +160,7 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
       });
       expect(moment.hour).toBeCloseTo(Number(skyHour), 3);
       expect(moment.afterglow).toBeCloseTo(Number(afterglow), 3);
+      expect(moment.twilight).toBeCloseTo(Number(twilight), 3);
     }
   });
 
@@ -180,22 +184,11 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     const full = Number(tsConst("FULL_MOON_ILLUMINATION"));
     expect(nativeNumber(kotlin, "FULL_MOON_ILLUMINATION")).toBe(full);
     expect(nativeNumber(swift, "fullMoonIllumination")).toBe(full);
-    // The card's earthshine at nightfall: a third of the way to the blue hour.
-    const [night, blueHour] = ["EARTHSHINE_RGB", "EARTHSHINE_TWILIGHT_RGB"].map(
-      (name) => tsConst(name).match(/0x\w+/g)!.map(Number),
-    );
-    const [r, g, b] = night.map((v, i) =>
-      Math.round(v + (blueHour[i] - v) / 3)
-        .toString(16)
-        .toUpperCase(),
-    );
-    expect(kotlin).toContain(`EARTHSHINE_RGB = 0x${r}${g}${b}`);
-    expect(swift).toContain(`(r: 0x${r}, g: 0x${g}, b: 0x${b})`);
-    // … and the widgets' own for a full night's sky, alike on both.
-    expect(kotlin).toContain("EARTHSHINE_DEEP_RGB = 0x081536");
-    expect(swift).toContain("(r: 0x08, g: 0x15, b: 0x36)");
-    expect(nativeNumber(swift, "earthshineDeepOpacity")).toBe(
-      nativeNumber(kotlin, "EARTHSHINE_DEEP_OPACITY"),
+    // The dark side's colour is the widgets' own, alike on both.
+    expect(kotlin).toContain("TWILIGHT_EARTHSHINE = 0x1C3160");
+    expect(kotlin).toContain("NIGHT_EARTHSHINE = 0x081536");
+    expect(swift).toContain(
+      "sky == .night ? (r: 0x08, g: 0x15, b: 0x36) : (r: 0x1C, g: 0x31, b: 0x60)",
     );
     // Where the glow stands beside a moon that isn't full.
     for (const [name, swiftName] of [
@@ -277,6 +270,7 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
     for (const [name, swiftName] of [
       ["NIGHT_DEPTH", "nightDepth"],
       ["NIGHTFALL_DEPTH", "nightfallDepth"],
+      ["BLUE_HOUR_DEPTH", "blueHourDepth"],
       ["MARGIN", "margin"],
       ["MOON_BERTH_RADII", "moonBerthRadii"],
       ["MOON_BERTH_MIN", "moonBerthMin"],
@@ -310,7 +304,7 @@ describe("the widgets' true sky mirrors solarSky (native ports ↔ TS)", () => {
   });
 });
 
-describe("the widget card's nightfall face (gen_loading_sky.py ↔ the app's sky)", () => {
+describe("the widget card's twilight faces (gen_loading_sky.py ↔ the app's sky)", () => {
   const GEN = "../android/tools/gen_loading_sky.py";
 
   /** A `NAME = <number>` from the generator. */
@@ -358,20 +352,28 @@ describe("the widget card's nightfall face (gen_loading_sky.py ↔ the app's sky
     );
   });
 
-  it("both platforms switch at the same afterglow, balanced on the bake", () => {
-    const kotlin = nativeNumber(
-      read(`${ANDROID_WIDGET}/WidgetSky.kt`),
+  it.each([
+    [
       "NIGHTFALL_MIN_AFTERGLOW",
-    );
+      "nightfallMinAfterglow",
+      "NIGHTFALL_AFTERGLOW_LEVEL",
+    ],
+    [
+      "BLUE_HOUR_MIN_TWILIGHT",
+      "blueHourMinTwilight",
+      "BLUE_HOUR_TWILIGHT_LEVEL",
+    ],
+  ])("both platforms switch at the same %s", (name, swiftName, baked) => {
+    const kotlin = nativeNumber(read(`${ANDROID_WIDGET}/WidgetSky.kt`), name);
     const swift = nativeNumber(
       read(`${IOS_WIDGET}/WidgetSky.swift`),
-      "nightfallMinAfterglow",
+      swiftName,
     );
     expect(swift).toBe(kotlin);
     // Two stills for a smooth 1 → 0 drain: the baked level sits inside the
     // window it covers, and neither still is ever more than ~1/3 off the live
-    // afterglow (nightfall over [threshold, 1], deep night (0) below it).
-    const level = pyNumber(read(GEN), "NIGHTFALL_AFTERGLOW_LEVEL");
+    // sky (the face over [threshold, 1], deep night (0) below it).
+    const level = pyNumber(read(GEN), baked);
     expect(level).toBeGreaterThan(kotlin);
     expect(level).toBeLessThan(1);
     expect(Math.max(1 - level, level - kotlin, kotlin)).toBeLessThanOrEqual(
@@ -379,14 +381,14 @@ describe("the widget card's nightfall face (gen_loading_sky.py ↔ the app's sky
     );
   });
 
-  it("both nights' schedules wake for the end of nightfall", () => {
+  it("both nights' schedules wake for every change of the sky", () => {
     // Swift has no test target: pin that its night branch, like Kotlin's
-    // (WidgetPromptsTest), takes the nightfall flip into account.
+    // (WidgetPromptsTest), goes by the sky's faces.
     for (const path of [
       `${ANDROID_WIDGET}/WidgetPrompts.kt`,
       `${IOS_WIDGET}/WidgetPrompts.swift`,
     ]) {
-      expect(read(path)).toMatch(/nextNightfallFlip\(/);
+      expect(read(path)).toMatch(/nextFaceFlip\(/);
     }
   });
 
@@ -408,7 +410,10 @@ describe("the widget card's nightfall face (gen_loading_sky.py ↔ the app's sky
         ...read(`${IOS_WIDGET}/MindedWidget.swift`).matchAll(
           /case \.(\w+): return "(widget_sky_\w+)"/g,
         ),
-      ].map(([, face, name]) => [face.toUpperCase(), name]),
+      ].map(([, face, name]) => [
+        face.replace(/[A-Z]/g, "_$&").toUpperCase(),
+        name,
+      ]),
     );
     const gen = read(GEN);
     for (const face of faces) {

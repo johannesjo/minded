@@ -221,7 +221,7 @@ class MyAppWidget : GlanceAppWidget() {
                 provider = sunImage(
                     context, phase, moon, sunSize,
                     onOwnSky = true,
-                    isNightfall = sky == WidgetSky.NIGHTFALL,
+                    sky = sky,
                 ),
                 contentDescription = context.getString(descriptionFor(phase)),
                 modifier = GlanceModifier.size(sunSize),
@@ -244,7 +244,7 @@ class MyAppWidget : GlanceAppWidget() {
                 // The moon's disc is two thirds of its image; the rest is glow.
                 moonRadius = moonSize.value / 3.0,
                 figure = figure,
-                isNightfall = sky == WidgetSky.NIGHTFALL,
+                sky = sky,
             )
             WidgetCardSky.render(context, skyFor(sky), size, stars)
                 ?.let { return ImageProvider(it) }
@@ -260,6 +260,7 @@ class MyAppWidget : GlanceAppWidget() {
         WidgetSky.DUSK -> R.drawable.widget_sky_dusk
         WidgetSky.NIGHTFALL -> R.drawable.widget_sky_nightfall
         WidgetSky.NIGHT -> R.drawable.widget_sky_dark
+        WidgetSky.BLUE_HOUR -> R.drawable.widget_sky_blue_hour
     }
 
     /**
@@ -290,11 +291,11 @@ class MyAppWidget : GlanceAppWidget() {
         moon: WidgetMoon.Face?,
         size: Dp,
         onOwnSky: Boolean = false,
-        isNightfall: Boolean = false,
+        sky: WidgetSky = WidgetSky.NIGHT,
     ): ImageProvider {
         if (phase == SunWidgetPhase.NIGHT && moon != null) {
             val px = (size.value * context.resources.displayMetrics.density).toInt()
-            WidgetMoonBitmap.render(context, moon, isNightfall, px)?.let { return ImageProvider(it) }
+            WidgetMoonBitmap.render(context, moon, sky, px)?.let { return ImageProvider(it) }
         }
         return ImageProvider(drawableFor(phase, onOwnSky))
     }

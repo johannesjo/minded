@@ -46,9 +46,9 @@ struct CompanionSun: View {
     /// announce itself. Behind the card is our own sky, so there it glows white,
     /// exactly as it does in app. The moon ignores this: it never warms.
     var onOwnSky: Bool = false
-    /// True on the card while the last of the day is still in its sky: the moon's
-    /// dark side is lighter then, as the sky is.
-    var isNightfall: Bool = false
+    /// The card's sky: the moon's dark side is as light as it is. Off the card, a
+    /// full night's.
+    var sky: WidgetSky = .night
     /// Tonight's phase (`WidgetMoon.face`, disc units 0..100): the lit lune, the
     /// night side being everything else on the disc, and where the glow stands.
     /// Nil: a full moon.
@@ -222,7 +222,7 @@ struct CompanionSun: View {
     @ViewBuilder
     private func moonShadow(diameter: CGFloat) -> some View {
         if let outline = moonFace?.outline {
-            let earthshine = isNightfall ? WidgetMoon.earthshineRGB : WidgetMoon.earthshineDeepRGB
+            let earthshine = WidgetMoon.earthshine(on: sky)
             let unit = diameter / 100
             let night = Path { path in
                 path.addRect(CGRect(x: -20 * unit, y: -20 * unit, width: 140 * unit, height: 140 * unit))
@@ -230,7 +230,7 @@ struct CompanionSun: View {
                 path.closeSubpath()
             }
             let color = rgb(Double(earthshine.r), Double(earthshine.g), Double(earthshine.b))
-            let opacity = isNightfall ? WidgetMoon.earthshineOpacity : WidgetMoon.earthshineDeepOpacity
+            let opacity = WidgetMoon.earthshineOpacity
             ZStack {
                 night
                     .fill(color.opacity(WidgetMoon.grazingOpacity), style: FillStyle(eoFill: true))

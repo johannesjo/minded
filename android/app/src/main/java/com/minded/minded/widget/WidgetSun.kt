@@ -19,10 +19,10 @@ import kotlin.math.sin
  *
  * Only what a widget can show is ported: whether it is night (the moon, the
  * dark sky, the wordless card), where the light sky sits on the palette's clock
- * (which baked sky face to pick), and how much of the sunset is still in the
- * night sky (the afterglow - which picks the card's nightfall face over the deep
- * night one, WidgetSky). The stars and the polar-midnight crossfade stay in the
- * app - a static snapshot can't carry them; the moon phase is WidgetMoon's.
+ * (which baked sky face to pick), and how much of the sunset and of the daylight
+ * is in the night sky (the afterglow and the twilight - which pick the card's
+ * nightfall and blue-hour faces over the deep night one, WidgetSky). The stars and
+ * the polar-midnight crossfade stay in the app - a static snapshot can't carry them; the moon phase is WidgetMoon's.
  *
  * Location comes from the time zone alone (WidgetTimeZones, the same generated
  * table the app reads), no permission, no network. An unknown zone (UTC, Etc/…)
@@ -82,6 +82,11 @@ object WidgetSun {
          * --night-afterglow (SkyMoment.afterglow). Always 0 by day.
          */
         val afterglow: Double = 0.0,
+        /**
+         * The blue hour: the daylight in the night sky, 1 → 0 and back - the
+         * app's --night-twilight (SkyMoment.twilight). Always 0 by day.
+         */
+        val twilight: Double = 0.0,
     )
 
     /** The sun's elevation and hour angle (degrees) - solarPositionAt, ported. */
@@ -174,6 +179,7 @@ object WidgetSun {
             fromSun = true,
             isSouthernHemisphere = location.lat < 0,
             afterglow = if (isNight) (1 - starDepth) * eveningWeight(hourAngle) else 0.0,
+            twilight = if (isNight) (1 - starDepth) * (1 - starDepth) else 0.0,
         )
     }
 
@@ -207,19 +213,18 @@ object WidgetSun {
 
     /**
      * The next instant (epoch ms, to the minute) after [fromMillis] at which the
-     * card's nightfall face begins or ends (WidgetSky.NIGHTFALL - the afterglow
-     * draining past its threshold), or null if none within [horizonHours]. The
-     * same walk as [nextNightFlip]: the end of nightfall lands on any minute, and
-     * the night's single alarm has to wake for it.
+     * card's sky changes its face (WidgetSky), or null if none within
+     * [horizonHours]. The same walk as [nextNightFlip]: at night the faces change
+     * on any minute, and the one alarm has to wake for each.
      */
-    fun nextNightfallFlip(fromMillis: Long, zone: ZoneId, horizonHours: Int = 48): Long? =
-        nextFlipOf(fromMillis, zone, horizonHours) { WidgetSky.forMoment(it) == WidgetSky.NIGHTFALL }
+    fun nextFaceFlip(fromMillis: Long, zone: ZoneId, horizonHours: Int = 48): Long? =
+        nextFlipOf(fromMillis, zone, horizonHours) { WidgetSky.forMoment(it) }
 
     private fun nextFlipOf(
         fromMillis: Long,
         zone: ZoneId,
         horizonHours: Int,
-        of: (Moment) -> Boolean,
+        of: (Moment) -> Any,
     ): Long? {
         val stateAt = { t: Long -> of(momentAt(t, zone)) }
         val start = stateAt(fromMillis)

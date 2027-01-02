@@ -191,8 +191,10 @@ On the widget card, night opens on the **nightfall** face (`widget_sky_nightfall
 the dark sky with the app's own afterglow layers baked in at `--night-afterglow`
 0.65. It shows while the real afterglow (`WidgetSun.Moment.afterglow`, ported from
 `solarSky.ts`) is ≥ 0.35 (`WidgetSky.NIGHTFALL_MIN_AFTERGLOW`), then the plain
-dark face takes over - so the card steps dusk → nightfall → deep night with the
-app's sky instead of jumping straight to the deep night. The moon on it is
+dark face takes over, and before dawn the **blue hour** (`widget_sky_blue_hour`,
+the daylight coming back: `--night-twilight` at 0.65, from 0.35) - so the card
+steps dusk → nightfall → deep night → blue hour → dawn with the app's sky instead
+of jumping straight into the deep night and out of it. The moon on them is
 unchanged: cool, never warmed. The warmth is the sky's (the sunset's afterglow),
 not a halo.
 
@@ -209,7 +211,7 @@ not a halo.
 | Mindfulness bell, Android native overlay (`BellSun.kt`) | the Little Sun's disc and amber glow (`SunDisc`), at the centre of the screen (where an intervention's sun first appears, so a takeover hands off in place: the intervention's sun grows out of the bell's), with a light dim over the rest of the screen - the deep blue of the night sky, not black, so the world quiets like dusk rather than greying out like a dialog - that comes and goes with the sun and leaves a clear circle around it; nothing of it takes a touch. At the strike a ring of the same amber light leaves the sun's rim and travels outward, thinning as it fades with the audible tone — only ever outward (never a swell that draws back in, which would read as a breath), never a second colour. Night: the moon's cool halo. When the Little Sun or the widget's sun is already in view, the bell brings no disc: the ring leaves that sun's rim instead (one sun) |
 | Small widget, Android | `ic_sun_widget_day.xml` — white disc, faint gold rim, amber bloom `@ .28`; transparent on the wallpaper |
 | Small widget, iOS | `CompanionSun` with `onOwnSky: false` — same disc, amber bloom `255,214,115 @ .28`; clear container background |
-| Night moon, both widgets | tonight's phase (`WidgetMoon`): the drawn moon with its night side veiled by the app's earthshine (`#21345d @ .94` at nightfall; `#081536 @ .94` on a full night's card and on the wallpaper), its edge soft and the light beside it grazing; the cool halo leans to the lit side and tucks in behind a thin moon, as in app |
+| Night moon, both widgets | tonight's phase (`WidgetMoon`): the drawn moon with its night side veiled by the app's earthshine (`#1c3160 @ .94` at nightfall and in the blue hour; `#081536` on a full night's card and on the wallpaper), its edge soft and the light beside it grazing; the cool halo leans to the lit side and tucks in behind a thin moon, as in app |
 | Lock Screen + tinted/clear Home Screen, iOS | `SunGlyph` — no colour at all: the system keeps only alpha there and paints its own tint, so a solid disc in a faint ring by day, a hollow one at night; the halo rule has nothing to decide |
 
 Note there are *two* Little Suns on Android: the native Compose overlay

@@ -48,9 +48,20 @@ class WidgetSkyTest {
 
     @Test
     fun `nightfall holds while the afterglow is at or above the threshold`() {
-        assertEquals(WidgetSky.NIGHTFALL, WidgetSky.forAfterglow(1.0))
-        assertEquals(WidgetSky.NIGHTFALL, WidgetSky.forAfterglow(WidgetSky.NIGHTFALL_MIN_AFTERGLOW))
-        assertEquals(WidgetSky.NIGHT, WidgetSky.forAfterglow(WidgetSky.NIGHTFALL_MIN_AFTERGLOW - 0.01))
-        assertEquals(WidgetSky.NIGHT, WidgetSky.forAfterglow(0.0))
+        val edge = WidgetSky.NIGHTFALL_MIN_AFTERGLOW
+        assertEquals(WidgetSky.NIGHTFALL, WidgetSky.forNight(1.0, twilight = 1.0))
+        assertEquals(WidgetSky.NIGHTFALL, WidgetSky.forNight(edge, twilight = edge * edge))
+        assertEquals(WidgetSky.NIGHT, WidgetSky.forNight(edge - 0.01, twilight = edge * edge))
+        assertEquals(WidgetSky.NIGHT, WidgetSky.forNight(0.0, twilight = 0.0))
+    }
+
+    @Test
+    fun `daylight with no sunset in it is the blue hour`() {
+        val edge = WidgetSky.BLUE_HOUR_MIN_TWILIGHT
+        assertEquals(WidgetSky.BLUE_HOUR, WidgetSky.forNight(0.0, twilight = 1.0))
+        assertEquals(WidgetSky.BLUE_HOUR, WidgetSky.forNight(0.0, twilight = edge))
+        assertEquals(WidgetSky.NIGHT, WidgetSky.forNight(0.0, twilight = edge - 0.01))
+        // While the sunset is still on the horizon, it is nightfall.
+        assertEquals(WidgetSky.NIGHTFALL, WidgetSky.forNight(0.5, twilight = 0.8))
     }
 }

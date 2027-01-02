@@ -11,9 +11,9 @@
 //
 //  Only what a widget can show is ported: whether it is night (the moon, the dark
 //  sky, the wordless card), where the light sky sits on the palette's clock
-//  (which baked sky face to pick), and how much of the sunset is still in the
-//  night sky (the afterglow - which picks the card's nightfall face over the deep
-//  night one, `WidgetSky`). The stars stay in the app; the moon phase is
+//  (which baked sky face to pick), and how much of the sunset and of the daylight
+//  is in the night sky (the afterglow and the twilight - which pick the card's
+//  nightfall and blue-hour faces over the deep night one, `WidgetSky`). The stars stay in the app; the moon phase is
 //  `WidgetMoon`'s.
 //
 //  Location comes from the time zone alone (`WidgetTimeZones`, generated from the
@@ -76,6 +76,9 @@ enum WidgetSun {
         /// The sunset's warmth left in the night sky, 1 → 0 - the app's
         /// --night-afterglow (SkyMoment.afterglow). Always 0 by day.
         var afterglow: Double = 0
+        /// The blue hour: the daylight in the night sky, 1 → 0 and back - the
+        /// app's --night-twilight (SkyMoment.twilight). Always 0 by day.
+        var twilight: Double = 0
     }
 
     private static let utcCalendar: Calendar = {
@@ -167,7 +170,8 @@ enum WidgetSun {
             skyHour: skyHour,
             fromSun: true,
             isSouthernHemisphere: location.lat < 0,
-            afterglow: isNight ? (1 - starDepth) * eveningWeight(pos.hourAngle) : 0
+            afterglow: isNight ? (1 - starDepth) * eveningWeight(pos.hourAngle) : 0,
+            twilight: isNight ? (1 - starDepth) * (1 - starDepth) : 0
         )
     }
 
@@ -205,25 +209,24 @@ enum WidgetSun {
         nextFlip(after: date, calendar: calendar, horizonHours: horizonHours) { $0.isNight }
     }
 
-    /// The next instant (to the minute) after `date` at which the card's
-    /// nightfall face begins or ends (`WidgetSky.nightfall` - the afterglow
-    /// draining past its threshold), or nil if none within `horizonHours`. The
-    /// same walk as `nextNightFlip`, and the Kotlin twin's `nextNightfallFlip`.
-    static func nextNightfallFlip(
+    /// The next instant (to the minute) after `date` at which the card's sky
+    /// changes its face (`WidgetSky`), or nil if none within `horizonHours`. The
+    /// same walk as `nextNightFlip`, and the Kotlin twin's `nextFaceFlip`.
+    static func nextFaceFlip(
         after date: Date,
         calendar: Calendar = .current,
         horizonHours: Double = 48
     ) -> Date? {
         nextFlip(after: date, calendar: calendar, horizonHours: horizonHours) {
-            WidgetSky.forMoment($0) == .nightfall
+            WidgetSky.forMoment($0)
         }
     }
 
-    private static func nextFlip(
+    private static func nextFlip<State: Equatable>(
         after date: Date,
         calendar: Calendar,
         horizonHours: Double,
-        of state: @escaping (Moment) -> Bool
+        of state: @escaping (Moment) -> State
     ) -> Date? {
         let stateAt = { (t: Date) in state(moment(at: t, calendar: calendar)) }
         let start = stateAt(date)

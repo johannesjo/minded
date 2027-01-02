@@ -198,12 +198,14 @@ class WidgetPromptsTest {
     }
 
     @Test
-    fun `across the night a single alarm spans to the real dawn`() {
+    fun `across the night one alarm spans to the blue hour, and one to the real dawn`() {
         val berlin = java.time.ZoneId.of("Europe/Berlin")
         val night = java.time.ZonedDateTime.of(2026, 12, 21, 22, 0, 0, 0, berlin).toInstant().toEpochMilli()
-        val next = WidgetPrompts.nextChangeMillis(night, berlin)
-        assertEquals(WidgetSun.nextNightFlip(night, berlin), next)
-        assertFalse(WidgetSun.momentAt(next, berlin).isNight)
+        val blueHour = WidgetPrompts.nextChangeMillis(night, berlin)
+        assertEquals(WidgetSky.BLUE_HOUR, WidgetSky.forMoment(WidgetSun.momentAt(blueHour, berlin)))
+        val dawn = WidgetPrompts.nextChangeMillis(blueHour, berlin)
+        assertFalse(WidgetSun.momentAt(dawn, berlin).isNight)
+        assertTrue(WidgetSun.momentAt(dawn - 60_000L, berlin).isNight)
     }
 
     @Test
@@ -211,7 +213,6 @@ class WidgetPromptsTest {
         val berlin = java.time.ZoneId.of("Europe/Berlin")
         val dusk = java.time.ZonedDateTime.of(2026, 10, 17, 18, 45, 0, 0, berlin).toInstant().toEpochMilli()
         val next = WidgetPrompts.nextChangeMillis(dusk, berlin)
-        assertEquals(WidgetSun.nextNightfallFlip(dusk, berlin), next)
         // Still night, now the deep night sky - the dawn comes later.
         assertTrue(WidgetSun.momentAt(next, berlin).isNight)
         assertEquals(WidgetSky.NIGHT, WidgetSky.forMoment(WidgetSun.momentAt(next, berlin)))

@@ -31,20 +31,18 @@ object WidgetMoon {
     private const val REFERENCE_NEW_MOON_MS = 947_182_440_000L
     private const val DAY_MS = 86_400_000.0
 
-    /**
-     * The earthshine at nightfall: the dark side's colour and how much it veils.
-     * The app's, a third of the way to its blue hour, as the card's sky is.
-     */
-    const val EARTHSHINE_RGB = 0x21345D
+    /** The earthshine: how much of the night side it veils, and in which colour. */
     const val EARTHSHINE_OPACITY = 0.94f
 
-    /**
-     * The same where the sky behind is a full night's: in the middle of a card it
-     * is darker than where the moon stands in the app, and out on a wallpaper
-     * there is no telling. A dark side much lighter than its sky reads as a coin.
-     */
-    const val EARTHSHINE_DEEP_RGB = 0x081536
-    const val EARTHSHINE_DEEP_OPACITY = 0.94f
+    // The widgets' own, not the app's: the moon stands in the middle of a card,
+    // where the sky is darker than at its place in the app. Much lighter than its
+    // sky, a dark side reads as a coin.
+    private const val TWILIGHT_EARTHSHINE = 0x1C3160
+    private const val NIGHT_EARTHSHINE = 0x081536
+
+    /** The dark side's colour on [sky]; out on a wallpaper, a full night's. */
+    fun earthshineOn(sky: WidgetSky): Int =
+        if (sky == WidgetSky.NIGHT) NIGHT_EARTHSHINE else TWILIGHT_EARTHSHINE
 
     /**
      * The night side is laid down twice: its edge, and a wide, faint one over the

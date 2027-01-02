@@ -30,9 +30,10 @@ object WidgetStars {
         val isGlow: Boolean,
     )
 
-    /** How far the stars are out on the two dark faces (the app's starDepth). */
+    /** How far the stars are out on the dark faces (the app's starDepth). */
     private const val NIGHT_DEPTH = 1.0
     private const val NIGHTFALL_DEPTH = 0.4
+    private const val BLUE_HOUR_DEPTH = 0.2
 
     // The app's constellations (sky/widgetConstellations.ts, which says how to
     // read these; widgetSolarMirror.test.ts pins them).
@@ -155,9 +156,13 @@ object WidgetStars {
         height: Double,
         moonRadius: Double,
         figure: Figure,
-        isNightfall: Boolean,
+        sky: WidgetSky,
     ): List<Star> {
-        val depth = if (isNightfall) NIGHTFALL_DEPTH else NIGHT_DEPTH
+        val depth = when (sky) {
+            WidgetSky.NIGHTFALL -> NIGHTFALL_DEPTH
+            WidgetSky.BLUE_HOUR -> BLUE_HOUR_DEPTH
+            else -> NIGHT_DEPTH
+        }
         val moonBerth = max(moonRadius * MOON_BERTH_RADII, MOON_BERTH_MIN)
         val placed = place(figure, width, height, moonBerth)
         // A small figure has finer stars, or its glows would run together.

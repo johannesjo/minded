@@ -51,7 +51,7 @@ CARD_HEIGHT = 360
 # target size -- up to ~364x170pt (@3x ~1092x510px). Rendering at @2x of the
 # largest face keeps the mild-upscale ratio the Android card already accepts
 # (its 540-wide PNG draws at up to ~750px), at a quarter of the @3x byte cost.
-# shortcut: the seven iOS PNGs still add ~1.2 MB to the app download -- the baked
+# shortcut: the eight iOS PNGs still add ~1.3 MB to the app download -- the baked
 # dither noise defeats PNG filtering (a clean gradient would be ~2 KB). If
 # size ever matters: let the asset catalog store these lossy/HEIF (visually
 # safe for noise), or drop to @1x (~45 KB each) and accept upscaled noise.
@@ -130,8 +130,8 @@ FULL_SCREEN_DAY_FACES = [
 # live sky carries in the first hours of night (--night-afterglow in
 # _variables.scss) is not in it: the loading skies are one static face each,
 # and like the stars the afterglow is a layer only the live sky has. The widget
-# card is the exception - it steps through faces anyway, so it gets a second
-# night face with the afterglow baked in (NIGHTFALL below).
+# card is the exception - it steps through faces anyway, so it gets a night
+# face with the afterglow baked in (NIGHTFALL below), and one with the blue hour.
 DARK_STOPS = [
     (0.00, "#040917"),
     (0.30, "#081128"),
@@ -172,14 +172,19 @@ TWILIGHT = [
 # spans 1 -> 0.35 around its 0.65; deep night takes over at 0.35 from 0).
 NIGHTFALL_AFTERGLOW_LEVEL = 0.65
 
-# The seven widget-card faces, shared by the Android drawables and the iOS
+# ... and its blue hour: no warmth, and this much --night-twilight, from WidgetSky
+# BLUE_HOUR_MIN_TWILIGHT (0.35) until dawn. Balanced the same way.
+BLUE_HOUR_TWILIGHT_LEVEL = 0.65
+
+# The eight widget-card faces, shared by the Android drawables and the iOS
 # imagesets -- one list, so a new face can't silently ship on one platform only.
-# (name, base stops, baked afterglow).
+# (name, base stops, baked afterglow, baked twilight - None: what goes with it).
 CARD_FACES = (
-    [("widget_sky_dark", DARK_STOPS, 0.0)]
-    + [("widget_sky_nightfall", DARK_STOPS, NIGHTFALL_AFTERGLOW_LEVEL)]
+    [("widget_sky_dark", DARK_STOPS, 0.0, None)]
+    + [("widget_sky_nightfall", DARK_STOPS, NIGHTFALL_AFTERGLOW_LEVEL, None)]
+    + [("widget_sky_blue_hour", DARK_STOPS, 0.0, BLUE_HOUR_TWILIGHT_LEVEL)]
     + [
-        ("widget_sky_" + name, ambient_stops(colors), 0.0)
+        ("widget_sky_" + name, ambient_stops(colors), 0.0, None)
         for name, colors in AMBIENT_KEYFRAME_COLORS.items()
     ]
 )
@@ -350,25 +355,25 @@ def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     outputs = [("loading_sky_dark", DARK_STOPS, WIDTH, HEIGHT)] + [
         (name, stops, WIDTH, HEIGHT) for name, stops in FULL_SCREEN_DAY_FACES
-    ] + [(name, stops, CARD_WIDTH, CARD_HEIGHT) for name, stops, _ in CARD_FACES]
-    afterglows = {name: afterglow for name, _, afterglow in CARD_FACES}
+    ] + [(name, stops, CARD_WIDTH, CARD_HEIGHT) for name, stops, _, _ in CARD_FACES]
+    lights = {name: light for name, _, *light in CARD_FACES}
     # The full blue hour, for the app to blend over the dark one (LoadingSky.kt).
     path = os.path.join(OUT_DIR, "loading_sky_blue_hour.png")
     write_png(path, render(DARK_STOPS, twilight=1.0))
     for name, stops, width, height in outputs:
         path = os.path.join(OUT_DIR, name + ".png")
-        write_png(path, render(stops, width, height, afterglows.get(name, 0.0)))
+        write_png(path, render(stops, width, height, *lights.get(name, [])))
         print(f"wrote {path} ({os.path.getsize(path) // 1024} KB)")
 
-    # The same seven card skies for the iOS widget, at its own size. Names match
+    # The same eight card skies for the iOS widget, at its own size. Names match
     # the Android drawables so both platforms read greppably alike.
     os.makedirs(IOS_OUT_DIR, exist_ok=True)
     with open(os.path.join(IOS_OUT_DIR, "Contents.json"), "w") as f:
         json.dump({"info": {"author": "gen_loading_sky.py", "version": 1}}, f, indent=2)
         f.write("\n")
-    for name, stops, afterglow in CARD_FACES:
+    for name, stops, afterglow, twilight in CARD_FACES:
         imageset_dir = write_imageset(
-            name, render(stops, IOS_CARD_WIDTH, IOS_CARD_HEIGHT, afterglow)
+            name, render(stops, IOS_CARD_WIDTH, IOS_CARD_HEIGHT, afterglow, twilight)
         )
         size = os.path.getsize(os.path.join(imageset_dir, name + ".png"))
         print(f"wrote {imageset_dir} ({size // 1024} KB)")

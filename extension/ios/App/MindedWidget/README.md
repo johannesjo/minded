@@ -47,9 +47,8 @@ an unknown line falls through to the normal open.
 
 - `MindedWidget.swift` - the `@main` widget bundle, `StaticConfiguration`, timeline
   provider (every face change pre-placed as an entry with `.atEnd`: quarter-hour
-  prompt steps by day, two wordless entries across the night - nightfall, then
-  deep night), the two faces
-  (`SunOnly`, `PromptCard`), and the `minded://sun` `widgetURL`.
+  prompt steps by day, three wordless entries across the night - nightfall,
+  deep night, then the blue hour), the two faces (`SunOnly`, `PromptCard`), and the `minded://sun` `widgetURL`.
 - `CompanionSun.swift` - the SwiftUI sun/moon. The day sun is drawn with radial
   gradients ported 1:1 from the two Android day vectors
   (`ic_sun_widget_day{,_on_sky}.xml`); the night moon is drawn the same way from
@@ -79,8 +78,8 @@ an unknown line falls through to the normal open.
 - `WidgetPrompts.swift` - the curated waking-hours prompt pool and the deterministic
   15-minute-slot rotation (the Swift twin of `WidgetPrompts.kt`; the jest parity test
   `widgetPromptsMirror.test.ts` pins both to the TS pools and to each other).
-- `Assets.xcassets` - the seven card-sized sky renders (dawn → dusk, nightfall,
-  night), generated (dithered at target
+- `Assets.xcassets` - the eight card-sized sky renders (dawn → dusk, nightfall,
+  night, blue hour), generated (dithered at target
   size, same colours as the app and Android) by `android/tools/gen_loading_sky.py`.
 - `Info.plist` - the WidgetKit extension Info.plist.
 
@@ -163,7 +162,7 @@ link, it shares no data with the app.
    sun that stays solid, never two discs dissolving through each other or a
    translucent dip - and the leaving moon keeps its phase as it fades at dawn.
    About an hour after dusk the card's warm nightfall horizon gives way to the
-   deep night sky.
+   deep night sky, and some 40 minutes before dawn that to the blue hour.
 7. On iOS 18+, check both faces under a **tinted and a clear Home Screen**
    (long-press ▸ Edit ▸ Customize): there the sky is dropped and the sun becomes the
    monochrome `SunGlyph` (a solid disc by day, a hollow one at night), with the line

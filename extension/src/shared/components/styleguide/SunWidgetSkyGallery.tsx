@@ -39,14 +39,21 @@ const WIDGET_SKY_HOURS: Record<string, string> = {
 const WIDGET_NIGHT_SKY =
   "linear-gradient(to bottom, #040917 0%, #081128 30%, #0f2145 64%, #18315a 84%, #2a4468 100%)";
 
-// The night's first stretch (widget_sky_nightfall): the same sky with the
-// night composite's warm layers (_variables.scss) at gen_loading_sky.py's
-// NIGHTFALL_AFTERGLOW_LEVEL, 0.65. The generator sizes the glow in the card's
-// own vmin (its height); in this ~3:2 preview that is ~77% of the width.
-const WIDGET_NIGHTFALL_SKY =
-  "radial-gradient(ellipse 77% 32% at 50% 112%, rgba(117, 54, 44, 0.221) 0%, rgba(76, 43, 58, 0.13) 46%, transparent 78%), " +
-  "linear-gradient(to bottom, transparent 88%, rgba(93, 43, 32, 0.39) 100%), " +
+// The night composite's daylight (_variables.scss) as gen_loading_sky.py bakes it
+// into the two faces beside the day: the blue hour, and under the nightfall's
+// warm layers, which are at its NIGHTFALL_AFTERGLOW_LEVEL, 0.65. The generator
+// sizes the glow in the card's own vmin (its height); in this ~3:2 preview that
+// is ~77% of the width.
+const widgetBlueHourSky = (twilight: number): string =>
+  `linear-gradient(to bottom, rgba(38, 66, 136, ${0.72 * twilight}) 0%, ` +
+  `rgba(64, 98, 170, ${0.7 * twilight}) 45%, ` +
+  `rgba(112, 134, 186, ${0.66 * twilight}) 78%, ` +
+  `rgba(116, 116, 154, ${0.6 * twilight}) 100%), ` +
   WIDGET_NIGHT_SKY;
+const WIDGET_NIGHTFALL_SKY =
+  "radial-gradient(ellipse 77% 32% at 50% 112%, rgba(246, 156, 96, 0.156) 0%, rgba(232, 142, 104, 0.078) 46%, transparent 78%), " +
+  "linear-gradient(to bottom, transparent 62%, rgba(236, 116, 62, 0.299) 100%), " +
+  widgetBlueHourSky(0.65 ** 2);
 
 // One real WAKING_PROMPTS line (WidgetPrompts), shown on every day card so the
 // sky is the only thing that varies across them. Its last two words held by a
@@ -70,7 +77,8 @@ const SKY_CARDS: SkyCard[] = [
     gradient: ambientSkyGradient(kf.colors),
     isNight: false,
   })),
-  // On the fixed clock; with a place both ride the real sun (WidgetSky).
+  // On the fixed clock; with a place they ride the real sun (WidgetSky), and only
+  // then is there a blue hour.
   {
     label: "nightfall",
     hours: "19–20:18",
@@ -81,6 +89,12 @@ const SKY_CARDS: SkyCard[] = [
     label: "night",
     hours: "20:18–06",
     gradient: WIDGET_NIGHT_SKY,
+    isNight: true,
+  },
+  {
+    label: "blue hour",
+    hours: "before dawn",
+    gradient: widgetBlueHourSky(0.65),
     isNight: true,
   },
 ];

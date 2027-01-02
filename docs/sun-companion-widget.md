@@ -43,12 +43,15 @@ palette clock. Night opens on a **nightfall** face rather than straight on
 deep night: the dark sky still holding the sunset's warm horizon, baked from
 the app's own afterglow layers, while the real afterglow (ported with the sun)
 is ≥ 0.35 - about the first hour after dusk - so the card goes dusk → moon over
-the last warm light → deep night, as the app's sky does. There is only one sun, so the widget and the app can't disagree
+the last warm light → deep night, as the app's sky does. Before dawn the daylight
+comes back into it the same way: a **blue hour**, without the warmth, which is the
+sunset's alone. There is only one sun, so the widget and the app can't disagree
 about whether it's up - a Berlin June evening is still day at 21:00 on both. A
 zone with no place (UTC, Etc/…) falls back to the fixed 06–19 clock, again like the
 app. The shared receiver refreshes with one inexact, non-wake alarm: the next
 15-minute line step by day, or the real dusk/dawn if that comes first, and at
-night the end of nightfall, then the dawn (`docs/widget-prompts-concept.md`); a sun-only placement rides along and only ever
+night the sky's next change - the end of nightfall, the blue hour, the dawn
+(`docs/widget-prompts-concept.md`); a sun-only placement rides along and only ever
 repaints while the screen is already on.
 
 ### Tonight's moon, not a full one
@@ -60,8 +63,8 @@ draw a full moon every night, which made it a second, different moon. `WidgetMoo
 everything else on the disc in the same earthshine, its edge soft (σ=1.5) under a
 wide, faint falloff over the lit side (σ=8), mirrored for the southern sky, the
 glow on the lit side - so the home screen shows the app's moon. (The earthshine
-answers to the sky: `#21345d` on the nightfall card, `#081536` on a full night's
-and on the wallpaper, both `@ .94`. The middle of a card is darker than where the
+answers to the sky: `#1c3160` at nightfall and in the blue hour, `#081536` on a
+full night's card and on the wallpaper, all `@ .94`. The middle of a card is darker than where the
 moon stands in the app.)
 Android rasterises it over the moon vector at the size it's shown
 (`WidgetMoonBitmap`; at full moon the plain vector stays); iOS overlays it in
@@ -74,8 +77,9 @@ Behind the moon stand the stars, and among them the constellation of the season
 pause. `WidgetStars` (Kotlin and Swift) scatters them by the app's laws at the
 card's own size and sets the figure in an upper corner, as large as the moon
 leaves room for - so they are drawn over the baked sky, not in it, and a card of
-any shape stretches none of them. At nightfall only the first ones are out. The
-bare moon on the wallpaper has none: that sky isn't ours.
+any shape stretches none of them. At nightfall only the first ones are out, and in
+the blue hour the last. The bare moon on the wallpaper has none: that sky isn't
+ours.
 
 ### The tap is the sun's morph, not a cut
 

@@ -40,7 +40,7 @@ internal object WidgetMoonBitmap {
     // is a soft object, so a mild upscale past this is invisible.
     private const val MAX_PX = 480
 
-    fun render(context: Context, face: WidgetMoon.Face, isNightfall: Boolean, sizePx: Int): Bitmap? {
+    fun render(context: Context, face: WidgetMoon.Face, sky: WidgetSky, sizePx: Int): Bitmap? {
         val size = sizePx.coerceIn(1, MAX_PX)
         val moon = context.getDrawable(R.drawable.ic_sun_widget_night) ?: return null
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -49,7 +49,7 @@ internal object WidgetMoonBitmap {
         moon.draw(canvas)
 
         dropEvenHalo(canvas, size)
-        layNightSide(canvas, size, face.outline, isNightfall)
+        layNightSide(canvas, size, face.outline, WidgetMoon.earthshineOn(sky))
         layHalo(canvas, size, face.halo)
         return bitmap
     }
@@ -73,7 +73,7 @@ internal object WidgetMoonBitmap {
         canvas: Canvas,
         size: Int,
         outline: List<Pair<Float, Float>>,
-        isNightfall: Boolean,
+        rgb: Int,
     ) {
         val unit = 2 * DISC_RADIUS / VECTOR_SIZE * size / 100f
         val discLeft = size / 2f - 50 * unit
@@ -88,9 +88,6 @@ internal object WidgetMoonBitmap {
             close()
             offset(discLeft, discLeft)
         }
-        val rgb = if (isNightfall) WidgetMoon.EARTHSHINE_RGB else WidgetMoon.EARTHSHINE_DEEP_RGB
-        val opacity =
-            if (isNightfall) WidgetMoon.EARTHSHINE_OPACITY else WidgetMoon.EARTHSHINE_DEEP_OPACITY
         fun lay(opacity: Float, blur: Float) =
             canvas.drawPath(shadow, paint(PorterDuff.Mode.SRC_ATOP).apply {
                 color = rgb or (0xFF shl 24)
@@ -100,7 +97,7 @@ internal object WidgetMoonBitmap {
                 maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
             })
         lay(WidgetMoon.GRAZING_OPACITY, WidgetMoon.GRAZING_BLUR)
-        lay(opacity, WidgetMoon.EDGE_BLUR)
+        lay(WidgetMoon.EARTHSHINE_OPACITY, WidgetMoon.EDGE_BLUR)
     }
 
     /** The glow, behind the disc: full up to its own rim, then out to nothing. */
