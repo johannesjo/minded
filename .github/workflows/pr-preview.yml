@@ -37,7 +37,7 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         if: github.event.action != 'closed'
         with:
           node-version: 22
@@ -74,7 +74,7 @@ jobs:
 
       - name: Post preview comment
         if: github.event.action != 'closed'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: pr-preview
           message: |
@@ -91,7 +91,7 @@ jobs:
 
       - name: Remove preview comment
         if: github.event.action == 'closed'
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: pr-preview
           delete: true
