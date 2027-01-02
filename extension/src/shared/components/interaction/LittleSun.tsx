@@ -589,7 +589,9 @@ export const LittleSunComponent: (props: {
   const getAccessibleLabel = () => {
     // Grace counts up like a plain elapsed session, so it reads as "elapsed".
     const timeKind = getRemainingSeconds() !== null ? "remaining" : "elapsed";
-    return `${getDisplayTime()} ${timeKind}. ${getActionLabel()}.`;
+    const time = getDisplayTime();
+    // No time to name in the first minute.
+    return `${time ? `${time} ${timeKind}. ` : ""}${getActionLabel()}.`;
   };
 
   return (

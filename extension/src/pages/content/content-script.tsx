@@ -12,6 +12,7 @@ import { loadOverlayFonts } from "@src/pages/content/overlayFonts";
 // @ts-ignore
 import styleAsString from "./content-script.scss?inline";
 import { render, delegateEvents } from "solid-js/web";
+import { isTextEntry } from "@src/util/isTextEntry";
 import { isShowFullMinder } from "@src/util/isShowFullMinder";
 import { isRestOfDayActive } from "@src/util/isRestOfDayActive";
 import { getHostFromUrl } from "@src/util/getHostFromUrl";
@@ -100,16 +101,16 @@ const CURRENT_URL = window.location.href;
         // page's document/activeElement, so the page reads a non-editable target and
         // fires its shortcut on every character (and preventDefaults it, so the char
         // never lands in minded's input either). Marking the host editable makes the
-        // page's guard recognise that a field has focus - true: minded's field does.
+        // page's guard recognise that a field has focus. Only while one of minded's
+        // does: an editable host is a Tab stop of its own, with nothing to see.
         // Covers guards that consult contenteditable/isContentEditable, in either
         // capture or bubble, on document or window, by target or activeElement - where
         // stopPropagation from inside the shadow cannot (it runs too late for capture).
         // Shortcut: won't help a guard that checks element type only (INPUT/TEXTAREA,
         // never isContentEditable); upgrade path would re-dispatch into a real field.
-        // tabindex=-1 keeps it out of the tab order while staying isContentEditable.
         // See issue #101.
-        hostEl.setAttribute("contenteditable", "");
-        hostEl.setAttribute("tabindex", "-1");
+        const setIsTyping = (isTyping: boolean) =>
+          hostEl.toggleAttribute("contenteditable", isTyping);
         // Apply critical styles inline to prevent host page CSS from hiding the element
         // (e.g., Reddit sets visibility:hidden on elements which overrides :host styles).
         // The host now matches [contenteditable] selectors, so neutralise any paint a
@@ -136,6 +137,10 @@ const CURRENT_URL = window.location.href;
         // Note: Closed mode prevents element.shadowRoot access but does not
         // provide security boundaries - it's primarily for encapsulation.
         const shadow = hostEl.attachShadow({ mode: "closed" });
+        shadow.addEventListener("focusin", (ev) =>
+          setIsTyping(isTextEntry(ev.target as HTMLElement)),
+        );
+        shadow.addEventListener("focusout", () => setIsTyping(false));
 
         // Inject styles into shadow DOM (completely isolated from host page)
         //

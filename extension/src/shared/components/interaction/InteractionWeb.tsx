@@ -17,6 +17,7 @@ import type { SkipCheckInChoice } from "@src/shared/components/interaction/skipC
 import type { LittleSunSize } from "@src/shared/components/interaction/interactionCornerSettle";
 import type { InteractionMode } from "@src/shared/components/interaction/getInteractionMode";
 import { createActiveTimer } from "@src/shared/components/interaction/sessionLimit";
+import { moveFocusWithin } from "@src/util/moveFocusWithin";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
 import { ANIMATION_TIMING } from "@src/shared/components/interaction/interactionAnimation.const";
 import {
@@ -114,8 +115,20 @@ export const InteractionWeb: (props: {
     // intervention to show twice.
   });
 
-  const escapeHandler: EventListener = (ev) => {
+  const keyHandler: EventListener = (ev) => {
     const keyboardEvent = ev as KeyboardEvent;
+
+    // The pause covers the page: Tab stays in it, off the links beneath.
+    if (
+      keyboardEvent.key === "Tab" &&
+      props.shadowRoot &&
+      !getIsShowLittleSun()
+    ) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      moveFocusWithin(props.shadowRoot, keyboardEvent.shiftKey);
+      return;
+    }
 
     if (keyboardEvent.key === "Escape") {
       ev.stopPropagation();
@@ -170,20 +183,20 @@ export const InteractionWeb: (props: {
   });
 
   onMount(() => {
-    // Capture on document so Escape also works while focus is still on the host page.
-    document.addEventListener("keydown", escapeHandler, true);
-    shadowKeyboardEventTarget?.addEventListener("keydown", escapeHandler);
+    // Capture on document so the keys also work while focus is still on the host page.
+    document.addEventListener("keydown", keyHandler, true);
+    shadowKeyboardEventTarget?.addEventListener("keydown", keyHandler);
   });
 
   onCleanup(() => {
     stopVideoTimeouts.forEach((timeoutId) => window.clearTimeout(timeoutId));
-    document.removeEventListener("keydown", escapeHandler, true);
-    shadowKeyboardEventTarget?.removeEventListener("keydown", escapeHandler);
+    document.removeEventListener("keydown", keyHandler, true);
+    shadowKeyboardEventTarget?.removeEventListener("keydown", keyHandler);
   });
 
   const teardown = () => {
-    document.removeEventListener("keydown", escapeHandler, true);
-    shadowKeyboardEventTarget?.removeEventListener("keydown", escapeHandler);
+    document.removeEventListener("keydown", keyHandler, true);
+    shadowKeyboardEventTarget?.removeEventListener("keydown", keyHandler);
     props.onHideAll();
   };
 

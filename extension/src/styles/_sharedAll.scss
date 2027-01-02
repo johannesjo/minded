@@ -6,6 +6,13 @@
 @import "sharedGlobalInteraction";
 @import "warmDetails";
 
+// Keyboard focus, wherever a surface brings no ring of its own. :where() keeps
+// it weaker than any of them; it only replaces the browser's black frame.
+:where(#minded-6622 :focus-visible) {
+  outline: 2px solid var(--c-link-color);
+  outline-offset: 3px;
+}
+
 #minded-6622 {
   font-size: var(--fz-m);
   -webkit-font-smoothing: antialiased;
