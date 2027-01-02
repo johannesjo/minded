@@ -1,0 +1,29 @@
+@import "@src/styles/mixins/mixins";
+
+.choice {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-sm);
+  padding-top: var(--space-sm);
+}
+
+.choiceLabel {
+  font-size: var(--fz-s);
+}
+
+.choiceOptions {
+  // A number already chosen is an answer, not a call: as soft as a soft button.
+  --btn-bg-selected: rgba(255, 255, 255, 0.45);
+  display: flex;
+
+  @include inDarkMode() {
+    --btn-bg-selected: rgba(255, 255, 255, 0.16);
+  }
+
+  // Single numbers still make a full-size target.
+  :global(.btnToggleSelect) {
+    margin: 0;
+    min-width: 44px;
+  }
+}

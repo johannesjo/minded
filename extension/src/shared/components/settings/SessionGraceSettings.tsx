@@ -7,7 +7,7 @@ import { SessionGraceCfg } from "@src/dataInterface/syncData";
 import { DEFAULT_GRACE_MINUTES } from "@src/util/sessionGrace";
 import { Toggle } from "@src/shared/components/ui/Toggle";
 import { MinutesChoice } from "./MinutesChoice";
-import styles from "./SessionGraceSettings.module.scss";
+import styles from "./Setting.module.scss";
 
 const GRACE_MINUTES_OPTIONS = [1, 5, 10, 15, 30];
 
@@ -44,15 +44,13 @@ export const SessionGraceSettings = (
   };
 
   return (
-    <div class={styles.SessionGraceSettings}>
+    <div>
       <div class={styles.header}>
-        <h3 class="h3" style={{ margin: 0 }}>
-          Grace period
-        </h3>
+        <h3 class="h3">Grace period</h3>
         <Toggle
           checked={isEnabled()}
           onChange={toggleEnabled}
-          label={isEnabled() ? "On" : "Off"}
+          ariaLabel="Grace period"
         />
       </div>
 

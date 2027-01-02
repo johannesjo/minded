@@ -1,0 +1,31 @@
+// The settings page, alike in the extension and on Android: words start on the
+// left, switches stand in one line down the right.
+.page {
+  max-width: 680px;
+  margin-inline: auto;
+  text-align: left;
+
+  :global(.h3) {
+    font-weight: 500;
+    margin: 0;
+  }
+
+  p {
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+}
+
+// One setting: its name and its switch, then what it does.
+.header {
+  align-items: center;
+  display: flex;
+  gap: var(--space-md);
+  justify-content: space-between;
+}
+
+.description {
+  color: var(--h4-c);
+  font-size: var(--fz-s);
+  margin: var(--space-sm) 0 0;
+}

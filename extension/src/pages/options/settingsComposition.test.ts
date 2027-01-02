@@ -129,22 +129,8 @@ describe("settings composition", () => {
     const websiteStyles = readSource(
       "src/pages/newtab/components/onboardingWeb/WebsiteList.module.scss",
     );
-    const sharedSettingStyles = [
-      readSource("src/shared/components/settings/SoundSettings.module.scss"),
-      readSource(
-        "src/shared/components/settings/SessionGraceSettings.module.scss",
-      ),
-      readSource("src/shared/components/settings/FocusSchedule.module.scss"),
-      readSource("src/shared/components/settings/EditableList.module.scss"),
-    ];
 
-    expect(pageStyles).toMatch(/\.Options\s*\{[\s\S]*max-width:\s*680px/);
-    expect(pageStyles).toMatch(
-      /\.Options\s*\{[\s\S]*--settings-header-justify:\s*space-between/,
-    );
-    expect(pageStyles).toMatch(/\.header\s*\{[\s\S]*text-align:\s*left/);
     expect(pageStyles).toMatch(/\.sections\s*\{[\s\S]*gap:\s*0/);
-    expect(pageStyles).toMatch(/:global\(\.h3\)\s*\{[\s\S]*font-weight:\s*500/);
 
     expect(websiteComponent).toContain(
       "[styles.settingsLayout]: props.showSaveButton === false",
@@ -166,10 +152,40 @@ describe("settings composition", () => {
     );
     expect(settingsLayoutStyles).not.toMatch(/border(-top|-bottom)?\s*:\s*1px/);
     expect(pageStyles).not.toMatch(/border(-top|-bottom)?\s*:\s*1px/);
+  });
 
-    for (const styles of sharedSettingStyles) {
-      expect(styles).toContain("var(--settings-header-justify");
-      expect(styles).toContain("var(--settings-text-align");
+  it("lays the settings out alike in the extension and on Android", () => {
+    const settingStyles = readSource(
+      "src/shared/components/settings/Setting.module.scss",
+    );
+    expect(settingStyles).toMatch(/\.page\s*\{[^}]*max-width:\s*680px/);
+    expect(settingStyles).toMatch(/\.page\s*\{[^}]*text-align:\s*left/);
+    expect(settingStyles).toMatch(
+      /\.header\s*\{[^}]*justify-content:\s*space-between/,
+    );
+
+    for (const page of [
+      "src/pages/options/Options.tsx",
+      "src/android/components/settingsAndroid/SettingsAndroidRoute.tsx",
+    ]) {
+      expect(readSource(page)).toContain("${settingStyles.page}");
+    }
+  });
+
+  it("names every switch after its setting, with no On or Off beside it", () => {
+    for (const name of [
+      "FocusSchedule",
+      "LittleSunGlintSettings",
+      "MindfulnessBellSettings",
+      "SessionGraceSettings",
+      "SleepWindDownSettings",
+      "SoundSettings",
+    ]) {
+      const source = readSource(`src/shared/components/settings/${name}.tsx`);
+      const heading = source.match(/<h3 class="h3">([^<]+)<\/h3>/)?.[1];
+      expect(heading).toBeTruthy();
+      expect(source).toContain(`ariaLabel="${heading}"`);
+      expect(source).not.toMatch(/"On"|"Off"/);
     }
   });
 });

@@ -7,27 +7,11 @@
 }
 
 .Options {
-  // Shared settings stay centered on Android; this page opts them into the
-  // quieter split-label composition used below.
-  --settings-block-padding: 0;
-  --settings-content-max-width: none;
-  --settings-description-margin-inline: 0;
-  --settings-description-max-width: none;
-  --settings-header-justify: space-between;
-  --settings-header-width: 100%;
-  --settings-options-justify: flex-start;
-  // A plain button's word starts on the page's left edge, not its box.
-  --settings-plain-btn-offset: calc(-1 * var(--space-md));
-  --settings-text-align: left;
-
-  max-width: 680px;
-  margin: 0 auto;
   padding: var(--space-xl) var(--space-md) 96px;
 }
 
 .header {
   margin: 0 0 var(--space-lg);
-  text-align: left;
 
   h2 {
     margin: 0 0 var(--space-sm);
@@ -49,27 +33,10 @@
 .section {
   // Space alone sets the sections apart.
   padding: var(--space-lg) 0;
-
-  :global(.h3) {
-    font-weight: 500;
-  }
 }
 
 .sectionIntro {
   margin: 0 0 var(--space-sm);
-  text-align: left;
-
-  h3 {
-    margin: 0 0 var(--space-sm);
-  }
-
-  p {
-    margin: 0;
-    // --fz-s like every shared settings description below it, so the
-    // section intros don't read a size louder than their neighbours.
-    font-size: var(--fz-s);
-    color: var(--h4-c);
-  }
 }
 
 @keyframes settingsSectionsIn {

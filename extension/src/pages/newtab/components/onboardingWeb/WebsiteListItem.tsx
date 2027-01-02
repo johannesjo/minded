@@ -42,7 +42,7 @@ export const WebsiteListItem: (props: {
           aria-label={`Remove ${getValue() || "website"}`}
           onClick={props.remove}
         >
-          <Ico name="close" />
+          <Ico name="close" size={18} />
         </Btn>
       </div>
       <Show when={props.error}>

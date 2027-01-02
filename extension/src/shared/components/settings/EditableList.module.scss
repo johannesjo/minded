@@ -1,51 +1,27 @@
+@import "@src/styles/mixins/mixins";
+
 // The user's own short lists (alternatives, questions): lines of words to edit
 // in place, a way to take one back, and a way to add another.
-.EditableList {
-  padding: var(--settings-block-padding, 0 0 var(--space-sm));
-  text-align: var(--settings-text-align, center);
-}
-
-.header {
-  align-items: center;
-  display: inline-flex;
-  gap: var(--space-md);
-  justify-content: var(--settings-header-justify, center);
-  width: var(--settings-header-width, auto);
-
-  :global(.h3) {
-    margin: 0;
-  }
-}
-
-.description {
-  font-size: var(--fz-s);
-  margin: var(--space-sm) var(--settings-description-margin-inline, auto)
-    var(--space-sm);
-  max-width: var(--settings-description-max-width, 400px);
-  color: var(--h4-c);
-  text-align: var(--settings-text-align, center);
-}
-
 .list {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  text-align: left;
+  margin-top: var(--space-sm);
 }
 
 .row {
   align-items: center;
   display: flex;
   gap: var(--space-sm);
+
+  @include removableLine;
 }
 
 .status {
   align-items: center;
   display: flex;
   font-size: var(--fz-s);
-  justify-content: var(--settings-options-justify, center);
   color: var(--h4-c);
-  text-align: var(--settings-text-align, center);
   // Ease in on mount - a line appearing in one frame beneath the list read as a
   // jolt.
   animation: var(--dur-quick) var(--ease-out) both;
@@ -56,14 +32,10 @@
 }
 
 .controls {
-  display: flex;
-  justify-content: var(--settings-options-justify, center);
-  margin-inline-start: var(--settings-plain-btn-offset, 0);
+  @include plainLine;
 }
 
 .onlyOwn {
-  display: flex;
-  justify-content: var(--settings-options-justify, center);
   margin-top: var(--space-sm);
   // Mounts with the first question - ease in like the status line.
   animation: var(--dur-quick) var(--ease-out) both;

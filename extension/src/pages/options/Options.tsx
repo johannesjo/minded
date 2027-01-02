@@ -14,6 +14,7 @@ import {
   type SettingsSnapshot,
 } from "@src/shared/components/settings/settingsHydration";
 import { companionWord } from "@src/shared/addWrapperClasses";
+import settingStyles from "@src/shared/components/settings/Setting.module.scss";
 import styles from "./Options.module.scss";
 
 const Options = () => {
@@ -24,7 +25,7 @@ const Options = () => {
   });
 
   return (
-    <div class={`pageTransitionIn ${styles.Options}`}>
+    <div class={`pageTransitionIn ${settingStyles.page} ${styles.Options}`}>
       <header class={styles.header}>
         <h2 class="h2">Settings</h2>
         <p>Choose where and when minded appears. Changes save automatically.</p>
@@ -46,7 +47,9 @@ const Options = () => {
             <section class={styles.section}>
               <div class={styles.sectionIntro}>
                 <h3 class="h3">Websites</h3>
-                <p>Where the {companionWord()} meets you.</p>
+                <p class={settingStyles.description}>
+                  Where the {companionWord()} meets you.
+                </p>
               </div>
               <WebsiteList
                 showSaveButton={false}

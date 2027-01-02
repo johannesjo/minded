@@ -1,7 +1,7 @@
 import { createUniqueId, For, JSX } from "solid-js";
 import Btn from "@src/shared/components/ui/Btn";
 import { Reveal } from "@src/shared/components/ui/Reveal";
-import styles from "./SessionGraceSettings.module.scss";
+import styles from "./MinutesChoice.module.scss";
 
 /** One row of minutes to pick from, there while the setting above it is on. */
 export const MinutesChoice = (props: {

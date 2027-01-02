@@ -18,6 +18,7 @@ import {
 import Btn from "@src/shared/components/ui/Btn";
 import { Ico } from "@src/shared/components/ui/Ico";
 import { TextInput } from "@src/shared/components/ui/TextInput";
+import settingStyles from "./Setting.module.scss";
 import styles from "./EditableList.module.scss";
 
 const getPlatform = (): SessionPlatform =>
@@ -25,9 +26,10 @@ const getPlatform = (): SessionPlatform =>
 
 const isAppScope = (): boolean => IS_APP;
 
+/** As one would say it: https goes without saying, and is put back on saving. */
 const getAlternativeValue = (alternative: Alternative): string =>
   alternative.kind === "website"
-    ? (alternative.url ?? alternative.label)
+    ? (alternative.url?.replace(/^https:\/\//, "") ?? alternative.label)
     : alternative.label;
 
 const createAlternativeFor = (value: string): Alternative =>
@@ -109,7 +111,7 @@ const AlternativeRow = (props: {
           props.onRemove();
         }}
       >
-        <Ico name="close" />
+        <Ico name="close" size={18} />
       </Btn>
     </div>
   );
@@ -242,13 +244,11 @@ export const AlternativesSettings = (props: {
   };
 
   return (
-    <div class={styles.EditableList}>
-      <div class={styles.header}>
-        <h3 class="h3">
-          {isAppScope() ? "What to open instead" : "Where to go instead"}
-        </h3>
-      </div>
-      <p class={styles.description}>
+    <div>
+      <h3 class="h3">
+        {isAppScope() ? "What to open instead" : "Where to go instead"}
+      </h3>
+      <p class={settingStyles.description}>
         The {companionWord()} offers one of these back to you now and then.
       </p>
 
@@ -299,7 +299,7 @@ export const AlternativesSettings = (props: {
           disabled={!!getDraftAlternative()}
           onClick={() => setDraftAlternative(createAlternativeFor(""))}
         >
-          <Ico name="add" /> Add
+          <Ico name="add" size={20} /> Add
         </Btn>
       </div>
     </div>

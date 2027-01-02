@@ -13,7 +13,7 @@ import {
   WeekdaySchedule,
 } from "@src/shared/components/settings/WeekdaySchedule";
 // @ts-ignore - reuse FocusSchedule's layout styles
-import styles from "./FocusSchedule.module.scss";
+import styles from "./Setting.module.scss";
 
 export const SleepWindDownSettings = (props: {
   /** If true, persist each edit immediately. */
@@ -60,15 +60,13 @@ export const SleepWindDownSettings = (props: {
     Object.values(cfg().days).filter((r) => r !== null).length;
 
   return (
-    <div class={styles.FocusSchedule}>
+    <div>
       <div class={styles.header}>
-        <h3 class="h3" style={{ margin: 0 }}>
-          Sleep wind-down
-        </h3>
+        <h3 class="h3">Sleep wind-down</h3>
         <Toggle
           checked={cfg().enabled}
           onChange={toggleEnabled}
-          label={cfg().enabled ? "On" : "Off"}
+          ariaLabel="Sleep wind-down"
         />
       </div>
       <p class={styles.description}>

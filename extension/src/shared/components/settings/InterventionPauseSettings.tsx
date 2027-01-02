@@ -47,7 +47,7 @@ export const InterventionPauseSettings = (props: {
   };
 
   return (
-    <div class={styles.InterventionPauseSettings}>
+    <div>
       <Show
         when={getIsResumed()}
         fallback={

@@ -15,7 +15,7 @@ import {
   androidInterface,
 } from "@src/dataInterface/android/androidInterface";
 import { IS_ANDROID } from "@src/dataInterface/commonSyncDataInterface";
-import styles from "./SoundSettings.module.scss";
+import styles from "./Setting.module.scss";
 import bellStyles from "./MindfulnessBellSettings.module.scss";
 
 /**
@@ -72,13 +72,13 @@ export const MindfulnessBellSettings = (props: {
   };
 
   return (
-    <div class={styles.SoundSettings}>
+    <div>
       <div class={styles.header}>
         <h3 class="h3">Mindfulness bell</h3>
         <Toggle
           checked={enabled()}
           onChange={toggle}
-          label={enabled() ? "On" : "Off"}
+          ariaLabel="Mindfulness bell"
         />
       </div>
       <p class={styles.description}>

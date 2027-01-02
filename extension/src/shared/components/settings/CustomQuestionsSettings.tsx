@@ -15,6 +15,7 @@ import Btn from "@src/shared/components/ui/Btn";
 import { Ico } from "@src/shared/components/ui/Ico";
 import { TextInput } from "@src/shared/components/ui/TextInput";
 import { Toggle } from "@src/shared/components/ui/Toggle";
+import settingStyles from "./Setting.module.scss";
 import styles from "./EditableList.module.scss";
 
 /**
@@ -92,7 +93,7 @@ const QuestionRow = (props: {
           props.onRemove();
         }}
       >
-        <Ico name="close" />
+        <Ico name="close" size={18} />
       </Btn>
     </div>
   );
@@ -217,11 +218,9 @@ export const CustomQuestionsSettings = (props: {
   };
 
   return (
-    <div class={styles.EditableList}>
-      <div class={styles.header}>
-        <h3 class="h3">Your own questions</h3>
-      </div>
-      <p class={styles.description}>
+    <div>
+      <h3 class="h3">Your own questions</h3>
+      <p class={settingStyles.description}>
         {isOnlyOwnInEffect()
           ? `The ${companionWord()} asks only these.`
           : `The ${companionWord()} asks these now and then, alongside its own.`}{" "}
@@ -276,7 +275,7 @@ export const CustomQuestionsSettings = (props: {
           disabled={!!getDraftQuestion()}
           onClick={() => setDraftQuestion(createCustomQuestion(""))}
         >
-          <Ico name="add" /> Add
+          <Ico name="add" size={20} /> Add
         </Btn>
       </div>
 

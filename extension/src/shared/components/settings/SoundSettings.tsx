@@ -4,7 +4,7 @@ import {
   updateUserCfg,
 } from "@src/dataInterface/commonSyncDataInterface";
 import { Toggle } from "@src/shared/components/ui/Toggle";
-import styles from "./SoundSettings.module.scss";
+import styles from "./Setting.module.scss";
 
 export const SoundSettings = (
   props: { initialSoundEnabled?: boolean } = {},
@@ -29,13 +29,13 @@ export const SoundSettings = (
   };
 
   return (
-    <div class={styles.SoundSettings}>
+    <div>
       <div class={styles.header}>
         <h3 class="h3">Completion sound</h3>
         <Toggle
           checked={soundEnabled()}
           onChange={toggleSound}
-          label={soundEnabled() ? "On" : "Off"}
+          ariaLabel="Completion sound"
         />
       </div>
       <p class={styles.description}>

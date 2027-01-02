@@ -5,17 +5,10 @@
 // Doubled with .pageWrapper for specificity over its shorthand padding.
 .SettingsAndroidRoute:global(.pageWrapper) {
   padding-bottom: max(var(--space-2xl), var(--safe-area-inset-bottom));
-
-  // 500, matching the web options page, so the same shared settings
-  // children wear one heading weight on both platforms.
-  :global(.h3) {
-    font-weight: 500;
-  }
 }
 
 // Space alone sets the sections apart - the same between all of them.
 .sections {
-  --settings-block-padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2xl);

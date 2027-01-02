@@ -1,12 +1,5 @@
-.InterventionPauseSettings {
-  padding: var(--settings-block-padding, var(--space-md) 0);
-  text-align: var(--settings-text-align, center);
-}
-
 .description {
-  margin: 0 var(--settings-description-margin-inline, auto) var(--space-md);
-  max-width: var(--settings-description-max-width, 400px);
-  text-align: var(--settings-text-align, center);
+  margin: 0 0 var(--space-md);
 }
 
 // Each state eases in, so resuming swaps the line softly rather than cutting.

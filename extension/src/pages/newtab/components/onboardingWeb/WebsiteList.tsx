@@ -300,7 +300,7 @@ export const WebsiteList: (props: {
 
       <div class={styles.controls}>
         <Btn plain onClick={addItem}>
-          <Ico name="add" /> Add
+          <Ico name="add" size={20} /> Add
         </Btn>
 
         {props.showSaveButton !== false && (

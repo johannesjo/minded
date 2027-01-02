@@ -9,7 +9,7 @@ import {
   LITTLE_SUN_GLINT_MINUTES_OPTIONS,
 } from "@src/shared/components/interaction/littleSunGlint";
 // Same layout as the grace period: a toggle, then a row of choices.
-import styles from "./SessionGraceSettings.module.scss";
+import styles from "./Setting.module.scss";
 
 /**
  * How often the sun that keeps the user company during a stay (the Little
@@ -39,15 +39,13 @@ export const LittleSunGlintSettings = (props: {
   };
 
   return (
-    <div class={styles.SessionGraceSettings}>
+    <div>
       <div class={styles.header}>
-        <h3 class="h3" style={{ margin: 0 }}>
-          Glow reminder
-        </h3>
+        <h3 class="h3">Glow reminder</h3>
         <Toggle
           checked={enabled()}
           onChange={toggle}
-          label={enabled() ? "On" : "Off"}
+          ariaLabel="Glow reminder"
         />
       </div>
       <p class={styles.description}>

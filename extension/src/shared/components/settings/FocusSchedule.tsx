@@ -12,7 +12,7 @@ import {
   WeekdaySchedule,
 } from "@src/shared/components/settings/WeekdaySchedule";
 // @ts-ignore
-import styles from "./FocusSchedule.module.scss";
+import styles from "./Setting.module.scss";
 
 const DEFAULT_RANGE = { start: "09:00", end: "17:00" };
 
@@ -57,15 +57,13 @@ export const FocusSchedule = (
   };
 
   return (
-    <div class={styles.FocusSchedule}>
+    <div>
       <div class={styles.header}>
-        <h3 class="h3" style={{ margin: 0 }}>
-          Active hours
-        </h3>
+        <h3 class="h3">Active hours</h3>
         <Toggle
           checked={schedule().enabled}
           onChange={toggleEnabled}
-          label={schedule().enabled ? "On" : "Off"}
+          ariaLabel="Active hours"
         />
       </div>
 

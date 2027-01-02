@@ -1,32 +1,5 @@
 @import "@src/styles/mixins/mixins";
 
-.FocusSchedule {
-  max-width: var(--settings-content-max-width, 600px);
-  margin: auto;
-  text-align: var(--settings-text-align, inherit);
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: var(--settings-header-justify, center);
-  margin-bottom: var(--space-sm);
-  flex-wrap: wrap;
-  gap: var(--space-md);
-}
-
-.description {
-  // --fz-s, the size every other settings description uses.
-  font-size: var(--fz-s);
-  margin: 0 var(--settings-description-margin-inline, 0);
-  max-width: var(--settings-description-max-width, none);
-  // --h4-c, not a one-off opacity: every settings description shares the
-  // dashboard headings' muted tone so the stack reads as one grey, not a
-  // ladder of slightly different ones.
-  color: var(--h4-c);
-  text-align: var(--settings-text-align, inherit);
-}
-
 .daysList {
   display: flex;
   flex-direction: column;
@@ -80,10 +53,8 @@
 }
 
 .expandToggle {
+  @include plainLine;
   margin-top: var(--space-sm);
-  margin-inline-start: var(--settings-plain-btn-offset, 0);
-  display: flex;
-  justify-content: var(--settings-options-justify, center);
 }
 
 // The per-day rows live inside a wrapper (so the fade applies to one element),

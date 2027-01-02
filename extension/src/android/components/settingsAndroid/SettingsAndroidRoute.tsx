@@ -15,6 +15,7 @@ import {
   resolveSettingsSnapshot,
   type SettingsSnapshot,
 } from "@src/shared/components/settings/settingsHydration";
+import settingStyles from "@src/shared/components/settings/Setting.module.scss";
 import styles from "./SettingsAndroidRoute.module.scss";
 
 export const SettingsAndroidRoute = () => {
@@ -25,7 +26,9 @@ export const SettingsAndroidRoute = () => {
   });
 
   return (
-    <div class={`pageTransitionIn pageWrapper ${styles.SettingsAndroidRoute}`}>
+    <div
+      class={`pageTransitionIn pageWrapper ${settingStyles.page} ${styles.SettingsAndroidRoute}`}
+    >
       <h2 class="h2">Settings</h2>
 
       <Show when={settings()} keyed>

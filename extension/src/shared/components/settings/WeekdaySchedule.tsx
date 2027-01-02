@@ -4,7 +4,7 @@ import { Checkbox } from "@src/shared/components/ui/Checkbox";
 import { TimeInput } from "@src/shared/components/ui/TimeInput";
 import Btn from "@src/shared/components/ui/Btn";
 // @ts-ignore - reuse FocusSchedule's layout styles
-import styles from "./FocusSchedule.module.scss";
+import styles from "./WeekdaySchedule.module.scss";
 
 const DAY_NAMES = [
   "Sunday",

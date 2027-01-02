@@ -13,6 +13,7 @@ import {
 } from "@src/util/journalBackup";
 import { importJournalFile } from "@src/util/journalImport";
 import { describeImport } from "./describeImport";
+import settingStyles from "./Setting.module.scss";
 import styles from "./JournalBackupSettings.module.scss";
 
 /**
@@ -67,18 +68,16 @@ export const JournalBackupSettings = (): JSX.Element => {
   };
 
   return (
-    <div class={styles.JournalBackupSettings}>
-      <div class={styles.header}>
-        <h3 class="h3">Your answers</h3>
-      </div>
-      <p class={styles.description}>
+    <div>
+      <h3 class="h3">Your answers</h3>
+      <p class={settingStyles.description}>
         Keep a copy of your answers somewhere safe, or bring one back.
       </p>
       <div class={styles.actions}>
-        <Btn outline onClick={saveCopy} disabled={isBusy()}>
+        <Btn plain onClick={saveCopy} disabled={isBusy()}>
           Save a copy
         </Btn>
-        <Btn outline onClick={bringCopyBack} disabled={isBusy()}>
+        <Btn plain onClick={bringCopyBack} disabled={isBusy()}>
           Bring a copy back
         </Btn>
       </div>

@@ -1,10 +1,11 @@
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import { updateBlockedApps } from "@src/dataInterface/commonSyncDataInterface";
 import Btn from "@src/shared/components/ui/Btn";
+import { Ico } from "@src/shared/components/ui/Ico";
 import { companionWord } from "@src/shared/addWrapperClasses";
 import { peekInstalledApps, readInstalledApps } from "./installedApps";
 import { AppRow } from "./AppRow";
-import pickerStyles from "./SettingsAndroid.module.scss";
+import settingStyles from "@src/shared/components/settings/Setting.module.scss";
 import styles from "./ChosenAppsSettings.module.scss";
 
 type Row = { packageName: string; name: string };
@@ -52,12 +53,14 @@ export const ChosenAppsSettings = (props: { initialBlockedApps: string[] }) => {
   };
 
   return (
-    <div class={styles.ChosenAppsSettings}>
+    <div>
       <h3 class="h3">Apps</h3>
-      <p class={styles.description}>Where the {companionWord()} meets you.</p>
+      <p class={settingStyles.description}>
+        Where the {companionWord()} meets you.
+      </p>
 
       <Show when={getRows().length}>
-        <div class={pickerStyles.appList}>
+        <div class={styles.list}>
           <For each={getRows()}>
             {(app) => (
               <AppRow
@@ -71,8 +74,8 @@ export const ChosenAppsSettings = (props: { initialBlockedApps: string[] }) => {
       </Show>
 
       <div class={styles.actions}>
-        <Btn outline href="/settings/apps">
-          Choose apps
+        <Btn plain href="/settings/apps" aria-label="Add apps">
+          <Ico name="add" size={20} /> Add
         </Btn>
       </div>
     </div>
