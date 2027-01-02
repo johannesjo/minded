@@ -27,7 +27,9 @@ export const DashboardAnswerList: (props: {
           ["dashboardCategory"]: true,
         }}
       >
-        {props.dashboardGroup.dashboardTxt}
+        <span data-carried={props.dashboardGroup.id}>
+          {props.dashboardGroup.dashboardTxt}
+        </span>
       </div>
 
       <For each={props.dashboardGroup.answers}>
@@ -48,7 +50,9 @@ export const DashboardAnswerList: (props: {
 
           return (
             <div class="dashboardContent" title={titleTxt}>
-              {truncate(answer.val.toString(), MAX_ANSWER_LENGTH)}
+              <span data-carried={answer.id}>
+                {truncate(answer.val.toString(), MAX_ANSWER_LENGTH)}
+              </span>
             </div>
           );
         }}

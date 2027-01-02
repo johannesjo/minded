@@ -216,6 +216,9 @@ Path aliases change based on build mode to load platform-specific code.
   (`fadeOut` in `src/util/animation.ts`, `ANIMATION_TIMING`) and the established
   patterns (e.g. `InteractionOverlay`'s `handleHideWithFade`) rather than
   unmounting straight to the next surface.
+- Someone's own words that stand on two pages glide from one to the other while
+  the rest fades around them: mark both with the same `data-carried`
+  (`src/shared/carriedWords/`).
 
 **Every pause is laid out alike, so the sun never changes its place:**
 - `.interaction-content` (`InteractionCommon.scss`) gives every pause the same

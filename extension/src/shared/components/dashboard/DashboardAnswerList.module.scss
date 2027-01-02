@@ -8,11 +8,13 @@
     // labels) keep Inter, and the Inter labels above stay the contrast.
     @include displayVoice;
 
-    // Even lines for a line or two; browsers leave a long text its natural rag.
+    // Set as the opened page sets them, so the same words break into the same
+    // lines there and can glide over (carriedWords.ts). Browsers balance a few
+    // lines and leave a long text its natural rag.
     text-wrap: balance;
     font-size: calc(var(--fz-m) + 2px);
     line-height: 1.55;
-    max-width: 34ch;
+    max-width: 30ch;
     margin-inline: auto;
     overflow-wrap: anywhere;
 

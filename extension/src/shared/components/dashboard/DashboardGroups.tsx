@@ -608,8 +608,12 @@ export const DashboardGroups: (props: {
               const dge = dg as DashboardGroupEnergyLvl;
               return (
                 <div class={styles.energyLvl}>
-                  <div class="dashboardHeading">your energy today</div>
-                  <Rating isShowOnly={true} value={dge.energyLvl} />
+                  <div class="dashboardHeading">
+                    <span data-carried={dge.id}>your energy today</span>
+                  </div>
+                  <div data-carried={`${dge.id}-read`}>
+                    <Rating isShowOnly={true} value={dge.energyLvl} />
+                  </div>
                 </div>
               );
 
@@ -618,8 +622,14 @@ export const DashboardGroups: (props: {
               const dgEl = dg as DashboardGroupEmotionLabeling;
               return (
                 <div>
-                  <div class="dashboardHeading">your emotions today</div>
-                  <div class="dashboardContent">{dgEl.emotions.join(", ")}</div>
+                  <div class="dashboardHeading">
+                    <span data-carried={dgEl.id}>your emotions today</span>
+                  </div>
+                  <div class="dashboardContent">
+                    <span data-carried={`${dgEl.id}-read`}>
+                      {dgEl.emotions.join(", ")}
+                    </span>
+                  </div>
                 </div>
               );
 

@@ -32,14 +32,12 @@
   // like gentle writing, exactly as look-back renders the same answers (see
   // DashboardAnswerList's .dashboardContent).
   @include displayVoice;
-  // A reading block, not a prompt: keep the natural rag (displayVoice's
-  // `balance` would narrow every line) and only avoid a last-line orphan.
-  text-wrap: pretty;
+  text-wrap: balance;
   // Written line breaks are part of the words.
   white-space: pre-line;
   font-size: var(--fz-l);
   line-height: 1.45;
-  max-width: 34ch;
+  max-width: 30ch;
   margin-inline: auto;
   padding: var(--space-sm) 0;
   overflow-wrap: anywhere;

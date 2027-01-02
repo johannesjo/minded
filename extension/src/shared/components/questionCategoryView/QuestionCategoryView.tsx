@@ -173,7 +173,11 @@ export const QuestionCategoryView: (props: {
         ["mw"]: true,
       }}
     >
-      <div class={styles.categoryTitle}>{QUESTION_CATEGORY.dashboardTxt}</div>
+      <div class={styles.categoryTitle}>
+        <span data-carried={questionCategoryId}>
+          {QUESTION_CATEGORY.dashboardTxt}
+        </span>
+      </div>
 
       {isAnswerListCategory() && (
         <div>
@@ -196,11 +200,17 @@ export const QuestionCategoryView: (props: {
 
       <Show when={getEnergy()}>
         <div class={styles.today}>
-          <Rating isShowOnly value={getEnergy()} />
+          <div data-carried={`${questionCategoryId}-read`}>
+            <Rating isShowOnly value={getEnergy()} />
+          </div>
         </div>
       </Show>
       <Show when={getEmotions().length}>
-        <p class={styles.today}>{getEmotions().join(", ")}</p>
+        <p class={styles.today}>
+          <span data-carried={`${questionCategoryId}-read`}>
+            {getEmotions().join(", ")}
+          </span>
+        </p>
       </Show>
 
       <p class={styles.infoTxt}>

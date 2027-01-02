@@ -57,6 +57,9 @@ import { SettingsAndroidRoute } from "@src/android/components/settingsAndroid/Se
 import { SettingsAppsAndroidRoute } from "@src/android/components/settingsAndroid/SettingsAppsAndroidRoute";
 import { SettingsWebRoute } from "@src/pages/newtab/components/settingsWebRoute/SettingsWebRoute";
 // @ts-ignore
+import { getSyncData } from "@src/dataInterface/commonSyncDataInterface";
+import { carryWords } from "@src/shared/carriedWords/carriedWords";
+import "@src/shared/carriedWords/carriedWords.scss";
 import { LivingSky } from "@src/shared/sky/livingSky/LivingSky";
 import styles from "./RouteCmp.module.scss";
 import DailyQuestions from "@src/shared/components/dailyQuestions/DailyQuestions";
@@ -238,6 +241,10 @@ const MainWrapper = (props: RouteSectionProps) => {
     // A fade is already mid-flight (double-tap, or a quick second tap on a
     // different card) - the pending retry above hands it the newest target.
     if (isPageFading) return;
+    if (carryWords(normalizeHashPath(e.to), pendingRetry, getSyncData)) {
+      pendingRetry = null;
+      return;
+    }
 
     isPageFading = true;
     const fadedBarIcons =

@@ -104,7 +104,11 @@ export const AnswerEntry: (props: {
         <Show
           when={getIsEditMode()}
           fallback={
-            <div class={styles.answer}>{props.answer.val.toString()}</div>
+            <div class={styles.answer}>
+              <span data-carried={props.answer.id}>
+                {props.answer.val.toString()}
+              </span>
+            </div>
           }
         >
           <div class={styles.editLine}>
