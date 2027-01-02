@@ -23,7 +23,7 @@ import {
 import { readInstalledApps } from "./installedApps";
 
 export const SettingsAndroid = (props: {
-  /** Heading above the app list. Onboarding overrides it with presence framing. */
+  /** Onboarding's question above the list; the settings page has its own. */
   heading?: string;
   /**
    * Called on save with the apps chosen. Onboarding routes on it: apps →
@@ -127,15 +127,11 @@ export const SettingsAndroid = (props: {
     !!getSelectedApps()?.length || widgetPlacement.getIsPlaced();
 
   return (
-    <div
-      class="pageTransitionIn"
-      classList={{ [styles.withFooter]: !props.autoSave }}
-    >
+    <div class={props.autoSave ? undefined : styles.withFooter}>
       <div class={styles.scroller}>
-        <div class={`txtBig ${styles.inset}`}>
-          {props.heading ||
-            `Choose the apps where the ${companionWord()} should meet you.`}
-        </div>
+        <Show when={props.heading}>
+          <div class={`txtBig ${styles.inset}`}>{props.heading}</div>
+        </Show>
 
         {/* The widget row is a costless, permission-free place - it must stay
           reachable even if the app enumeration is slow or fails (returns []),
@@ -183,7 +179,7 @@ export const SettingsAndroid = (props: {
             />
           </Show>
           {getAvailableApps().length === 0 ? (
-            <div class={styles.inset}>Loading apps…</div>
+            <div class={styles.appEntry}>Loading apps…</div>
           ) : (
             <For
               each={getShownApps()}

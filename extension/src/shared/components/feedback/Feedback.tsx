@@ -32,7 +32,7 @@ Other comments:
   return (
     <div class={styles.wrapper}>
       <p class="txtBig">
-        <em>minded</em> is very young, so we’d really appreciate your feedback!
+        <em>minded</em> is still young. How does it feel to you?
       </p>
 
       <div>
@@ -40,7 +40,7 @@ Other comments:
             so let the mailto: navigate the main frame - MainActivity's
             shouldOverrideUrlLoading hands it to the OS mail app. */}
         <Btn href={mailtoLink()} target={IS_ANDROID ? undefined : "_blank"}>
-          send us a quick email
+          Write to us
         </Btn>
       </div>
     </div>

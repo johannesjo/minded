@@ -167,9 +167,17 @@ describe("settings composition", () => {
     for (const page of [
       "src/pages/options/Options.tsx",
       "src/android/components/settingsAndroid/SettingsAndroidRoute.tsx",
+      "src/android/components/settingsAndroid/SettingsAppsAndroidRoute.tsx",
     ]) {
       expect(readSource(page)).toContain("${settingStyles.page}");
     }
+  });
+
+  it("lets a long page enter without sliding past", () => {
+    // Scaled about its own middle, a list of a hundred apps moved 35px.
+    expect(readSource("src/styles/mixins/_ani.scss")).toMatch(
+      /@mixin standardPageTransitionIn\(\)\s*\{[\s\S]*transform-origin:\s*50% min\(50%, 50vh\)/,
+    );
   });
 
   it("names every switch after its setting, with no On or Off beside it", () => {

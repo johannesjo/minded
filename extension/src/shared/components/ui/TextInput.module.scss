@@ -5,29 +5,8 @@
   flex: 1;
   flex-shrink: 1;
 
-  // One line among several: just the words, with a line under them while they
-  // are being edited (or while there are none yet).
+  // One line among several: just the words.
   &.isPlain {
-    background: none;
-    border-radius: 0;
-    box-shadow: inset 0 -1px 0 transparent;
-    padding-inline: 0;
-    transition: box-shadow var(--dur-quick) var(--ease-out);
-
-    &:placeholder-shown {
-      box-shadow: inset 0 -1px 0 var(--btn-outline-color);
-    }
-
-    @media (hover: hover) {
-      &:hover {
-        box-shadow: inset 0 -1px 0 var(--btn-outline-color);
-      }
-    }
-
-    &:focus {
-      box-shadow: inset 0 -1px 0 currentColor;
-      outline: none;
-      transform: none;
-    }
+    @include plainField;
   }
 }

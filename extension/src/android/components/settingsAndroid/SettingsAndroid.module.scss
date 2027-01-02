@@ -9,7 +9,7 @@
 .appList {
   display: flex;
   flex-direction: column;
-  margin: 16px;
+  margin: 16px 0;
   // Soft entrance for the section as the page opens (a pure opacity fade, so
   // it's safe under prefers-reduced-motion). The list is mounted from the
   // start, so the apps themselves ease in on their own (.appEntry) once the
@@ -87,6 +87,10 @@
   flex-direction: column;
   height: 100%;
 
+  .appList {
+    margin-inline: 16px;
+  }
+
   > .scroller {
     flex: 1;
     min-height: 0;
@@ -110,6 +114,7 @@
 // beats scrolling past a hundred rows.
 .filter {
   @include formInput();
+  @include plainField;
   margin-block: 8px;
   // It appears with the apps, after the list's own entrance has run - so it
   // eases in with them rather than popping in above.
