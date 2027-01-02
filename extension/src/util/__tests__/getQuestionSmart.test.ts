@@ -140,6 +140,23 @@ describe("getQuestionSmart", () => {
     });
   });
 
+  // Before the first answer there is nothing to weigh, but the hour still counts.
+  it.each([
+    ["2024-01-15T12:00:00", QuestionCategoryId.Insomnia],
+    ["2024-01-15T12:00:00", QuestionCategoryId.GoodToday],
+    ["2024-01-15T22:00:00", QuestionCategoryId.Insomnia],
+    ["2024-01-15T22:00:00", QuestionCategoryId.GoodPlansToday],
+    ["2024-01-15T02:00:00", QuestionCategoryId.GoodPlansToday],
+  ])("at %s never asks a newcomer about %s", (time, categoryId) => {
+    mockDate(time);
+    getQuestionSmart([]);
+    const pool = mockedGetRndEntry.mock.calls[0][0] as {
+      categoryId: QuestionCategoryId;
+    }[];
+    expect(pool.length).toBeGreaterThan(20);
+    expect(pool.map((q) => q.categoryId)).not.toContain(categoryId);
+  });
+
   describe("workday filtering", () => {
     it("excludes workday-only categories on weekends", () => {
       mockedIsWorkDay.mockReturnValue(false);

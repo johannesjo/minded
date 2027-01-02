@@ -98,7 +98,10 @@ export const getQuestionSmart = (
     return getQuestionAvoidingLastAnswered(customPrompts, answers);
   }
 
-  const questionPool = [...QUESTIONS_FOR_DEVICE, ...customPrompts];
+  // Nothing about falling asleep at noon, or about today's work in the evening.
+  const questionPool = [...QUESTIONS_FOR_DEVICE, ...customPrompts].filter((q) =>
+    isCategoryWithinTimeConstraints(QUESTION_CATEGORIES[q.categoryId], now),
+  );
   const questionCountFor = (categoryId: QuestionCategoryId): number =>
     categoryId === QuestionCategoryId.MyQuestions
       ? customPrompts.length
