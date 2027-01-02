@@ -35,24 +35,24 @@
   &.is-departing {
     background: transparent;
 
-    // --dur-sky is shared with the grain layer's departing fade
-    // (BackgroundTransition.scss) so the dither and the sky it protects always
-    // dissolve on the same beat - a faster grain fade left the departure's tail
-    // banding on an undithered gradient.
+    // Starts gently, so our words are gone before the page's own show through,
+    // and is over when the overlay goes (SCREEN_TRANSITION_MS). The grain
+    // (BackgroundTransition.scss) leaves on the same beat: without it the tail
+    // of the fade shows bands.
     &::before,
-    &::after {
-      opacity: 0;
-      transition: opacity var(--dur-sky) var(--ease-out);
-    }
-
+    &::after,
     .background-transition.background-default {
       opacity: 0;
-      transition: opacity var(--dur-sky) var(--ease-out);
+      transition: opacity var(--dur-gentle) var(--ease-sky-turn);
+    }
+
+    .post-sun-screen {
+      transition-duration: var(--dur-quick);
     }
   }
 
-  // The mirror of is-departing: the intervention is being re-shown because a
-  // Little Sun session timer ran out, so the sky fades back *in* (page beneath →
+  // The mirror of is-departing: the intervention takes over from the Little Sun,
+  // so the sky and its grain fade back *in* (page beneath →
   // full gradient) while the sun - kept fully opaque, because the morph-in case
   // is rendered WITHOUT the .aniIn surface fade - glides out of the corner to the
   // centre. Only the sky layer animates; the disc stays one continuous, opaque
@@ -61,8 +61,10 @@
   &.is-arriving {
     background: transparent;
 
-    .background-transition.background-default {
-      animation: minded6622fadeIn var(--dur-sky) var(--ease-out);
+    &::after,
+    .background-transition.background-default,
+    .background-transition-grain {
+      animation: minded6622fadeInToRest var(--dur-sky) var(--ease-out);
     }
   }
 

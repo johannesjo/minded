@@ -90,6 +90,40 @@ describe("getInteractionCornerSettle", () => {
   });
 });
 
+describe("arriving from a Little Sun that wasn't at rest", () => {
+  const arriveFrom = (discPx?: number) =>
+    getInteractionCornerSettle({
+      platform: "web",
+      isArriving: true,
+      restCenter: null,
+      arriveDiscPx: discPx,
+    });
+
+  it("starts at the size it had under the mouse", () => {
+    expect(arriveFrom(60)).toEqual(
+      sunArriveSettle(LITTLE_SUN_CORNER_PX_WEB, 60),
+    );
+  });
+  it("starts at its resting size when none was measured", () => {
+    const rest = sunArriveSettle(
+      LITTLE_SUN_CORNER_PX_WEB,
+      LITTLE_SUN_DISC_PX_WEB,
+    );
+    expect(arriveFrom()).toEqual(rest);
+    expect(arriveFrom(0)).toEqual(rest);
+  });
+  it("always lands at the resting size on the way back", () => {
+    expect(
+      getInteractionCornerSettle({
+        platform: "web",
+        isArriving: false,
+        restCenter: null,
+        arriveDiscPx: 60,
+      })?.discPx,
+    ).toBe(LITTLE_SUN_DISC_PX_WEB);
+  });
+});
+
 describe("getLocalSunSettleForPhase", () => {
   it("sizes the phase settle for the platform", () => {
     expect(getLocalSunSettleForPhase("departing", "android")).toEqual(

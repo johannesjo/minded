@@ -25,6 +25,9 @@ import type { SessionPlatform } from "@src/dataInterface/syncData";
  */
 export type LittleSunRestCenter = { x: number; y: number; discPx?: number };
 
+/** How large the Little Sun was when it handed over; absent = its resting size. */
+export type LittleSunSize = { discPx?: number };
+
 export const readLittleSunRestCenter = (
   read: () => string | null | undefined,
 ): LittleSunRestCenter | null => {
@@ -72,6 +75,8 @@ export const getInteractionCornerSettle = (opts: {
   platform: SessionPlatform | undefined;
   isArriving: boolean;
   restCenter: LittleSunRestCenter | null;
+  /** The size the sun arrives from, where it wasn't at rest (under a mouse). */
+  arriveDiscPx?: number;
 }): SunSettle | null => {
   const { cornerPx, discPx } = littleSunPx(opts.platform);
   if (opts.platform === "android" && opts.restCenter) {
@@ -81,7 +86,9 @@ export const getInteractionCornerSettle = (opts: {
       ? sunArriveSettleAt({ x, y }, restDisc)
       : sunDepartSettleAt({ x, y }, restDisc);
   }
-  if (opts.isArriving) return sunArriveSettle(cornerPx, discPx);
+  if (opts.isArriving) {
+    return sunArriveSettle(cornerPx, opts.arriveDiscPx || discPx);
+  }
   return getSunSettleForPhase(
     "departing",
     // companionBottomYPx is only read for the "companion" phase, which the
@@ -130,12 +137,14 @@ type CornerSettles = {
 export const createCornerSettles = (
   getPlatform: () => SessionPlatform | undefined,
   getRestCenter: () => LittleSunRestCenter | null,
+  getArriveFrom?: () => LittleSunSize | undefined,
 ): CornerSettles => {
   const settle = (isArriving: boolean) =>
     getInteractionCornerSettle({
       platform: getPlatform(),
       isArriving,
       restCenter: getPlatform() === "android" ? getRestCenter() : null,
+      arriveDiscPx: getArriveFrom?.()?.discPx,
     });
   return {
     arrive: createMemo(() => settle(true)),

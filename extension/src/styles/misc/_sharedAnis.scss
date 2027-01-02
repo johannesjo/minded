@@ -20,6 +20,13 @@
 // like they arrive rather than blink into place. Uses the independent `scale`
 // property (NOT `transform: scale()`) so it composes with any centering
 // `transform: translate(...)` instead of clobbering it. Kept tiny on purpose.
+// Ends at whatever opacity the layer has at rest (the grain's is 0.04).
+@keyframes minded6622fadeInToRest {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes minded6622fadeInScale {
   0% {
     opacity: 0;

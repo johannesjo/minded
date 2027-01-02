@@ -2,6 +2,7 @@
 import { createSignal, JSX, onCleanup, onMount } from "solid-js";
 import { InteractionWeb } from "@src/shared/components/interaction/InteractionWeb";
 import { LittleSunComponent } from "@src/shared/components/interaction/LittleSun";
+import type { LittleSunSize } from "@src/shared/components/interaction/interactionCornerSettle";
 import {
   loadDataForHost,
   updateHostsEntry,
@@ -27,11 +28,12 @@ export const ContentScriptMain: (props: {
   const [getIsShowFullMinder, setIsShowFullMinder] = createSignal(
     props.isShowFullMinderInitially,
   );
-  // When we switch from the Little Sun back to the full intervention because a
-  // session timer ran out, let the intervention sun glide in from the Little Sun's
-  // corner (the reverse of the depart hand-off) instead of popping in. False on a
-  // first-load full intervention (no Little Sun was on screen to morph from).
-  const [getMorphInFromCorner, setMorphInFromCorner] = createSignal(false);
+  // When we switch from the Little Sun back to the full intervention, let the
+  // intervention sun glide in from the Little Sun's corner (the reverse of the
+  // depart hand-off) instead of popping in. Unset on a first-load full
+  // intervention (no Little Sun was on screen to morph from).
+  const [getMorphInFromCorner, setMorphInFromCorner] =
+    createSignal<LittleSunSize>();
 
   // Use shadow-aware teardown if available, otherwise fall back to document query
   const teardown = () => {
@@ -74,7 +76,7 @@ export const ContentScriptMain: (props: {
     } else if (wasOldTimerForHost && !getIsShowFullMinder()) {
       // Timer was cleared → morph the intervention back out of the Little Sun
       // corner that was showing in this tab.
-      setMorphInFromCorner(true);
+      setMorphInFromCorner({});
       setIsShowFullMinder(true);
     }
   };
@@ -130,8 +132,8 @@ export const ContentScriptMain: (props: {
       ) : (
         <LittleSunComponent
           host={host}
-          onShowFreshInteraction={(morph) => {
-            setMorphInFromCorner(morph);
+          onShowFreshInteraction={(from) => {
+            setMorphInFromCorner(from);
             setIsShowFullMinder(true);
           }}
           teardown={teardown}

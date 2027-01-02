@@ -81,10 +81,8 @@
   --dur-quick: 180ms; // small UI state shifts (background, transform)
   --dur-soft: 480ms; // page-level fades
   --dur-gentle: 700ms; // signature surface transitions and sun-adjacent settling
-  // Full-sky hand-off fades (the is-departing/is-arriving sky) AND their
-  // anti-banding grain layer - one shared beat so the dither can never dissolve
-  // ahead of the sky it protects (it did, by 300ms, and the tail of every
-  // departure played on an undithered gradient).
+  // The sky arriving over someone else's page (is-arriving), with its
+  // anti-banding grain on the same beat.
   --dur-sky: 1000ms;
   // The sun ↔ moon face turn inside a day↔night flip (Sun.scss), and its
   // halo. Slower than the gentle beat - it rides the sky turning around it

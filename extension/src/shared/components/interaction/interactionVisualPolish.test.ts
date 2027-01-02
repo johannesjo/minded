@@ -200,6 +200,41 @@ describe("interaction visual polish", () => {
     );
   });
 
+  it("clears our words before the page beneath shows through", () => {
+    const sky = readSource("src/styles/componentsShared/coloured-wrapper.scss");
+    const grain = readSource(
+      "src/shared/components/interaction/backgroundTransition/BackgroundTransition.scss",
+    );
+    // Sky and grain leave on one beat, or the tail of the fade shows bands.
+    const beat = "transition: opacity var(--dur-gentle) var(--ease-sky-turn);";
+    const departing = sky.slice(
+      sky.indexOf("&.is-departing {"),
+      sky.indexOf("&.is-arriving {"),
+    );
+    expect(departing).toContain(beat);
+    expect(grain.slice(grain.indexOf(".is-departing"))).toContain(beat);
+    expect(departing).toMatch(
+      /\.post-sun-screen \{\s*transition-duration: var\(--dur-quick\);/,
+    );
+    // The glide measures the layout, which starts every fade begun so far.
+    const component = readSource(
+      "src/shared/components/interaction/InteractionCommon.tsx",
+    );
+    expect(component.indexOf('classList.add("is-departing")')).toBeLessThan(
+      component.indexOf('setSunPhase("departing")'),
+    );
+  });
+
+  it("brings the grain in with the arriving sky, at its own strength", () => {
+    const sky = readSource("src/styles/componentsShared/coloured-wrapper.scss");
+    expect(sky.slice(sky.indexOf("&.is-arriving {"))).toMatch(
+      /&::after,\s*\.background-transition\.background-default,\s*\.background-transition-grain \{\s*animation: minded6622fadeInToRest /,
+    );
+    expect(readSource("src/styles/misc/_sharedAnis.scss")).toMatch(
+      /@keyframes minded6622fadeInToRest \{\s*from \{\s*opacity: 0;\s*\}\s*\}/,
+    );
+  });
+
   it("clears the pause's words before the home page's come back", () => {
     const dir = "src/shared/components/dashboard/interactionOverlay/";
     const quick = readSource("src/styles/_variables.scss").match(

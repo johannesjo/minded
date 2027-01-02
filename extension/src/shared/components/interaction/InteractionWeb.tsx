@@ -14,6 +14,7 @@ import {
 } from "@src/dataInterface/commonSyncDataInterface";
 import { ActiveTimer } from "@src/dataInterface/syncData";
 import type { SkipCheckInChoice } from "@src/shared/components/interaction/skipCheckIn/skipCheckIn";
+import type { LittleSunSize } from "@src/shared/components/interaction/interactionCornerSettle";
 import type { InteractionMode } from "@src/shared/components/interaction/getInteractionMode";
 import { createActiveTimer } from "@src/shared/components/interaction/sessionLimit";
 import { prefersReducedMotion } from "@src/util/prefersReducedMotion";
@@ -30,13 +31,12 @@ export const InteractionWeb: (props: {
   onHideAll: () => void;
   shadowRoot?: ShadowRoot;
   /**
-   * The page opened straight into a Little Sun (an active session was already
-   * running), and its timer has now run out - so this first intervention should
-   * arrive by morphing out of the Little Sun's corner rather than appearing fresh.
-   * Re-shows that happen *within* this component (a session set here, then its
-   * timer expiring) drive the same morph via the internal signal below.
+   * The page opened straight into a Little Sun and this intervention follows it,
+   * so it arrives by morphing out of the Little Sun's corner rather than
+   * appearing fresh. Re-shows that happen *within* this component (a session set
+   * here, then its timer expiring) drive the same morph via the signal below.
    */
-  morphInFromCorner?: boolean;
+  morphInFromCorner?: LittleSunSize;
 }) => JSX.Element = (props) => {
   const [getQuestion, setQuestion] = createSignal<QuestionForPrompt>();
 
@@ -49,19 +49,18 @@ export const InteractionWeb: (props: {
   const [getIsLittleSunInPlace, setIsLittleSunInPlace] = createSignal(false);
   // Whether the next full intervention should glide in from the Little Sun corner
   // (the reverse of the departing hand-off). Seeded from the prop for the very
-  // first intervention; set true whenever a Little Sun shown *here* hands back to
-  // the intervention because its timer ran out. Once any Little Sun has appeared,
-  // every re-show is a morph-in - only a first intervention with no prior timer
-  // (prop false) simply appears.
+  // first intervention; set whenever a Little Sun shown *here* hands back. Once
+  // any Little Sun has appeared, every re-show is a morph-in - only a first
+  // intervention with none before it simply appears.
   const [getMorphInFromCorner, setMorphInFromCorner] = createSignal(
-    !!props.morphInFromCorner,
+    props.morphInFromCorner,
   );
 
   // Whether *this* showing should actually run the morph: only when the flag is
   // set and the glide can be seen and is wanted (kept in step with
   // InteractionCommon's own guard so the sky fade and the sun glide agree).
   const canMorphIn = () =>
-    getMorphInFromCorner() &&
+    !!getMorphInFromCorner() &&
     !prefersReducedMotion() &&
     (typeof document === "undefined" || !document.hidden);
 
@@ -265,12 +264,9 @@ export const InteractionWeb: (props: {
             <LittleSunComponent
               host={props.host}
               teardown={teardown}
-              onShowFreshInteraction={(morph) => {
+              onShowFreshInteraction={(from) => {
                 shownSinceTS = Date.now();
-                // Set the morph flag on every hand-back (true only when the timer
-                // genuinely ran out), so it's always fresh for the next mount and
-                // can't go stale into a later re-question/tap re-show.
-                setMorphInFromCorner(morph);
+                setMorphInFromCorner(from);
                 setIsLittleSunInPlace(false);
                 // Arm the sky fade-in BEFORE the Switch flips, so the re-mounted
                 // wrapper carries `is-arriving` from its first paint.

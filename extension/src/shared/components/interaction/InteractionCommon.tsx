@@ -43,6 +43,7 @@ import {
   pickInteractionSunSettle,
   readLittleSunRestCenter,
   type LittleSunRestCenter,
+  type LittleSunSize,
 } from "@src/shared/components/interaction/interactionCornerSettle";
 import type { PatternInsight } from "@src/shared/components/interaction/patternInsight/patternInsight";
 import { getPostSunPauseSeconds } from "@src/shared/components/interaction/postSunPause";
@@ -158,15 +159,12 @@ interface InteractionCommonProps {
    */
   useShellSun?: boolean;
   /**
-   * Reverse of the departing hand-off: this interaction is being re-shown after a
-   * Little Sun session timer ran out, so the sun should *arrive* by gliding out of
-   * the Little Sun's corner (small + amber) and growing into the centred
-   * interactive disc - the mirror of the depart morph - rather than snapping in at
-   * full size. The same one sun reads as continuing from where the timer rested.
-   * Default false (a first intervention, with no Little Sun to morph from, just
-   * appears).
+   * Reverse of the departing hand-off: this interaction takes over from a Little
+   * Sun, so the sun *arrives* by gliding out of its corner and growing into the
+   * centred interactive disc, rather than snapping in at full size. Unset for a
+   * first intervention, which has no Little Sun to morph from and just appears.
    */
-  morphInFromCorner?: boolean;
+  morphInFromCorner?: LittleSunSize;
 }
 
 const InteractionCommon: Component<InteractionCommonProps> = (props) => {
@@ -315,6 +313,7 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   const corners = createCornerSettles(
     () => props.interactionPlatform,
     getLittleSunRestCenter,
+    () => props.morphInFromCorner,
   );
   let sunWaveSeconds: number | undefined;
   const getSunSettle = () =>
@@ -978,8 +977,9 @@ const InteractionCommon: Component<InteractionCommonProps> = (props) => {
   // fades only the sky and choices - never the sun (fading the whole wrapper
   // once dissolved it before it reached the corner).
   const departToLittleSun = () => {
-    setSunPhase("departing");
+    // First: the glide measures, and would start the words' fade without it.
     props.wrapperEl?.classList.add("is-departing");
+    setSunPhase("departing");
   };
 
   const handleTimeSelection = (seconds: number) => {

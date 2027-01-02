@@ -109,7 +109,7 @@ const InteractionAndroid = () => {
         }}
         questionForPrompt={question || undefined}
         pinnedQuestionId={pinnedQuestionId}
-        morphInFromCorner={morphInFromCorner}
+        morphInFromCorner={morphInFromCorner ? {} : undefined}
         onSetAnswer={(txt) => androidInterface.setAnswerTxt(txt)}
         onAfterInteractionFadeout={() => showLittleSunAfter()}
         onInteractionSubmitted={() => {

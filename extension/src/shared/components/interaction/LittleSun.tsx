@@ -15,6 +15,7 @@ import { formatSessionTime } from "@src/util/formatTime";
 import { SyncData } from "@src/dataInterface/syncData";
 import { bro } from "@src/util/browser";
 import { getLittleSunTimerSource } from "@src/shared/components/interaction/littleSunTimerSource";
+import type { LittleSunSize } from "@src/shared/components/interaction/interactionCornerSettle";
 import { waitForNaturalBreak } from "@src/shared/components/interaction/naturalBreak";
 import { isTimeUpMidSession } from "@src/util/isShowFullMinder";
 import { onInterventionPassedInOtherTab } from "@src/shared/components/interaction/interventionPassSync";
@@ -59,15 +60,14 @@ const isSessionGraceCfgChanged = (changes: {
 
 export const LittleSunComponent: (props: {
   teardown: () => void;
-  // Re-show the full intervention. `morphFromCorner` is true only when the
-  // session genuinely ran out (countdown hit zero, or grace exhausted) - then the
-  // sun arrives by gliding out of this Little Sun's corner. It's false for the
-  // periodic re-question (the session is still running - nothing "returned") and
-  // for a deliberate tap, which aren't "the timer ran out" moments.
-  onShowFreshInteraction: (morphFromCorner: boolean) => void;
+  // Re-show the full intervention. Whatever brought it (a tap, a time run out),
+  // it is this same sun gliding home out of its corner - from the size it has
+  // right now: under a mouse it is larger.
+  onShowFreshInteraction: (from: LittleSunSize) => void;
   onTap?: () => void;
   host: string;
 }) => JSX.Element = (props) => {
+  let sunEl: HTMLButtonElement = undefined!;
   const [getSessionTime, setSessionTime] = createSignal<number>(0);
   const [getRemainingSeconds, setRemainingSeconds] = createSignal<
     number | null
@@ -146,10 +146,12 @@ export const LittleSunComponent: (props: {
    * mid-video. A deliberate tap never waits. `beforeArrive` runs at the break,
    * so whatever the arrival changes (clearing the timer) changes only then.
    */
-  const arriveAtNaturalBreak = (
-    morphFromCorner: boolean,
-    beforeArrive?: () => void,
-  ) => {
+  const handBack = () =>
+    props.onShowFreshInteraction({
+      discPx: sunEl.getBoundingClientRect().width,
+    });
+
+  const arriveAtNaturalBreak = (beforeArrive?: () => void) => {
     if (cancelPendingArrival) return;
     window.clearInterval(currentSessionInterval);
     keepSessionAliveWhileWaiting();
@@ -158,7 +160,7 @@ export const LittleSunComponent: (props: {
       stopKeepAlive();
       if (isDisposed) return;
       beforeArrive?.();
-      props.onShowFreshInteraction(morphFromCorner);
+      handBack();
     });
   };
 
@@ -251,7 +253,7 @@ export const LittleSunComponent: (props: {
       // must not call the pause off.
       setIsGraceMode(false);
       setRemainingSeconds(0);
-      arriveAtNaturalBreak(true, consumePauseDue);
+      arriveAtNaturalBreak(consumePauseDue);
       return true;
     }
 
@@ -277,9 +279,8 @@ export const LittleSunComponent: (props: {
     }
 
     if (source.type === "grace-exhausted") {
-      // Grace ran out after a real session - a genuine "timer ran out", so morph
-      // - at the next natural break.
-      arriveAtNaturalBreak(true);
+      // Grace ran out after a real session.
+      arriveAtNaturalBreak();
       return true;
     }
 
@@ -442,9 +443,8 @@ export const LittleSunComponent: (props: {
         v - startS > MIN_RE_QUESTION_ELAPSED_TIME_S &&
         v % RE_QUESTION_INTERVAL_IN_S === 0
       ) {
-        // Periodic re-question mid-session: the session is still running, so this
-        // isn't a "timer ran out" return - don't morph from the corner.
-        arriveAtNaturalBreak(false);
+        // Periodic re-question mid-session.
+        arriveAtNaturalBreak();
         return;
       }
       tickGlint(getSecondsUntilReQuestion(v, startS));
@@ -469,15 +469,15 @@ export const LittleSunComponent: (props: {
       if (remaining <= 0) {
         // The countdown ran out: the session ends and the timer is cleared
         // now, as ever, and the pause is marked due (a page load before the
-        // break meets it - isTimeUpMidSession). It morphs back out of the
-        // corner (the headline reverse-morph case) at the next natural break.
+        // break meets it - isTimeUpMidSession). It comes at the next natural
+        // break.
         hasPauseDue = true;
         void updateHostsEntry(props.host, {
           lastUsedTS: Date.now(),
           sessionDurationInS: 0,
           pauseDueTS: Date.now(),
         }).then(() => clearScopedActiveTimer(sessionEndTS));
-        arriveAtNaturalBreak(true, consumePauseDue);
+        arriveAtNaturalBreak(consumePauseDue);
         return;
       }
       tickGlint(remaining);
@@ -563,9 +563,7 @@ export const LittleSunComponent: (props: {
     if (props.onTap) {
       props.onTap();
     } else {
-      // A deliberate tap to choose again - the user ended it, the timer didn't
-      // run out - so re-show without the corner morph.
-      props.onShowFreshInteraction(false);
+      handBack();
     }
   };
 
@@ -616,6 +614,9 @@ export const LittleSunComponent: (props: {
       </Show>
       <div id="minded-6622-little-sun-sun-wrapper">
         <button
+          ref={(el) => {
+            sunEl = el;
+          }}
           id="minded-6622-little-sun-sun"
           classList={{ isGlinting: getIsGlinting() }}
           type="button"
